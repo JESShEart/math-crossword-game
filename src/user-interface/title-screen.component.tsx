@@ -1,7 +1,6 @@
-import {CSSProperties} from 'react';
+import {CSSProperties, useEffect, useRef} from 'react';
 import {GAME_NAME} from '../name';
 import GameButton from './game-button.component';
-import SoundButton from './sound-button.component';
 import './title-screen.component.css';
 
 /**
@@ -18,9 +17,11 @@ const LOOSE = [
 
 /** The first screen. */
 export default function TitleScreen({onPlay}: {onPlay: () => void}) {
+  const playRef = useRef<HTMLButtonElement>(null);
+  // so Enter plays. The ring stays off until the keyboard is used, as with all focus the game moves itself
+  useEffect(() => { playRef.current?.focus({focusVisible: false}); }, []);
   return (
     <main className='title-screen'>
-      <div className='title-sound'><SoundButton/></div>
       <h1 className='title-board' aria-label={GAME_NAME}>
         {ROWS.flatMap((row, i) => [...row].map((letter, j) => (
           <span key={`${i} ${j}`} className={letter === '.' ? 'title-square title-square--unused' : 'title-square'} aria-hidden>
@@ -38,7 +39,7 @@ export default function TitleScreen({onPlay}: {onPlay: () => void}) {
           </span>
         ))}
       </h1>
-      <GameButton variant='primary' size='large' onClick={onPlay}>Play</GameButton>
+      <GameButton ref={playRef} variant='primary' size='large' onClick={onPlay}>Play</GameButton>
     </main>
   );
 }

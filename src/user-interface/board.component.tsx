@@ -14,9 +14,25 @@ const MOD_TIP = {
   root: 'This takes the square root of the tile here: √49 = 7.',
 };
 
+/** Half the width of one printed digit, in hundredths of a square. */
+const HALF_DIGIT = 14;
+
+/** A given number. With a power or root it is drawn as one picture, so the √ always joins the bar over its number. */
 function Printed({value, mod}: {value: number; mod: Mod}) {
-  if (mod === 'root') { return <span>√<span className='under-root'>{value}</span></span>; }
-  return <span>{value}{mod && <sup>{MODS[mod].text}</sup>}</span>;
+  if (!mod) { return <span>{value}</span>; }
+  const root = mod === 'root';
+  // moved over, so the number and its mark are centred together
+  const x = root ? 60 : 38;
+  const half = String(value).length * HALF_DIGIT;
+  const bar = x - half - 4;
+  return (
+    <svg className='printed' viewBox='0 0 100 100' role='img' aria-label={root ? `√${value}` : `${value}${MODS[mod].text}`}>
+      <text x={x} y={root ? 72 : 69}>{value}</text>
+      {root
+        ? <path d={`M${bar - 19} 58 ${bar - 13} 54 ${bar - 7} 80 ${bar} 25H${x + half + 3}`}/>
+        : <text className='printed-power' x={x + half + 12} y='42'>{mod === 'sq' ? 2 : 3}</text>}
+    </svg>
+  );
 }
 
 /** The √ or the small ² beside the tile. Drawn in the square, so it reads as √49 or 7² once a tile is there. */

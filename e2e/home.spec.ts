@@ -56,7 +56,8 @@ test('a new player: title, home with one tier open, and a run that waits for the
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByRole('heading', {name: 'Cross My Math'})).toBeVisible();
-  await press(page, 'Play');
+  await expect(page.getByRole('button', {name: 'Play', exact: true})).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.locator('.tier--locked')).toHaveCount(7);
   await press(page, 'Play Numbers to 10');
   await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
