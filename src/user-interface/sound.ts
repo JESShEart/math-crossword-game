@@ -65,13 +65,39 @@ function knock(delay: number, pitch: number, volume: number, ring: number, click
   if (click) { snap(ctx, at, 0.018, 'bandpass', 2400, volume * 1.4 * click); }
 }
 
-/** A very short burst of filtered noise. */
-function snap(ctx: AudioContext, at: number, length: number, type: BiquadFilterType, frequency: number, volume: number): void {
+/** A sheet of paper sliding: two soft swishes of noise, the second fainter. */
+function paperSlide(): void {
+  if (!context || !master) { return; }
+  for (const [delay, length, volume] of [[0, 0.17, 0.3], [0.13, 0.12, 0.13]]) {
+    const at = context.currentTime + delay;
+    const source = noise(context, length);
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 0.6;
+    filter.frequency.setValueAtTime(1800, at);
+    filter.frequency.exponentialRampToValueAtTime(4800, at + length);
+    // it swells before it fades, unlike a knock
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(volume, at + length * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    source.connect(filter).connect(gain).connect(master);
+    source.start(at);
+  }
+}
+
+function noise(ctx: AudioContext, length: number): AudioBufferSourceNode {
   const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) { data[i] = Math.random() * 2 - 1; }
   const source = ctx.createBufferSource();
   source.buffer = buffer;
+  return source;
+}
+
+/** A very short burst of filtered noise. */
+function snap(ctx: AudioContext, at: number, length: number, type: BiquadFilterType, frequency: number, volume: number): void {
+  const source = noise(ctx, length);
   const filter = ctx.createBiquadFilter();
   filter.type = type;
   filter.frequency.value = frequency;
@@ -108,6 +134,8 @@ export const sounds = {
   tumble: (count: number) => {
     for (let k = 0; k < Math.min(count, MAX_TUMBLE); k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
   },
+  /** The clipboard arriving. */
+  paper: paperSlide,
   /** A lost bonus popping, once it has floated up. */
   pop: bubblePop,
   /** An equation came out true: two warm notes, like a wooden xylophone. */

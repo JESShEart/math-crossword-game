@@ -1,5 +1,6 @@
-import {ReactNode, useRef} from 'react';
+import {ReactNode, useEffect, useRef} from 'react';
 import './clipboard.component.css';
+import {sounds} from './sound';
 import {useModal} from './useModal';
 
 interface IProps {
@@ -9,15 +10,21 @@ interface IProps {
   /** Closes it on Escape. Leave out if it can't be closed. */
   readonly onClose?: () => void;
   readonly onPointerDown?: () => void;
+  /** Drawn above the text. Decoration only: the text has to say it all. Left out where there's no room. */
+  readonly picture?: ReactNode;
   /** Always at the foot of the sheet. */
   readonly buttons: ReactNode;
   readonly children: ReactNode;
 }
 
 /** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it, at the same size. */
-export default function Clipboard({title, label, onClose, onPointerDown, buttons, children}: IProps) {
+export default function Clipboard({title, label, onClose, onPointerDown, picture, buttons, children}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {onClose, quiet: true});
+  useEffect(() => {
+    // leaving the page pauses the game, and that should be silent
+    if (!document.hidden) { sounds.paper(); }
+  }, []);
   return (
     <div ref={ref} className='clipboard-backdrop'>
       <section className='clipboard' role='dialog' aria-modal aria-label={label} onPointerDown={onPointerDown}>
@@ -34,7 +41,10 @@ export default function Clipboard({title, label, onClose, onPointerDown, buttons
         </svg>
         <div className='clipboard-paper'>
           <h2>{title}</h2>
-          <div className='clipboard-body'>{children}</div>
+          <div className='clipboard-body'>
+            {picture && <div className='clipboard-picture' aria-hidden>{picture}</div>}
+            {children}
+          </div>
           <div className='clipboard-buttons'>{buttons}</div>
         </div>
       </section>

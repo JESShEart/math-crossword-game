@@ -8,14 +8,15 @@ interface IProps {
   readonly confirm: string;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  readonly picture: ReactNode;
   readonly children: ReactNode;
 }
 
 /** Asks before doing something. Focus starts on the way out, so a stray Enter changes nothing. */
-export default function ConfirmPanel({title, confirm, onConfirm, onCancel, children}: IProps) {
+export default function ConfirmPanel({title, confirm, onConfirm, onCancel, picture, children}: IProps) {
   return (
     <Clipboard
-      title={title} label={title} onClose={onCancel}
+      title={title} label={title} onClose={onCancel} picture={picture}
       buttons={
         <>
           <GameButton variant='plain' onClick={onCancel}>Keep playing</GameButton>

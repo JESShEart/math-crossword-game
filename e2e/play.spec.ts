@@ -278,7 +278,7 @@ test('leaving the page pauses, and pausing hides the board', async ({page}) => {
   await expect(page.getByRole('dialog', {name: 'Paused'})).toBeVisible();
   await expect(tileAt(page, 0)).toBeHidden();
   await page.waitForTimeout(1200);
-  await expect(page.getByRole('timer', {includeHidden: true})).toHaveText(stopped!);
+  await expect(page.locator('.top-bar').getByRole('timer', {includeHidden: true})).toHaveText(stopped!);
   await page.screenshot({path: 'test-results/paused.png'});
   await page.getByRole('button', {name: 'Resume'}).click();
   await expect(tileAt(page, 0)).toBeVisible();

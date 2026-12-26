@@ -53,6 +53,25 @@
 .clipboard-paper p { margin: 0 0 20px; line-height: 1.45; text-wrap: balance; }
 
 .clipboard-body { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; }
+
+.clipboard-picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.clipboard-picture .lcd { padding: 13px 18px; }
+.clipboard-picture .lcd svg { height: 46px; }
+.clipboard-plus { color: var(--red); font: 800 40px/1 var(--font-ui); }
+
+/* The tiles a recall would send back, four to a row. */
+.clipboard-picture .tile-face { flex: none; width: 52px; height: 52px; font-size: 24px; }
+.clipboard-picture .tile-face:nth-child(3n + 1) { rotate: -4deg; }
+.clipboard-picture .tile-face:nth-child(3n) { rotate: 3deg; }
+
 .clipboard-buttons { display: flex; flex-shrink: 0; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .clipboard-cost { color: var(--red); font-weight: 800; white-space: nowrap; }
 
@@ -66,6 +85,7 @@
 /* a phone on its side */
 @media (max-height: 430px) {
   .clipboard { padding: 26px 14px 10px; }
+  .clipboard-picture { display: none; }
   .clipboard-paper { min-height: 0; max-height: calc(100dvh - 48px); padding: 16px 22px 14px; }
   .clipboard-paper h2 { margin-bottom: 4px; font-size: 21px; }
 }

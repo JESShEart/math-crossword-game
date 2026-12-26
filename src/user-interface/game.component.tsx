@@ -418,9 +418,12 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
         )}
       </main>
 
-      {paused && <PausePanel time={clockText(elapsed + penalty)} onResume={() => setPaused(false)}/>}
+      {paused && <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)}/>}
       {asking === 'hint' && (
-        <ConfirmPanel title='Use a hint?' confirm='Use a hint' onConfirm={onHint} onCancel={() => setAsking(undefined)}>
+        <ConfirmPanel
+          title='Use a hint?' confirm='Use a hint' onConfirm={onHint} onCancel={() => setAsking(undefined)}
+          picture={<><span className='clipboard-plus'>+</span><LcdClock seconds={hintSeconds} rushing/></>}
+        >
           <p>Any tiles that can&apos;t stay go back to your rack, and one is placed for you. This can&apos;t be undone.</p>
           <p>
             It adds <span className='clipboard-cost'>+{clockText(hintSeconds)}</span> to the clock.
@@ -431,6 +434,10 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
       {asking === 'recall' && (
         <ConfirmPanel
           title='Recall your tiles?' confirm={`Recall ${loose} tiles`} onConfirm={onRecall} onCancel={() => setAsking(undefined)}
+          picture={puzzle.tiles.map((value, tile) => {
+            const blank = game.placement.indexOf(tile);
+            return blank >= 0 && !game.pinned.includes(blank) && <div key={tile} className='tile-face'>{value}</div>;
+          })}
         >
           <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>
         </ConfirmPanel>
