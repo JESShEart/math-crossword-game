@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 6 are done, and Jesse has played them on desktop and on a real phone (Brave) and likes them. Step 7, the GitHub Pages deployment, is written, and first runs when Jesse next pushes. **Next: check the game online, then step 8,** the last checks and tuning.
+**Status (2026-12-26):** build steps 1 to 6 are done, and Jesse has played them on desktop and on a real phone (Brave) and likes them. Step 7 is done too: the game is online, and every push to `main` updates it. **Next: step 8,** the last checks and tuning.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
