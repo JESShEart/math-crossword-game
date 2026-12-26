@@ -1,5 +1,6 @@
 import {PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {isSolved, lineStates} from '../engine/board';
+import {isSolved, linesOf, lineStates} from '../engine/board';
+import {Bonuses} from '../engine/bonus';
 import {MODS} from '../engine/equation';
 import {GameAction, gameReducer, IGame, newGame, scoreGame} from '../engine/game';
 import {IPuzzle} from '../engine/generator';
@@ -12,6 +13,8 @@ import GameButton from './game-button.component';
 import './game.component.css';
 import {inside, IPoint, layoutTable, nearest, squareCentre} from './layout';
 import {reducedMotion} from './motion';
+import PausePanel from './pause-panel.component';
+import ScorePanel from './score-panel.component';
 import {isMuted, setMuted, sounds} from './sound';
 import {studLook} from './studs';
 import {tip} from './tooltip';
@@ -61,14 +64,16 @@ function flyCost(from: Element, clock: Element, text: string): void {
 interface IProps {
   readonly puzzle: IPuzzle;
   readonly hintsAllowed: number;
+  readonly bonuses: Bonuses;
   readonly onNewBoard: () => void;
 }
 
 /** One board, from first tile to score. Give it a new key for each board. */
-export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
-  const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed));
+export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps) {
+  const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed, bonuses));
   const [drag, setDrag] = useState<IDrag>();
   const [hinting, setHinting] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [showScore, setShowScore] = useState(false);
   const [mute, setMute] = useState(isMuted);
   const [size, setSize] = useState({width: 0, height: 0});
@@ -81,7 +86,7 @@ export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
   const looks = useMemo(() => states.map((state, line) => studLook(state, game.spoiled[line])), [states, game.spoiled]);
   const solved = isSolved(puzzle, game.placement);
   const {hintSeconds} = TIERS[puzzle.tier];
-  const elapsed = useClock(!solved);
+  const elapsed = useClock(!solved && !paused);
   const penalty = game.hintsUsed * hintSeconds;
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
@@ -94,6 +99,18 @@ export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
     observer.observe(table);
     return () => observer.disconnect();
   }, []);
+
+  // leaving the page pauses the game, so coming back shows the pause panel rather than a running clock
+  useEffect(() => {
+    if (solved) { return undefined; }
+    const onChange = () => {
+      if (!document.hidden) { return; }
+      setDrag(undefined);
+      setPaused(true);
+    };
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  }, [solved]);
 
   useEffect(() => {
     const list = timers.current;
@@ -212,6 +229,12 @@ export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
         </div>
         <div className='top-right'>
           <GameButton
+            variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
+            onClick={() => setPaused(true)}
+          >
+            <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
+          </GameButton>
+          <GameButton
             variant='icon' aria-label={mute ? 'Turn sound on' : 'Turn sound off'} {...tip(mute ? 'Sound is off' : 'Sound is on')}
             onClick={() => { setMuted(!mute); setMute(!mute); }}
           >
@@ -223,10 +246,10 @@ export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
         </div>
       </header>
 
-      <main ref={tableRef} className='table'>
+      <main ref={tableRef} className={`table ${paused ? 'table--hidden' : ''}`}>
         {size.width > 0 && (
           <>
-            <Board puzzle={puzzle} layout={layout} looks={looks} target={target}/>
+            <Board puzzle={puzzle} bonuses={bonuses} layout={layout} looks={looks} target={target}/>
             <div className='rack' style={box(layout.rack)}>
               {layout.slots.map((slot, k) => (
                 <div
@@ -275,6 +298,22 @@ export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
                 </div>
               );
             })}
+            {bonuses.map((bonus, blank) => {
+              if (bonus === 1 || game.placement[blank] === null) { return null; }
+              // once a tile covers the square, a small badge keeps showing it, crossed out when it can't pay any more
+              const lost = linesOf(puzzle, blank).every((line) => game.spoiled[line]);
+              return (
+                <div
+                  key={blank} className={`mark mark--x${bonus} ${lost ? 'mark--lost' : ''}`}
+                  style={{
+                    left: blanks[blank].x - layout.cell * 0.31, top: blanks[blank].y + layout.cell * 0.32,
+                    width: layout.cell * 0.38, height: layout.cell * 0.3, fontSize: layout.cell * 0.23,
+                  }}
+                >
+                  ×{bonus}
+                </div>
+              );
+            })}
             <div className='actions' style={box(layout.actions)}>
               <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
               <GameButton onClick={onRecall} disabled={hinting || solved || !loose}>Recall</GameButton>
@@ -296,20 +335,8 @@ export default function Game({puzzle, hintsAllowed, onNewBoard}: IProps) {
         )}
       </main>
 
-      {score && (
-        <div className='score-backdrop'>
-          <section className='score' role='dialog' aria-label='Board solved'>
-            <h2>It all adds up!</h2>
-            <dl>
-              <dt>8 equations</dt><dd>{score.equations}</dd>
-              <dt>{score.cleanCount} solved clean</dt><dd>{score.clean}</dd>
-              <dt>Time {clockText(elapsed + penalty)}{penalty > 0 && ` (hints +${clockText(penalty)})`}</dt><dd>{score.time}</dd>
-              <dt className='total'>Total</dt><dd className='total'>{score.total}</dd>
-            </dl>
-            <GameButton variant='primary' autoFocus onClick={onNewBoard}>New board</GameButton>
-          </section>
-        </div>
-      )}
+      {paused && <PausePanel time={clockText(elapsed + penalty)} onResume={() => setPaused(false)}/>}
+      {score && <ScorePanel score={score} seconds={elapsed + penalty} penalty={penalty} onNewBoard={onNewBoard}/>}
     </>
   );
 }

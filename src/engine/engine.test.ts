@@ -1,11 +1,12 @@
 import {describe, expect, test} from 'vitest';
-import {emptyPlacement, isSolved, lineStates, Placement} from './board';
+import {emptyPlacement, isSolved, linesOf, lineStates, Placement} from './board';
+import {pickBonuses} from './bonus';
 import {applyMod, checkLine, Op} from './equation';
 import {gameReducer, IGame, newGame, scoreGame} from './game';
 import {BLANK_COUNT, IPuzzle, makePuzzle} from './generator';
 import {findHint, findSolutions} from './hint';
 import {seededRandom, shuffle} from './random';
-import {TIERS} from './tuning';
+import {BONUS_SQUARES, TIERS} from './tuning';
 
 /** Two blanks in row 1 and two in row 2 that can trade tiles: 2 + 3 = 1 + 4 every way round. */
 const twoWays: IPuzzle = (() => {
@@ -101,6 +102,34 @@ describe('hints', () => {
     const placement = solution.map((tile, blank) => (blank < 3 ? tile : null));
     expect(findHint(puzzle, placement, [])!.lift).toEqual([]);
     expect(findHint(puzzle, solution, [])).toBeNull();
+  });
+});
+
+describe('bonus squares', () => {
+  test('sit on plain blanks that share no line, the same for a seed', () => {
+    let full = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const puzzle = makePuzzle(seed % TIERS.length, seed);
+      const bonuses = pickBonuses(puzzle, BONUS_SQUARES);
+      const blanks = bonuses.flatMap((multiplier, blank) => (multiplier > 1 ? [blank] : []));
+      const lines = blanks.flatMap((blank) => linesOf(puzzle, blank));
+      expect(new Set(lines).size).toBe(lines.length);
+      expect(blanks.every((blank) => !puzzle.mods[puzzle.blanks[blank][0]][puzzle.blanks[blank][1]])).toBe(true);
+      expect(blanks.length).toBeGreaterThan(0);
+      expect(pickBonuses(puzzle, BONUS_SQUARES)).toEqual(bonuses);
+      if (blanks.length === BONUS_SQUARES.length) { full++; }
+    }
+    expect(full).toBeGreaterThan(190);
+  });
+
+  test('pay only for equations kept clean', () => {
+    const puzzle = makePuzzle(0, 1);
+    const game = newGame(puzzle, 3, puzzle.blanks.map((_, blank) => (blank === 0 ? 3 : 1)));
+    expect(scoreGame(game, 0).bonus).toBe(300); // two equations worth 75, each tripled
+    const [row, column] = linesOf(puzzle, 0);
+    const spoil = (...lines: number[]) => ({...game, spoiled: game.spoiled.map((_, line) => lines.includes(line))});
+    expect(scoreGame(spoil(row), 0).bonus).toBe(150);
+    expect(scoreGame(spoil(row, column), 0).bonus).toBe(0);
   });
 });
 

@@ -30,6 +30,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 ## Interface
 - **Buttons:** every button is a `<GameButton>` (lint enforces it): `primary` for a screen's main action, `icon` for round ones (needs an `aria-label`), otherwise `standard`.
 - **Tooltips:** spread `tip(text, title?)` onto an element; never use `title`. `TooltipLayer` shows it on hover, keyboard focus or long press.
+- **Overlays:** use `useModal` and the `.panel` look (`panel.css`), as the pause and score panels do.
 - **Focus:** `focus-ring.css` draws the one ring. Don't write `:focus` or `outline` rules.
 - Never show a state by colour alone; change the shape or add a mark too.
 - Respect reduced motion (`reducedMotion()` in code, the media query in CSS).
@@ -37,5 +38,6 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - localStorage keys start with `crosswood/`.
 
 ## Working here
+- Commit finished, checked work straight to `main`; no branches or pull requests for now. Jesse does the pushing, so never push.
 - Keep `docs/DESIGN.md` current when a decision changes, including its status line.
 - Jesse has to judge sound and drag feel by playing; say plainly when those are untested.

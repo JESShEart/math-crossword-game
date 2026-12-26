@@ -48,6 +48,9 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await expect(page.locator('[data-look="clean"]')).toHaveCount(8);
   await page.screenshot({path: 'test-results/solved.png'});
   await expect(page.getByRole('dialog')).toContainText('8 solved clean');
+  await page.screenshot({path: 'test-results/tallying.png'});
+  await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
+  await expect(page.getByRole('dialog')).toContainText('450'); // both bonus squares, all clean
   await page.screenshot({path: 'test-results/score.png'});
   await page.getByRole('button', {name: 'New board'}).click();
   await expect(page.locator('[data-look="open"]')).toHaveCount(8);
@@ -113,7 +116,7 @@ test('a hint sends back clashing tiles, places one, and adds time', async ({page
   await expect(page.getByRole('button', {name: 'Undo'})).toBeDisabled();
 });
 
-test('the clock stops while the page is hidden', async ({page}) => {
+test('leaving the page pauses, and pausing hides the board', async ({page}) => {
   await open(page);
   const setHidden = (hidden: boolean) => page.evaluate((value) => {
     Object.defineProperty(document, 'hidden', {value, configurable: true});
@@ -125,7 +128,18 @@ test('the clock stops while the page is hidden', async ({page}) => {
   await page.waitForTimeout(2200);
   await expect(page.getByRole('timer')).toHaveText(stopped!);
   await setHidden(false);
+  await expect(page.getByRole('dialog', {name: 'Paused'})).toBeVisible();
+  await expect(tileAt(page, 0)).toBeHidden();
+  await page.waitForTimeout(1200);
+  await expect(page.getByRole('timer', {includeHidden: true})).toHaveText(stopped!);
+  await page.screenshot({path: 'test-results/paused.png'});
+  await page.getByRole('button', {name: 'Resume'}).click();
+  await expect(tileAt(page, 0)).toBeVisible();
   await expect(page.getByRole('timer')).not.toHaveText(stopped!);
+  await page.getByRole('button', {name: 'Pause'}).click();
+  await expect(tileAt(page, 0)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(tileAt(page, 0)).toBeVisible();
 });
 
 for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844], ['phone-side', 844, 390]] as const) {

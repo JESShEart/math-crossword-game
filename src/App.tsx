@@ -1,7 +1,8 @@
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
+import {pickBonuses} from './engine/bonus';
 import {makePuzzle} from './engine/generator';
 import {newSeed} from './engine/random';
-import {HINTS_BY_BOARD, TIERS} from './engine/tuning';
+import {BONUS_SQUARES, HINTS_BY_BOARD, TIERS} from './engine/tuning';
 import GameButton from './user-interface/game-button.component';
 import Game from './user-interface/game.component';
 import TooltipLayer from './user-interface/tooltip.component';
@@ -17,6 +18,7 @@ function firstBoard() {
 
 export default function App() {
   const [puzzle, setPuzzle] = useState(firstBoard);
+  const bonuses = useMemo(() => pickBonuses(puzzle, BONUS_SQUARES), [puzzle]);
   const open = (tier: number) => setPuzzle(makePuzzle(tier, newSeed()));
 
   return (
@@ -25,6 +27,7 @@ export default function App() {
         key={`${puzzle.tier}-${puzzle.seed}`}
         puzzle={puzzle}
         hintsAllowed={HINTS_BY_BOARD[0]}
+        bonuses={bonuses}
         onNewBoard={() => open(puzzle.tier)}
       />
       {params.has('dev') && (

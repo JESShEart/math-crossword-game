@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 and 2 are done, plus hints and the clock from step 3. Waiting for Jesse to play it and judge the drag feel and sounds. Not built yet: pause, bonus squares, the wild tile, runs, XP, saving, and the title and home screens.
+**Status (2026-12-26):** build steps 1 to 3 are done: single boards are complete. Jesse has played it and finds it good functionally. Not built yet: runs, the wild tile, XP, saving, the title and home screens, and most of the developer panel.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -39,12 +39,12 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   - What's left can always be finished with the tiles in the rack.
   - A hint's tile is pinned in place, so a later hint never contradicts an earlier one. A hint can't be undone.
   - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button shows the cost, which flies to the clock; the clock turns red and visibly runs forward.
-- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board. Returning to the page shows the pause screen.
+- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board. Leaving the page pauses, so returning shows the pause screen.
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
-- **Bonus squares:** a few colored squares multiply the points of the equations through them (×2, ×3), but only for lines kept clean.
-- Clearing a board opens an overlay that tallies the score, then offers Next board or Finish.
+- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, but only for lines kept clean. No two share a line, and none sits on a power or root. They keep the blanks' dashed outline and say "points", so ×2 isn't read as part of the equation. Under a tile, a small badge remains, crossed out once neither line can pay.
+- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
 ## Runs: why boards are chained
@@ -107,8 +107,8 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 ## Build order
 1. Engine port, multi-solution rules, scoring, tests.
 2. Playable board: layout, dragging, studs, undo and recall, sound. **Stop for Jesse to play it.**
-3. Pause, bonus squares, an animated score tally, start of the developer panel. (Clock, hints and a plain score panel are done.)
-4. Title, home and profile, stats, tiers and unlocks, runs, the wild tile, saving.
+3. Clock, pause, hints, bonus squares, score tally.
+4. Title, home and profile, stats, tiers and unlocks, runs, the wild tile, saving, the rest of the developer panel.
 5. Phone and browser checks, double-tap zoom, reduced motion, final polish.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue) and the GitHub Pages deployment.

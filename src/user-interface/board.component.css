@@ -51,6 +51,13 @@
   border-radius: 14%;
 }
 
+/* Bonus squares keep the dashed outline: they are blanks to fill like any other. */
+.well--x2 { background: #d9791a; }
+.well--x3 { background: #b8357a; }
+/* it says "points" so ×2 isn't read as part of the equation */
+.well-bonus { color: #fff; font-size: 0.72em; font-weight: 800; text-align: center; }
+.well-bonus small { display: block; margin-top: 0.1em; font-size: 0.58em; font-weight: 700; }
+
 .well--target {
   background: #35b39f;
   box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 14px rgb(245 197 66 / 0.7);

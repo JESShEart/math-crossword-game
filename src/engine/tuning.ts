@@ -27,6 +27,9 @@ export const TIERS: readonly ITier[] = [
 /** Hints on each board of a run, first to last. */
 export const HINTS_BY_BOARD: readonly number[] = [3, 2, 1, 0, 0];
 
+/** The bonus squares on an ordinary board: what each multiplies its two equations' points by. */
+export const BONUS_SQUARES: readonly number[] = [2, 3];
+
 export const POINTS = {
   /** For each of the 8 equations. */
   equation: 50,

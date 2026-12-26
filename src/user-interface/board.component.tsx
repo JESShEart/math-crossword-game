@@ -1,9 +1,10 @@
 import {memo} from 'react';
 import {Mod, MODS, SYMBOLS} from '../engine/equation';
+import {Bonuses} from '../engine/bonus';
 import {IPuzzle} from '../engine/generator';
 import './board.component.css';
 import {ILayout} from './layout';
-import {STUD_TIP, StudLook} from './studs';
+import {bonusTip, STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
 const OP_CLASS = {'+': 'plus', '-': 'minus', '*': 'times', '/': 'divide', '=': 'equals'};
@@ -39,6 +40,7 @@ function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
 
 interface IProps {
   readonly puzzle: IPuzzle;
+  readonly bonuses: Bonuses;
   readonly layout: ILayout;
   /** One for each of the 8 lines: rows, then columns. */
   readonly looks: readonly StudLook[];
@@ -47,7 +49,7 @@ interface IProps {
 }
 
 /** The board without its tiles, which are drawn over it. */
-function Board({puzzle, layout, looks, target}: IProps) {
+function Board({puzzle, bonuses, layout, looks, target}: IProps) {
   const {cell, frame, board} = layout;
   const place = (row: number, column: number) => ({left: frame + column * cell, top: frame + row * cell, width: cell, height: cell});
   const squares = Array.from({length: 49}, (_, k) => {
@@ -71,11 +73,16 @@ function Board({puzzle, layout, looks, target}: IProps) {
       return <div key={k} className='square given' style={style}><Printed value={value} mod={mod}/></div>;
     }
     const blank = puzzle.blanks.findIndex(([a, b]) => a === i && b === j);
+    const bonus = bonuses[blank];
+    const name = mod ? `, ${MOD_NAME[mod]}` : bonus > 1 ? `, times ${bonus} bonus` : '';
+    const about = mod ? tip(MOD_TIP[mod]) : bonus > 1 ? tip(bonusTip(bonus)) : {};
     return (
       <div
-        key={k} className={`square well ${target === blank ? 'well--target' : ''}`} style={style} data-blank={blank}
-        role='img' aria-label={mod ? `Blank, ${MOD_NAME[mod]}` : 'Blank'} {...(mod ? tip(MOD_TIP[mod]) : {})}
-      />
+        key={k} className={`square well ${bonus > 1 ? `well--x${bonus}` : ''} ${target === blank ? 'well--target' : ''}`}
+        style={style} data-blank={blank} role='img' aria-label={`Blank${name}`} {...about}
+      >
+        {bonus > 1 && <span className='well-bonus'>×{bonus}<small>points</small></span>}
+      </div>
     );
   });
   return (

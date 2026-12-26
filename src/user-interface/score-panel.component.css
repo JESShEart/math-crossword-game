@@ -1,0 +1,17 @@
+.score-lines { margin: 0 0 20px; }
+
+.score-line, .score-total { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; }
+.score-line { opacity: 0; transform: translateX(-10px); transition: opacity 0.2s, transform 0.2s; }
+.score-line--in { opacity: 1; transform: none; }
+.score-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.score-total { margin-top: 5px; padding-top: 10px; border-top: 2px solid #c79a5f; font-size: 21px; font-weight: 800; }
+.score-total dd { font-weight: 800; }
+.score-total[data-done='true'] dd { animation: score-pop 0.35s ease-out; }
+
+@keyframes score-pop { 40% { transform: scale(1.35); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .score-line { transition: none; }
+  .score-total[data-done='true'] dd { animation: none; }
+}

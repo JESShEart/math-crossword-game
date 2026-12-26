@@ -15,3 +15,7 @@ export function studLook(state: LineState, spoiled: boolean): StudLook {
   if (state === 'bad') { return 'bad'; }
   return spoiled ? 'mended' : 'clean';
 }
+
+export const bonusTip = (multiplier: number) => (
+  `Bonus square: multiplies the points of its row and its column by ${multiplier}, if they were never wrong.`
+);

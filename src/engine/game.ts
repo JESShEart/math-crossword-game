@@ -1,5 +1,6 @@
 /** One board in play, as plain data and pure functions. */
-import {emptyPlacement, isSolved, lineStates, Placement} from './board';
+import {emptyPlacement, isSolved, linesOf, lineStates, Placement} from './board';
+import {Bonuses} from './bonus';
 import {IPuzzle} from './generator';
 import {IHint} from './hint';
 import {POINTS} from './tuning';
@@ -15,6 +16,7 @@ export interface IGame {
   readonly spoiled: readonly boolean[];
   readonly hintsUsed: number;
   readonly hintsAllowed: number;
+  readonly bonuses: Bonuses;
 }
 
 export type GameAction =
@@ -28,9 +30,9 @@ export type GameAction =
   | {readonly type: 'hintLift'; readonly hint: IHint}
   | {readonly type: 'hintPlace'; readonly hint: IHint};
 
-export function newGame(puzzle: IPuzzle, hintsAllowed: number): IGame {
+export function newGame(puzzle: IPuzzle, hintsAllowed: number, bonuses: Bonuses = puzzle.blanks.map(() => 1)): IGame {
   return {
-    puzzle, hintsAllowed, placement: emptyPlacement(puzzle), history: [], pinned: [], hintsUsed: 0,
+    puzzle, hintsAllowed, bonuses, placement: emptyPlacement(puzzle), history: [], pinned: [], hintsUsed: 0,
     spoiled: Array.from({length: 8}, () => false),
   };
 }
@@ -82,6 +84,8 @@ export interface IScore {
   readonly equations: number;
   readonly clean: number;
   readonly cleanCount: number;
+  /** What the bonus squares added. */
+  readonly bonus: number;
   readonly time: number;
   readonly total: number;
 }
@@ -94,6 +98,11 @@ export function scoreGame(game: IGame, seconds: number): IScore {
   const cleanCount = game.spoiled.filter((spoiled) => !spoiled).length;
   const equations = game.spoiled.length * POINTS.equation;
   const clean = cleanCount * POINTS.clean;
+  // a bonus square multiplies all the points of each clean equation through it
+  const bonus = game.bonuses.reduce((sum, multiplier, blank) => {
+    const cleanLines = linesOf(game.puzzle, blank).filter((line) => !game.spoiled[line]).length;
+    return sum + (multiplier - 1) * cleanLines * (POINTS.equation + POINTS.clean);
+  }, 0);
   const time = Math.ceil(POINTS.timeMax * POINTS.timeHalfSeconds / (POINTS.timeHalfSeconds + seconds));
-  return {equations, clean, cleanCount, time, total: equations + clean + time};
+  return {equations, clean, cleanCount, bonus, time, total: equations + clean + bonus + time};
 }

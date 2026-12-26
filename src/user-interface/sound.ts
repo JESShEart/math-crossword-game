@@ -102,6 +102,12 @@ export const sounds = {
   clockRush: () => {
     for (let k = 0; k < 14; k++) { knock(k * 0.07, k % 2 ? 1250 : 1000, 0.13, 0.035, 0.8); }
   },
+  /** One line of the score, each a little higher than the last. */
+  tally: (step: number) => knock(0, 523 * 2 ** (step / 6), 0.3, 0.22, 0.4),
+  total: () => {
+    knock(0, 392, 0.35, 0.6, 0.4);
+    knock(0.08, 784, 0.35, 0.7, 0.2);
+  },
   solved: () => {
     [523, 659, 784, 1047, 1319].forEach((pitch, k) => knock(0.25 + k * 0.11, pitch, 0.32, 0.6, 0.2));
   },
