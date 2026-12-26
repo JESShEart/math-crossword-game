@@ -37,13 +37,14 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   2. Head for the solution that keeps the most tiles already placed.
   3. Slide the tiles that clash with it back to the rack, then place one of its missing tiles, on the line closest to finished.
   - What's left can always be finished with the tiles in the rack.
+  - It doesn't finish an equation whose bonus is still in play, unless every open square would: that prize is the player's.
   - A hint's tile is pinned in place, so a later hint never contradicts an earlier one. A hint can't be undone.
   - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button asks first and states the cost, which then flies to the clock; the clock turns red and visibly runs forward.
 - **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board. Leaving the page pauses, so returning shows the pause screen.
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
-- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, as long as both stay clean. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner. When the bonus is lost, the sticker floats straight up and pops.
+- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, as long as both stay clean. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner, and it comes back while that tile is dragged off. When the bonus is lost, the sticker floats straight up and pops.
 - Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
@@ -97,7 +98,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.
-- **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a thick green ring that breathes, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
+- **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a thick, slightly see-through gold ring that breathes, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
 - **Color** is saved for what matters: the wood is mid-brown, and the signs of an invalid line turn red, which shows its direction.
 - **Powers and roots** are drawn into the square, with a smaller tile beside or under them, so a filled square reads as √49 or 7².
 - **Rack:** tiles can be dragged into any order, and the others make room. Shuffle mixes them up.

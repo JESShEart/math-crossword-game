@@ -9,7 +9,7 @@ const BURST = `M${Array.from({length: 28}, (_, k) => {
 
 interface IProps {
   readonly bonus: number;
-  /** Whether a tile is on the square. */
+  /** Whether a tile is on the square. One being dragged off doesn't count. */
   readonly covered: boolean;
   /** Whether the bonus is lost. The sticker floats up and pops. */
   readonly lost: boolean;

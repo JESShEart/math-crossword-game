@@ -1,4 +1,5 @@
 import {isSolved, lineStates, linesOf, Placement} from './board';
+import {Bonuses} from './bonus';
 import {IPuzzle} from './generator';
 
 /**
@@ -50,8 +51,13 @@ export interface IHint {
  *
  * Tiles from earlier hints are `pinned`: they come from a solution and can't move, so a later hint
  * never takes one back.
+ *
+ * `bonuses` are the ones still in play. Finishing one of their equations is the player's prize, so a
+ * hint only does it when every open square would.
  */
-export function findHint(puzzle: IPuzzle, placement: Placement, pinned: readonly number[]): IHint | null {
+export function findHint(
+  puzzle: IPuzzle, placement: Placement, pinned: readonly number[], bonuses: Bonuses = puzzle.blanks.map(() => 1),
+): IHint | null {
   if (isSolved(puzzle, placement)) { return null; }
   const states = lineStates(puzzle, placement);
   const score = (solution: Placement) => {
@@ -80,7 +86,10 @@ export function findHint(puzzle: IPuzzle, placement: Placement, pinned: readonly
     const [a, b] = linesOf(puzzle, blank).map(missing);
     return Math.min(a, b) * 10 + Math.max(a, b);
   };
+  const bonusLines = bonuses.flatMap((multiplier, blank) => (multiplier > 1 ? linesOf(puzzle, blank) : []));
+  const finishesBonus = (blank: number) => linesOf(puzzle, blank).filter((line) => bonusLines.includes(line) && missing(line) === 1).length;
+  const rank = (blank: number) => finishesBonus(blank) * 1000 + need(blank);
   const open = after.flatMap((tile, blank) => (tile === null ? [blank] : []));
-  const blank = open.reduce((a, b) => (need(b) < need(a) ? b : a));
+  const blank = open.reduce((a, b) => (rank(b) < rank(a) ? b : a));
   return {lift, blank, tile: target[blank]!};
 }

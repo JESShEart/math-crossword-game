@@ -52,7 +52,8 @@
 
 /*
  * While a tile is dragged, every square it could go on breathes, filled ones too: a thick ring
- * swells and settles. Green, since nothing else on the board is. Sized in em, so it scales with it.
+ * swells and settles. The fine dark edge keeps the gold clear of the white squares and the wood.
+ * Sized in em, so it scales with the board.
  */
 .well--open::after {
   content: '';
@@ -60,8 +61,8 @@
   z-index: 1;
   inset: -0.04em;
   border-radius: 0.16em;
-  background: rgb(18 183 106 / 0.22);
-  box-shadow: 0 0 0 0.15em var(--go), 0 0 0.5em 0.2em rgb(18 183 106 / 0.55);
+  background: rgb(255 190 0 / 0.2);
+  box-shadow: 0 0 0 0.15em var(--go), 0 0 0 0.19em rgb(110 62 0 / 0.6), 0 0 0.5em 0.24em rgb(255 179 0 / 0.55);
   animation: well-breathe 0.75s ease-in-out infinite alternate;
 }
 
@@ -73,12 +74,12 @@
 /* The one it would land on holds still, filled in. */
 .well--target {
   z-index: 1;
-  background: #b9f2d3;
-  box-shadow: 0 0 0 0.2em var(--go), 0 0 0.7em 0.35em rgb(18 183 106 / 0.7);
+  background: #ffe59a;
+  box-shadow: 0 0 0 0.2em var(--go), 0 0 0 0.24em rgb(110 62 0 / 0.75), 0 0 0.7em 0.38em rgb(255 179 0 / 0.7);
   transition: none;
 }
 
-.well--target .well-slot { border-color: #0b7a46; }
+.well--target .well-slot { border-color: #7a4a00; }
 
 .stud { position: absolute; }
 .stud svg { display: block; width: 100%; height: 100%; overflow: visible; }

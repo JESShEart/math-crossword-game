@@ -257,7 +257,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
 
   const onHint = () => {
     setAsking(undefined);
-    const hint = findHint(puzzle, game.placement, game.pinned);
+    const hint = findHint(puzzle, game.placement, game.pinned, liveBonuses(game));
     if (!hint || hinting) { return; }
     setHinting(true);
     setDrag(undefined);
@@ -364,7 +364,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
             })}
             {bonuses.map((bonus, blank) => bonus > 1 && (
               <Sticker
-                key={blank} bonus={bonus} covered={game.placement[blank] !== null}
+                key={blank} bonus={bonus} covered={game.placement[blank] !== null && game.placement[blank] !== drag?.tile}
                 lost={live[blank] === 1}
                 slot={blanks[blank]} corner={squareCentre(layout, puzzle.blanks[blank][0] * 2, puzzle.blanks[blank][1] * 2)}
                 cell={layout.cell}

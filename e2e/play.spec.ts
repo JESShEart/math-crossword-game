@@ -108,6 +108,25 @@ test('while dragging, every square a tile can go on is marked', async ({page}) =
   await expect(page.locator('.well--open')).toHaveCount(0);
 });
 
+test('a bonus sticker comes back while its tile is dragged off', async ({page}) => {
+  await open(page);
+  const size = async () => (await page.locator('.sticker--x2').boundingBox())!.width;
+  const full = await size();
+  // the right tile for the ×2, so the bonus stays in play
+  const tile = board(1).solution[0]!;
+  await dragToBlank(page, tile, 0);
+  await expect.poll(size).toBeLessThan(full * 0.8);
+  await expect(page.locator('.sticker--lost')).toHaveCount(0);
+  const from = await middle(page, `[data-tile="${tile}"]`);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 150, from.y + 90, {steps: 6});
+  await expect.poll(async () => Math.abs(await size() - full)).toBeLessThan(1);
+  await page.waitForTimeout(250);
+  await page.screenshot({path: 'test-results/dragging-off-bonus.png'});
+  await page.mouse.up();
+});
+
 test('tiles can be rearranged on the rack', async ({page}) => {
   await open(page);
   const x = async (tile: number) => (await middle(page, `[data-tile="${tile}"]`)).x;

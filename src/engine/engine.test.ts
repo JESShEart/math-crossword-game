@@ -105,6 +105,34 @@ describe('hints', () => {
   });
 });
 
+describe('hints and bonus squares', () => {
+  test('a hint leaves the last tile of a bonus equation to the player, unless every square is one', () => {
+    let avoided = 0;
+    let forced = 0;
+    for (let seed = 0; seed < 150; seed++) {
+      const random = seededRandom(seed);
+      const puzzle = makePuzzle(seed % TIERS.length, seed);
+      const bonuses = pickBonuses(puzzle, BONUS_SQUARES);
+      const [solution] = findSolutions(puzzle, emptyPlacement(puzzle));
+      const filled = shuffle(solution.map((_, blank) => blank), random).slice(0, 1 + Math.floor(random() * (BLANK_COUNT - 1)));
+      const placement = solution.map((tile, blank) => (filled.includes(blank) ? tile : null));
+      const bonusLines = bonuses.flatMap((multiplier, blank) => (multiplier > 1 ? linesOf(puzzle, blank) : []));
+      const finishes = (blank: number) => linesOf(puzzle, blank).some((line) => (
+        bonusLines.includes(line) && placement.filter((tile, k) => tile === null && linesOf(puzzle, k).includes(line)).length === 1
+      ));
+      const open = placement.flatMap((tile, blank) => (tile === null ? [blank] : []));
+      const hint = findHint(puzzle, placement, [], bonuses)!;
+      if (open.every(finishes)) { forced++; } else {
+        expect(finishes(hint.blank)).toBe(false);
+        if (finishes(findHint(puzzle, placement, [])!.blank)) { avoided++; }
+      }
+    }
+    // both cases really came up
+    expect(avoided).toBeGreaterThan(10);
+    expect(forced).toBeGreaterThan(0);
+  });
+});
+
 describe('bonus squares', () => {
   test('sit on blanks that share no line, the same for a seed', () => {
     let full = 0;
