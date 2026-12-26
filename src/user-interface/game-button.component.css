@@ -1,11 +1,9 @@
-/*
- * Painted wooden blocks: grain shows through the paint, the paint is worn along the top edge, and
- * the bare wood shows on the front, which sinks when pressed.
- */
+/* A smooth, solid block that sinks when pressed. Its base is a darker shade of its face. */
 .game-button {
-  --paint: #3e7a78;
-  --ink-on: #fffaf0;
-  --lip: 5px;
+  --face: #3a8582;
+  --base: #245c5a;
+  --ink-on: #fff;
+  --lip: 4px;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -14,18 +12,12 @@
   min-height: 42px;
   padding: 0 16px;
   border: 0;
-  border-radius: 9px;
-  background: linear-gradient(rgb(255 255 255 / 0.2), transparent 45%, rgb(0 0 0 / 0.08)), var(--paint-grain), var(--paint);
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 240 215 / 0.55),
-    inset 0 0 0 1px rgb(40 20 5 / 0.22),
-    0 var(--lip) 0 #b0783f,
-    0 var(--lip) 0 1px #7b4d20,
-    0 calc(var(--lip) + 4px) 9px rgb(60 35 10 / 0.35);
+  border-radius: 11px;
+  background: linear-gradient(rgb(255 255 255 / 0.14), transparent 55%), var(--face);
+  box-shadow: 0 var(--lip) 0 var(--base), 0 calc(var(--lip) + 3px) 8px rgb(50 35 20 / 0.25);
   color: var(--ink-on);
   font: 800 15px/1 var(--font-ui);
   letter-spacing: 0.01em;
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
@@ -37,18 +29,19 @@
 .game-button:active:not(:disabled),
 .game-button[aria-pressed='true'] {
   --lip: 1px;
-  transform: translateY(4px);
+  transform: translateY(3px);
 }
 
-/* Faded paint rather than see-through, so it keeps its place on any table top. */
+/* A paler block rather than see-through, so it keeps its place on any table top. */
 .game-button:disabled {
-  --paint: #a9b5b1;
-  --ink-on: rgb(255 255 255 / 0.85);
+  --face: #b4c3c1;
+  --base: #93a5a3;
+  --ink-on: rgb(255 255 255 / 0.9);
   cursor: default;
 }
 
-.game-button--primary { --paint: #f0b429; --ink-on: #3d2407; text-shadow: 0 1px 0 rgb(255 245 205 / 0.6); }
-.game-button--primary:disabled { --paint: #d5c8a4; --ink-on: rgb(61 36 7 / 0.55); }
+.game-button--primary { --face: #f5bd35; --base: #b98212; --ink-on: #3d2407; }
+.game-button--primary:disabled { --face: #e2d5b1; --base: #bfb089; --ink-on: rgb(61 36 7 / 0.55); }
 
 .game-button--icon {
   width: 42px;
@@ -57,6 +50,6 @@
 }
 
 .game-button--small { --lip: 3px; min-height: 30px; padding: 0 10px; font-size: 13px; }
-.game-button--small:active:not(:disabled), .game-button--small[aria-pressed='true'] { --lip: 0px; transform: translateY(3px); }
+.game-button--small:active:not(:disabled), .game-button--small[aria-pressed='true'] { --lip: 0px; transform: translateY(2px); }
 
 .game-button svg { width: 20px; height: 20px; }

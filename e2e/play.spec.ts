@@ -57,6 +57,8 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await expect(page.getByRole('dialog')).toContainText('8 solved clean');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
+  await page.waitForTimeout(400);
+  await page.screenshot({path: 'test-results/scorecard.png'});
   await expect(page.getByRole('dialog')).toContainText('450'); // both bonus squares, all clean
   await page.screenshot({path: 'test-results/score.png'});
   await page.getByRole('button', {name: 'New board'}).click();
@@ -191,6 +193,9 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
     await expect(tileAt(page, solution[2]!)).toBeInViewport({ratio: 1});
     await expect(page.getByRole('button', {name: /^Hint/})).toBeInViewport({ratio: 1});
     await page.mouse.move(1, 1);
+    await page.getByRole('button', {name: 'Pause'}).click();
+    await expect(page.getByRole('button', {name: 'Resume'})).toBeInViewport({ratio: 1});
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(350);
     await page.screenshot({path: `test-results/${name}.png`});
   });

@@ -17,8 +17,6 @@
 
   /* wood grain: stretched noise, laid over any wood colour */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='600' height='600' type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .14 0 0 0 0 .03 .9 .5 0 0 -.46'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
-  /* the same, fainter and darker, showing through paint */
-  --paint-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='600' height='600' type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 0 .75 .3 0 0 -.42'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --focus-ring-color: #0d5f8a;
   --focus-ring-width: 3px;

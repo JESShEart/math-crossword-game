@@ -7,3 +7,5 @@
 .title-o--2 { color: var(--x3); }
 
 @media (max-width: 420px) { .title { font-size: 17px; } }
+@media (max-width: 380px) { .title { font-size: 14.5px; } }
+@media (max-width: 340px) { .title { font-size: 12.5px; } }

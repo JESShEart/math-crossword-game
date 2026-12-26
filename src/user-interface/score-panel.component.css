@@ -1,17 +1,44 @@
+/* A ruled scorecard. */
 .score-lines { margin: 0 0 20px; }
 
-.score-line, .score-total { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; }
-.score-line { opacity: 0; transform: translateX(-10px); transition: opacity 0.2s, transform 0.2s; }
-.score-line--in { opacity: 1; transform: none; }
+.score-line, .score-total { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.score-line { padding: 9px 2px 6px; border-bottom: 1px solid #a9c4d6; }
+.score-line dt, .score-line dd { opacity: 0; transform: translateX(-10px); transition: opacity 0.2s, transform 0.2s; }
+.score-line--in dt, .score-line--in dd { opacity: 1; transform: none; }
 .score-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.score-total { margin-top: 5px; padding-top: 10px; border-top: 2px solid #c79a5f; font-size: 21px; font-weight: 800; }
+.score-total { padding: 12px 2px 7px; border-bottom: 4px double #2b2621; font-size: 22px; font-weight: 800; }
 .score-total dd { font-weight: 800; }
 .score-total[data-done='true'] dd { animation: score-pop 0.35s ease-out; }
 
+/* An ink stamp for a board with nothing ever wrong. */
+.score-stamp {
+  position: absolute;
+  right: 14px;
+  bottom: 32px;
+  padding: 4px 8px 3px;
+  border: 3px solid;
+  border-radius: 6px;
+  color: #c03325;
+  font: 900 14px/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  opacity: 0.82;
+  rotate: -12deg;
+  mix-blend-mode: multiply;
+  animation: score-stamp 0.25s ease-in;
+}
+
 @keyframes score-pop { 40% { transform: scale(1.35); } }
+@keyframes score-stamp { from { scale: 2.6; opacity: 0; } }
+
+@media (max-height: 430px) {
+  .score-lines { margin-bottom: 14px; }
+  .score-line { padding: 5px 2px 3px; }
+  .score-total { padding: 7px 2px 4px; }
+  .score-stamp { bottom: 22px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .score-line { transition: none; }
-  .score-total[data-done='true'] dd { animation: none; }
+  .score-line dt, .score-line dd { transition: none; }
+  .score-total[data-done='true'] dd, .score-stamp { animation: none; }
 }
