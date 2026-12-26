@@ -413,7 +413,13 @@ test('a run can stop early, without a medal', async ({page}) => {
   await open(page);
   await solve(page, startRun(0, SEED));
   const total = await totalOnPanel(page);
+  // asked first, and saying no goes back to the score, already counted up
   await page.getByRole('button', {name: 'Finish'}).click();
+  await page.getByRole('button', {name: 'Keep playing'}).click();
+  await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 300});
+  await expect(page.locator('.score-total dd')).toHaveText(String(total));
+  await page.getByRole('button', {name: 'Finish'}).click();
+  await page.getByRole('button', {name: 'End run'}).click();
   const panel = page.getByRole('dialog', {name: 'Run finished'});
   await expect(panel).toContainText('to earn a medal');
   await expect(page.locator('.run-total dd')).toHaveText(String(total));

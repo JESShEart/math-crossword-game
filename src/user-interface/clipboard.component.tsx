@@ -20,7 +20,7 @@ interface IProps {
 }
 
 /** The metal clip at the top. */
-export function Clip() {
+function Clip() {
   return (
     <svg className='clipboard-clip' viewBox='0 0 140 52' aria-hidden>
       <defs>

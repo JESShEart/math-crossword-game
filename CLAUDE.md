@@ -36,6 +36,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - **Tooltips:** spread `tip(text, title?)` onto an element; never use `title`. `TooltipLayer` shows it on hover, keyboard focus or long press.
 - **Overlays:** put them on a `<Clipboard>`, as the pause and score panels are. It handles focus, Escape, the backdrop, the size and the paper sound. Buttons go in `buttons`, and an optional drawing in `picture`. For a yes or no, use `<ConfirmPanel>`.
 - **Focus:** `focus-ring.css` draws the one ring. Don't write `:focus` or `outline` rules.
+- **Changing screens:** go through `sweep` in `App.tsx`, which clears the table to the left first.
 - Never show a state by colour alone; change the shape or add a mark too.
 - Respect reduced motion (`reducedMotion()` in code, the media query in CSS).
 - Size things on a tile in `em`: percentages of padding are taken from the whole table.

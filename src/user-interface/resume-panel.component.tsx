@@ -21,7 +21,7 @@ export default function ResumePanel({run, onResume, onEnd}: IProps) {
   return (
     <Clipboard
       title='Run in progress' label='Run in progress' initialFocus={resumeRef}
-      picture={<div className='resume-mark'><RunMark board={next}/></div>}
+      picture={<div className='run-mark-large'><RunMark board={next}/></div>}
       buttons={
         <>
           <GameButton variant='plain' onClick={onEnd}>End run</GameButton>
@@ -33,11 +33,7 @@ export default function ResumePanel({run, onResume, onEnd}: IProps) {
         <b>{TIERS[puzzle.tier].name}</b><br/>
         Board {next + 1} of {RUN_BOARDS.length}{cleared > 0 && ` · ${runTotal(results)} points`}
       </p>
-      <p>
-        {cleared > 0
-          ? `Ending it here collects the XP from the ${cleared === 1 ? 'board' : `${cleared} boards`} you've cleared.`
-          : "You haven't cleared a board yet, so ending it here earns no XP."}
-      </p>
+      <p>Pick up where you left off, or end it {cleared > 0 ? 'and collect your XP' : 'to start another'}.</p>
     </Clipboard>
   );
 }

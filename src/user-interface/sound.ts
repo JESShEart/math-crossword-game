@@ -65,25 +65,29 @@ function knock(delay: number, pitch: number, volume: number, ring: number, click
   if (click) { snap(ctx, at, 0.018, 'bandpass', 2400, volume * 1.4 * click); }
 }
 
-/** A sheet of paper sliding: two soft swishes of noise, the second fainter. */
-function paperSlide(): void {
+/** Something sliding: a swish of noise that moves from one pitch to another. */
+function swish(delay: number, length: number, volume: number, from: number, to: number): void {
   if (!context || !master) { return; }
-  for (const [delay, length, volume] of [[0, 0.17, 0.3], [0.13, 0.12, 0.13]]) {
-    const at = context.currentTime + delay;
-    const source = noise(context, length);
-    const filter = context.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 0.6;
-    filter.frequency.setValueAtTime(1800, at);
-    filter.frequency.exponentialRampToValueAtTime(4800, at + length);
-    // it swells before it fades, unlike a knock
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(volume, at + length * 0.35);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-    source.connect(filter).connect(gain).connect(master);
-    source.start(at);
-  }
+  const at = context.currentTime + delay;
+  const source = noise(context, length);
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.6;
+  filter.frequency.setValueAtTime(from, at);
+  filter.frequency.exponentialRampToValueAtTime(to, at + length);
+  // it swells before it fades, unlike a knock
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + length * 0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  source.connect(filter).connect(gain).connect(master);
+  source.start(at);
+}
+
+/** A sheet of paper sliding: two soft swishes, the second fainter. */
+function paperSlide(delay = 0): void {
+  swish(delay, 0.17, 0.3, 1800, 4800);
+  swish(delay + 0.13, 0.12, 0.13, 1800, 4800);
 }
 
 function noise(ctx: AudioContext, length: number): AudioBufferSourceNode {
@@ -188,7 +192,22 @@ export const sounds = {
     for (let k = 0; k < Math.min(count, MAX_TUMBLE); k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
   },
   /** The clipboard arriving. */
-  paper: paperSlide,
+  paper: () => paperSlide(),
+  /** Everything on the table being shoved off it. */
+  sweep: () => {
+    swish(0, 0.48, 0.5, 700, 2200);
+    swish(0.06, 0.4, 0.3, 300, 500);
+  },
+  /** The board set down on the table. */
+  boardDown: () => {
+    knock(0.24, 130, 0.6, 0.2, 0.5);
+    knock(0.3, 190, 0.2, 0.1, 0.4);
+  },
+  /** The home screen's papers landing, then its pencils rolling in, at these times in seconds. */
+  desk: (papers: readonly number[], pencils: readonly number[]) => {
+    papers.forEach((at) => paperSlide(at));
+    pencils.forEach((at) => { for (let k = 0; k < 6; k++) { knock(at + 0.07 * k + 0.008 * k * k, 900, 0.09 - k * 0.01, 0.03, 0.5); } });
+  },
   /** The CLEAN! stamp landing. */
   stamp: stampThump,
   /** A lost bonus popping, once it has floated up. */

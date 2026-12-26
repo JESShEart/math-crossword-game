@@ -40,11 +40,18 @@ async function drag(page: Page, tile: number, blank: number) {
   await page.mouse.up();
 }
 const press = (page: Page, name: string) => page.getByRole('button', {name, exact: true}).click();
+/** Goes back to the saved board, and waits for it to be put down. */
+async function resume(page: Page) {
+  await press(page, 'Resume');
+  await expect(page.locator('.screen--game')).toBeVisible();
+  await page.waitForTimeout(450);
+}
 const saved = (page: Page, key: string) => page.evaluate((name) => (
   JSON.parse(localStorage.getItem(`cross-my-math/${name}`) ?? 'null')
 ), key);
 
 test('a new player: title, home with one tier open, and a run that waits for them', async ({page}) => {
+  test.setTimeout(30_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -61,29 +68,38 @@ test('a new player: title, home with one tier open, and a run that waits for the
   await press(page, 'Play');
   const offer = page.getByRole('dialog', {name: 'Run in progress'});
   await expect(offer).toContainText('Board 1 of 5');
-  await expect(offer).toContainText('earns no XP');
   await page.keyboard.press('Escape'); // it has to be answered
   await expect(offer).toBeVisible();
-  await press(page, 'Resume');
+  await resume(page);
   await expect(page.locator('.tile--placed')).toHaveCount(1);
   expect(await middle(page, '[data-tile="2"]')).toEqual(at);
   expect(await page.locator('.app').getAttribute('style')).toBe(table);
-  // home from the pause panel, then end the run
+  // ending it from the pause panel asks first, and saying no goes back there
   await press(page, 'Pause');
-  await press(page, 'Home');
   await press(page, 'End run');
+  await expect(page.getByRole('dialog', {name: 'End this run?'})).toContainText('earns no XP');
+  await page.waitForTimeout(450);
+  await page.screenshot({path: 'test-results/end-run.png'});
+  await press(page, 'Keep playing');
+  await expect(page.getByRole('dialog', {name: 'Paused'})).toBeVisible();
+  await press(page, 'End run');
+  await press(page, 'End run');
+  // home, with nothing to answer
+  await expect(page.locator('.screen--home')).toBeVisible();
+  await page.waitForTimeout(1500);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await saved(page, 'run')).toBeNull();
-  expect((await saved(page, 'profile')).xp).toBe(0);
+  expect(await saved(page, 'profile')).toBeNull(); // nothing was earned
   expect(errors).toEqual([]);
 });
 
 test('a board closed on its scorecard is kept, and the run goes on from the next', async ({page}) => {
+  test.setTimeout(30_000);
   const run = startRun(0, 7);
   const {progress, last} = almost(run);
   await visit(page, {run, progress});
   await press(page, 'Play');
-  await press(page, 'Resume');
+  await resume(page);
   await expect(page.getByRole('timer')).toHaveText(/^1:1\d$/); // the clock goes on from where it was
   await drag(page, last, 7);
   await expect.poll(async () => (await saved(page, 'run')).results.length).toBe(1); // at once, before the scorecard
@@ -95,7 +111,7 @@ test('a board closed on its scorecard is kept, and the run goes on from the next
   await expect(page.getByRole('dialog')).toContainText('Board 2 of 5');
   await page.waitForTimeout(450);
   await page.screenshot({path: 'test-results/home-resume.png'});
-  await press(page, 'Resume');
+  await resume(page);
   await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', /^Board 2 of 5/);
   await expect(page.locator('.tile--placed')).toHaveCount(0);
 });
@@ -108,7 +124,7 @@ test('finishing a run collects its XP, goes up two levels, and opens two tiers',
   const {progress, last} = almost(run);
   await visit(page, {profile: {...newProfile(), xp: 70}, run, progress});
   await press(page, 'Play');
-  await press(page, 'Resume');
+  await resume(page);
   await drag(page, last, 7);
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
   await press(page, 'See your run');
@@ -149,6 +165,20 @@ test('a finished run closed before its XP was collected still pays', async ({pag
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '94');
 });
 
+test('ending a waiting run from home asks first, then pays', async ({page}) => {
+  await visit(page, {run: nextBoard(clearBoard(startRun(0, 7), SCORE))});
+  await press(page, 'Play');
+  await press(page, 'End run');
+  await expect(page.getByRole('dialog')).toContainText('collect the XP from the board');
+  await press(page, 'Keep playing');
+  await expect(page.getByRole('dialog', {name: 'Run in progress'})).toBeVisible();
+  await press(page, 'End run');
+  await press(page, 'End run');
+  await press(page, 'Collect XP');
+  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(10);
+  expect(await saved(page, 'run')).toBeNull();
+});
+
 test('an address with a board in it leaves the saved run alone', async ({page}) => {
   const run = nextBoard(clearBoard(startRun(0, 7), SCORE));
   await visit(page, {run});
@@ -156,14 +186,16 @@ test('an address with a board in it leaves the saved run alone', async ({page}) 
   await page.goto('/?tier=3&seed=5');
   await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
   await press(page, 'Pause');
-  await press(page, 'Home');
-  await expect(page.getByRole('dialog')).toContainText('Board 2 of 5');
+  await press(page, 'End run');
+  await press(page, 'End run');
+  await expect(page.getByRole('dialog', {name: 'Run in progress'})).toContainText('Board 2 of 5');
   expect(await saved(page, 'run')).toEqual(before);
 });
 
 test('the developer bar fills a board and sets XP', async ({page}) => {
   await page.goto('/?dev');
   await press(page, 'Play');
+  await expect(page.locator('.screen--home')).toBeVisible();
   await press(page, 'Unlock all');
   await expect(page.locator('.tier--locked')).toHaveCount(0);
   await page.getByRole('button', {name: 'Numbers to 50', exact: true}).click();
@@ -187,7 +219,7 @@ for (const [name, width, height] of SIZES) {
     const paper = page.locator('.home-paper');
     expect(await paper.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     if (name === 'desktop' || name === 'phone') { expect(await paper.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0); }
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1500);
     await page.screenshot({path: `test-results/home-${name}.png`});
     await page.locator('.tier').last().scrollIntoViewIfNeeded();
     await expect(page.locator('.tier').last()).toBeInViewport({ratio: 0.95});

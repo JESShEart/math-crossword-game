@@ -25,13 +25,15 @@ interface IProps {
   readonly seconds: number;
   /** How much of that time came from hints. */
   readonly penalty: number;
+  /** Whether it has been counted up before, so it shows the final score at once. */
+  readonly counted: boolean;
   readonly onNext: () => void;
   /** Ends the run here. */
   readonly onFinish: () => void;
 }
 
 /** Adds up the score one line at a time. A press anywhere on the panel skips to the end. */
-export default function ScorePanel({score, board, earlier, seconds, penalty, onNext, onFinish}: IProps) {
+export default function ScorePanel({score, board, earlier, seconds, penalty, counted, onNext, onFinish}: IProps) {
   const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
   const next = last ? undefined : RUN_BOARDS[board + 1];
@@ -45,12 +47,12 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, onN
   const count = lines.length;
   const end = FIRST_MS + count * LINE_MS;
   const [now, setNow] = useState(() => (reducedMotion() ? end : 0));
-  const [skipped, setSkipped] = useState(false);
+  const [skipped, setSkipped] = useState(counted);
   const at = skipped ? end : now;
 
   useEffect(() => {
     if (skipped || reducedMotion()) {
-      sounds.total();
+      if (!counted) { sounds.total(); }
       return undefined;
     }
     const start = performance.now();
@@ -62,7 +64,7 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, onN
       if (passed < end) { frame = requestAnimationFrame(tick); } else { sounds.total(); }
     });
     return () => cancelAnimationFrame(frame);
-  }, [skipped, count, end]);
+  }, [skipped, counted, count, end]);
 
   const shown = lines.map(({points}, k) => {
     const t = Math.min(1, Math.max(0, (at - FIRST_MS - k * LINE_MS) / COUNT_MS));

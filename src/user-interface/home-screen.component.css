@@ -1,26 +1,19 @@
 .home { display: flex; flex: 1; flex-direction: column; align-items: center; min-height: 0; padding: 0 12px 14px; }
-.home-bar { display: flex; flex: none; align-items: center; justify-content: space-between; width: 100%; height: 56px; padding: 0 2px; }
+.home-bar { display: flex; flex: none; align-items: center; justify-content: space-between; width: 100%; height: 56px; padding: 0 2px; z-index: 2; }
 
-/* The same clipboard as the panels, but larger, and part of the page. */
-.home-board {
-  position: relative;
-  display: flex;
-  width: min(540px, 100%);
-  min-height: 0;
-  margin: auto 0;
-  padding: 34px 14px 16px;
-  border-radius: 16px;
-  background: var(--grain), linear-gradient(160deg, #a8703c, #8f5b2d);
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -4px 0 rgb(60 30 5 / 0.35), 0 14px 32px rgb(40 25 10 / 0.35);
-}
+/* A sloppy pile of papers on the table, with the menu on top. */
+.home-desk { position: relative; display: flex; width: min(520px, 100%); min-height: 0; margin: auto 0; }
 .home-paper {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
   overflow: hidden auto;
-  padding: 24px 20px 12px;
+  padding: 26px 24px 14px;
   border-radius: 3px;
-  background: linear-gradient(rgb(90 70 40 / 0.1), transparent 34px), #fffdf7;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 3px 4px 0 -1px #efece4, 3px 4px 2px rgb(0 0 0 / 0.3);
+  rotate: -0.7deg;
+  background: linear-gradient(170deg, transparent 60%, rgb(90 70 40 / 0.07)), #fffdf7;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 26px rgb(50 35 20 / 0.32);
   color: #2b2621;
 }
 
@@ -48,8 +41,6 @@
 @keyframes tier-new { from { background: #ffe59a; } }
 @keyframes tier-pop { from { scale: 0.2; } }
 
-.resume-mark .run-mark { gap: 9px; font-size: 24px; scale: 1.5; margin: 14px 0; }
-
 @media (max-width: 420px) {
   .home-paper { padding-inline: 14px; }
   .tier { gap: 8px; }
@@ -63,8 +54,8 @@
   .home { padding: 12px 12px 8px; }
   .home-bar { position: absolute; z-index: 1; width: auto; top: 0; right: 14px; }
   .home-bar .title { display: none; }
-  .home-board { width: min(700px, 100% - 120px); padding: 26px 12px 10px; }
-  .home-paper { display: flex; gap: 22px; padding: 16px 18px 6px; }
+  .home-desk { width: min(700px, 100% - 120px); }
+  .home-paper { display: flex; gap: 22px; padding: 14px 18px 6px; }
   .home-level { flex: 0 0 170px; flex-direction: column; align-self: center; justify-content: center; margin: 0; position: sticky; top: 0; text-align: center; }
   .home-progress { flex: none; width: 100%; }
   .tiers { flex: 1; }

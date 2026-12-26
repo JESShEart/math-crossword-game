@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 6 are done. Jesse is happy with single boards, how runs ramp up (numbers to be tuned later), the mystery tile, and dragging on a real phone. **Next: Jesse to play step 6** (the title and home screens, saving, and how fast levels come) and judge its new sounds: the bar filling and the level-up. Then step 7.
+**Status (2026-12-26):** build steps 1 to 6 are done. Jesse is happy with single boards, how runs ramp up (numbers to be tuned later), the mystery tile, and dragging on a real phone. **Next: Jesse to play step 6** (the title and home screens, saving, and how fast levels come) and judge its new sounds: the bar filling, the level-up, the table being swept, the board landing, and the papers and pencils. Then step 7.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -62,14 +62,15 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
    | 5 | 0 | ×2 | ×2 ×2 ×3 ×3 | Mystery tile, and every equation multiplied |
 2. **A finale:** board 5 is the fun one, and the richest.
 3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 28, gold for 36. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
-- **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen, and its button collects the run's XP.
+- **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
 - Dots under the title show how far into the run this board is, beside its multiplier.
 - One seed decides a whole run: each board's seed follows from the last.
 
 - A board's result is saved the moment it is solved, and its XP can't be lost. The XP is collected at home when the run ends, all at once, so the bar's movement is one big moment. Stopping early costs only the chance at the rest.
 - The next run starts again at ×1.
 - If runs feel too easy, try more blanks on later boards next.
-- Leaving mid-run (Home on the pause panel, or closing the page) saves it, including the board in play. Home then opens with a question that has to be answered: Resume, or End run, which shows the run panel and collects the XP. So there is never more than one run, and none is replaced by accident.
+- The run is saved as it's played, including the board in play, so closing the page is how to leave it for later. The next visit's home opens with a question that has to be answered: Resume, or End run. So there is never more than one run, and none is replaced by accident.
+- **Ending a run early always asks first**, wherever it's done: End run on the pause panel or on that question, or Finish on a scorecard. Then home shows the run panel, to collect the XP. The pause panel has no plain "Home", since that only led straight to being asked about the run.
 - Resume goes straight back to the board, with no pause panel, since the player has just pressed a button. A run closed on a scorecard resumes at the next board.
 
 ## The mystery tile
@@ -119,7 +120,8 @@ One best score and best medal for each tier, shown on that tier in the picker. S
 ## Screens
 Title → Home → Board → Score tally → Next board, or the run panel over Home. All data is in localStorage (`src/save.ts`).
 - **Title:** the name as a small crossword on a wooden board, CROSS and MY across and MATH down from their shared M, with loose number tiles lying on it, and Play.
-- **Home:** a large clipboard with the badge, the level bar, and the 8 tiers in a list, each with its best score and medal and a Play button, or a lock and the level that opens it.
+- **Home:** a sheet of paper on a sloppy pile of scrawled math notes, with a pencil and pen beside it (`desk.component.tsx`). It isn't a clipboard, so that panels over it stand out. It has the badge, the level bar, and the 8 tiers in a list, each with its best score and medal and a Play button, or a lock and the level that opens it.
+- **Between screens, the table is swept:** what's on it is shoved off to the left, and then the next screen arrives. Home's papers land one by one and the pencils roll in; the board is dropped into place. Panels wait until the papers have landed. With reduced motion, screens just change.
 - **No stats across tiers.** Jesse found them uninformative, so home shows only the level and each tier's best run.
 
 ## Look and feel

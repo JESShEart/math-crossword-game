@@ -1,9 +1,10 @@
-import {useState} from 'react';
+import {CSSProperties, useEffect, useState} from 'react';
 import {IProfile, levelAt, levelCost, levelStart, openTiers} from '../engine/profile';
 import {IRun, isCleared, isLastBoard} from '../engine/run';
 import {TIERS} from '../engine/tuning';
-import {Clip} from './clipboard.component';
 import {useRolling} from './clock';
+import {MathNote, Pen, Pencil} from './desk.component';
+import EndRunPanel from './end-run-panel.component';
 import GameButton from './game-button.component';
 import './home-screen.component.css';
 import LevelBadge from './level-badge.component';
@@ -18,6 +19,13 @@ import Title from './title.component';
 
 /** How long the level bar takes to fill. */
 const FILL_MS = 1400;
+/** When each thing lands on the table, in seconds: the notes, then the menu on top of them, then the pencil and pen. */
+const NOTES_AT = [0, 0.13, 0.26];
+const MENU_AT = 0.4;
+const PENCILS_AT = [0.6, 0.75];
+/** When it has all landed, so a panel can cover it. */
+const LANDED_MS = 1350;
+const landsAt = (at: number) => ({'--at': `${at}s`}) as CSSProperties;
 
 interface IProps {
   readonly profile: IProfile;
@@ -40,6 +48,16 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
   /** The tiers open when the screen did. Any after these are new. */
   const [known] = useState(() => openTiers(level));
   const [ending, setEnding] = useState(ended);
+  /** Asking whether to end the run left part way. */
+  const [asking, setAsking] = useState(false);
+  const [landed, setLanded] = useState(reducedMotion);
+
+  useEffect(() => {
+    if (reducedMotion()) { return undefined; }
+    sounds.desk([...NOTES_AT, MENU_AT], PENCILS_AT);
+    const timer = window.setTimeout(() => setLanded(true), LANDED_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const start = levelStart(level);
   const full = start + levelCost(level);
@@ -67,9 +85,12 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
   return (
     <main className='home'>
       <header className='home-bar'><Title/><SoundButton/></header>
-      <section className='home-board' aria-label='Home'>
-        <Clip/>
-        <div className='home-paper'>
+      {/* a run waiting has to be dealt with first */}
+      <section className='home-desk' aria-label='Home' inert={!landed && !!run}>
+        {NOTES_AT.map((at, k) => <div key={at} className={`desk-item note note--${k}`} style={landsAt(at)}><MathNote which={k}/></div>)}
+        <div className='desk-roll desk-roll--pencil' style={landsAt(PENCILS_AT[0])}><Pencil/></div>
+        <div className='desk-roll desk-roll--pen' style={landsAt(PENCILS_AT[1])}><Pen/></div>
+        <div className='desk-item home-paper' style={landsAt(MENU_AT)}>
           <div className='home-level'>
             <LevelBadge level={level}/>
             <div className='home-progress'>
@@ -122,13 +143,16 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
           </ul>
         </div>
       </section>
-      {over ? <RunPanel key='over' results={run.results} counts={counts} onClose={collect}/> : run && (
-        <ResumePanel
-          key='resume' run={run} onResume={onResume}
-          // with no board cleared there is nothing to show
-          onEnd={() => { if (run.results.length) { setEnding(true); } else { collect(); } }}
+      {landed && (over ? <RunPanel key='over' results={run.results} counts={counts} onClose={collect}/> : run && (asking ? (
+        <EndRunPanel
+          key='ask' board={isCleared(run) ? run.board + 1 : run.board} cleared={run.results.length} onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            // with no board cleared there is nothing to show
+            if (run.results.length) { setEnding(true); } else { collect(); }
+          }}
         />
-      )}
+      ) : <ResumePanel key='resume' run={run} onResume={onResume} onEnd={() => setAsking(true)}/>))}
       {levelUp && <LevelPanel key={level} level={level + 1} onClose={nextLevel}/>}
     </main>
   );

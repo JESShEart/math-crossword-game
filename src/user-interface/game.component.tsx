@@ -5,6 +5,7 @@ import {GameAction, gameReducer, IGame, IScore, liveBonuses, newGame, scoreGame}
 import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
 import {MYSTERY} from '../engine/mystery';
+import {isLastBoard} from '../engine/run';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import {IProgress} from '../save';
 import Board from './board.component';
@@ -12,6 +13,7 @@ import {clockText, useClock, useRolling} from './clock';
 import ConfirmPanel from './confirm-panel.component';
 import GameButton from './game-button.component';
 import './game.component.css';
+import EndRunPanel from './end-run-panel.component';
 import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
 import LcdClock from './lcd-clock.component';
 import {reducedMotion} from './motion';
@@ -103,10 +105,8 @@ interface IProps {
   readonly onSolved: (score: IScore) => void;
   /** On to the run's next board. */
   readonly onNext: () => void;
-  /** Ends the run with this board. */
-  readonly onFinish: () => void;
-  /** Leaves the board for later. */
-  readonly onHome: (progress: IProgress) => void;
+  /** Ends the run. The player has already been asked. */
+  readonly onEnd: () => void;
 }
 
 /** A solved board's score, and the time it was solved in, without what hints added. */
@@ -117,7 +117,7 @@ interface IFinal {
 
 /** One board, from first tile to score. Give it a new key for each board. */
 export default function Game({
-  puzzle, board, bonuses, earlier, progress, onSave, onSolved, onNext, onFinish, onHome,
+  puzzle, board, bonuses, earlier, progress, onSave, onSolved, onNext, onEnd,
 }: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState<IGame>(() => {
@@ -132,8 +132,10 @@ export default function Game({
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
   /** Waiting for a yes or no. The clock stops and the board is hidden, as when paused. */
-  const [asking, setAsking] = useState<'hint' | 'recall'>();
+  const [asking, setAsking] = useState<'hint' | 'recall' | 'end'>();
   const [showScore, setShowScore] = useState(false);
+  /** Whether the score has been counted up, so coming back to it doesn't start again. */
+  const [counted, setCounted] = useState(false);
   const [final, setFinal] = useState<IFinal>();
   const [size, setSize] = useState({width: 0, height: 0});
   const tableRef = useRef<HTMLDivElement>(null);
@@ -147,9 +149,10 @@ export default function Game({
   const mysteryLabel = mystery === null ? 'Mystery tile' : `Mystery tile, now ${mystery}`;
   const live = useMemo(() => liveBonuses(game), [game]);
   const solved = isSolved(puzzle, game.placement);
+  const stopped = !solved && (paused || !!asking);
   const allDealt = dealt === puzzle.tiles.length;
   const {hintSeconds} = TIERS[puzzle.tier];
-  const running = useClock(!solved && !paused && !asking && allDealt, progress?.seconds);
+  const running = useClock(!solved && !stopped && allDealt, progress?.seconds);
   const elapsed = final?.seconds ?? running;
   const penalty = game.hintsUsed * hintSeconds;
   const shownPenalty = useRolling(penalty);
@@ -356,11 +359,11 @@ export default function Game({
     <>
       <main
         ref={tableRef} data-dealt={allDealt}
-        className={`table ${paused || asking ? 'table--hidden' : ''} ${layout.sideways ? 'table--sideways' : ''}`}
+        className={`table ${stopped ? 'table--hidden' : ''} ${layout.sideways ? 'table--sideways' : ''}`}
       >
         <header className='top-bar' style={box(layout.bar)}>
           <div className='top-left'><Title/><RunMark board={board}/></div>
-          <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={paused || !!asking}/>
+          <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={stopped}/>
           <div className='top-right'>
             <GameButton
               variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
@@ -475,7 +478,14 @@ export default function Game({
         )}
       </main>
 
-      {paused && <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)} onHome={() => onHome(now)}/>}
+      {paused && !asking && (
+        <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)} onEnd={() => setAsking('end')}/>
+      )}
+      {asking === 'end' && (
+        <EndRunPanel
+          board={board} cleared={solved ? board + 1 : board} onConfirm={onEnd} onCancel={() => setAsking(undefined)}
+        />
+      )}
       {asking === 'hint' && (
         <ConfirmPanel
           title='Use a hint?' confirm='Use a hint' onConfirm={onHint} onCancel={() => setAsking(undefined)}
@@ -507,10 +517,16 @@ export default function Game({
           <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>
         </ConfirmPanel>
       )}
-      {showScore && final && (
+      {showScore && final && !asking && (
         <ScorePanel
           score={final.score} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
-          onNext={onNext} onFinish={onFinish}
+          counted={counted} onNext={onNext}
+          onFinish={() => {
+            if (isLastBoard(board)) { onEnd(); } else {
+              setCounted(true);
+              setAsking('end');
+            }
+          }}
         />
       )}
     </>

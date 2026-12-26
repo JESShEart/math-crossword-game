@@ -48,6 +48,20 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+/* What is on the table: one screen at a time. App sweeps it off to the left, then puts down the next. */
+.screen { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.screen--game { animation: screen-drop 0.38s ease-in; }
+.screen--leaving { animation: screen-sweep 0.48s ease-in forwards; }
+/* a panel is gone at once, so what's under it can be seen to go */
+.screen--leaving .clipboard-backdrop { display: none; }
+@keyframes screen-drop {
+  from { transform: translateY(-50px) scale(1.2) rotate(2deg); opacity: 0; }
+  70% { transform: none; opacity: 1; }
+  82% { transform: translateY(-5px) scale(1.006); }
+}
+@keyframes screen-sweep { to { transform: translateX(-110vw) rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+
 /* On its side, the board may run under the home bar: only the wooden frame is there. */
 @media (max-height: 500px) and (orientation: landscape) { .app { padding-bottom: 0; } }
 

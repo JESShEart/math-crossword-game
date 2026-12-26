@@ -5,3 +5,6 @@
 .run-mark i.done::before { width: 9px; height: 9px; opacity: 1; }
 .run-mark i.now::before { width: 11px; height: 11px; border: 3px solid; background: none; opacity: 1; }
 .run-mark span { margin-left: 3px; }
+
+/* On a panel. */
+.run-mark-large .run-mark { gap: 9px; margin: 14px 0; font-size: 24px; scale: 1.5; }
