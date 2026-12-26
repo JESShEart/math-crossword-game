@@ -213,8 +213,6 @@
 .hint-pips { display: inline-flex; gap: 4px; }
 .hint-pips i { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
 .hint-pips i.on { background: currentColor; }
-.hint-cost { padding: 4px 6px; border-radius: 5px; background: var(--red); color: #fff; font-size: 12px; }
-.game-button:disabled .hint-cost { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile-face, .sticker { transition: none; }
@@ -222,7 +220,7 @@
   .sticker--lost g { animation-duration: 1ms; }
 }
 
-@media (max-width: 380px) {
-  .actions { gap: 7px; }
-  .actions .game-button { padding: 0 10px; }
+@media (max-width: 420px) {
+  .actions { gap: 8px; }
+  .actions .game-button { padding: 0 12px; }
 }

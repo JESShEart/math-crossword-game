@@ -47,6 +47,9 @@
 .clipboard-paper h2 { margin: 0 0 12px; font: 700 25px/1.1 var(--font-display); }
 .clipboard-paper p { margin: 0 0 20px; line-height: 1.45; }
 
+.clipboard-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.clipboard-cost { color: var(--red); font-weight: 800; white-space: nowrap; }
+
 @keyframes clipboard-fade { from { opacity: 0; } }
 @keyframes clipboard-in { from { transform: translateY(60px) rotate(-3deg); opacity: 0; } }
 

@@ -38,7 +38,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   3. Slide the tiles that clash with it back to the rack, then place one of its missing tiles, on the line closest to finished.
   - What's left can always be finished with the tiles in the rack.
   - A hint's tile is pinned in place, so a later hint never contradicts an earlier one. A hint can't be undone.
-  - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button shows the cost, which flies to the clock; the clock turns red and visibly runs forward.
+  - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button asks first and states the cost, which then flies to the clock; the clock turns red and visibly runs forward.
 - **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board. Leaving the page pauses, so returning shows the pause screen.
 
 ## Scoring
@@ -89,9 +89,10 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
 - **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
-- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in two rows on phones). Double-tap zooms on phones.
+- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in one row, two on the narrowest phones). Double-tap zooms on phones.
 - **Table:** a random checked cloth, linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each board now; one per run once runs exist. `?dev` steps through them. Jesse disliked the dark green and the cream.
 - **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
+- **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.
 - **Panels:** a sheet of paper on a wooden clipboard. The score is a ruled scorecard, stamped CLEAN! when no line was ever wrong.
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.

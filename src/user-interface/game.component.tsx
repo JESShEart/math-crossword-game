@@ -7,6 +7,7 @@ import {findHint} from '../engine/hint';
 import {TIERS} from '../engine/tuning';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
+import ConfirmPanel from './confirm-panel.component';
 import GameButton from './game-button.component';
 import './game.component.css';
 import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
@@ -87,6 +88,8 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   const [dealt, setDealt] = useState(() => (reducedMotion() ? puzzle.tiles.length : 0));
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
+  /** Waiting for a yes or no. The clock stops and the board is hidden, as when paused. */
+  const [asking, setAsking] = useState<'hint' | 'recall'>();
   const [showScore, setShowScore] = useState(false);
   const [mute, setMute] = useState(isMuted);
   const [size, setSize] = useState({width: 0, height: 0});
@@ -102,7 +105,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   const solved = isSolved(puzzle, game.placement);
   const allDealt = dealt === puzzle.tiles.length;
   const {hintSeconds} = TIERS[puzzle.tier];
-  const elapsed = useClock(!solved && !paused && allDealt);
+  const elapsed = useClock(!solved && !paused && !asking && allDealt);
   const penalty = game.hintsUsed * hintSeconds;
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
@@ -141,6 +144,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     const onChange = () => {
       if (!document.hidden) { return; }
       setDrag(undefined);
+      setAsking(undefined);
       setPaused(true);
     };
     document.addEventListener('visibilitychange', onChange);
@@ -252,6 +256,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   };
 
   const onHint = () => {
+    setAsking(undefined);
     const hint = findHint(puzzle, game.placement, game.pinned);
     if (!hint || hinting) { return; }
     setHinting(true);
@@ -267,9 +272,11 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     }, HINT_MS);
   };
 
+  /** How many tiles Recall would send back. */
+  const loose = game.placement.filter((tile, blank) => tile !== null && !game.pinned.includes(blank)).length;
   const onRecall = () => {
-    const count = game.placement.filter((tile, blank) => tile !== null && !game.pinned.includes(blank)).length;
-    if (act({type: 'recall'}) !== game) { sounds.tumble(count); }
+    setAsking(undefined);
+    if (act({type: 'recall'}) !== game) { sounds.tumble(loose); }
   };
   const onUndo = () => {
     if (act({type: 'undo'}) !== game) { sounds.rack(); }
@@ -282,7 +289,6 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   };
 
   const hintsLeft = hintsAllowed - game.hintsUsed;
-  const loose = game.placement.some((tile, blank) => tile !== null && !game.pinned.includes(blank));
   const tileSize = layout.cell * TILE;
   const openBlanks = useMemo(
     () => puzzle.blanks.map((_, blank) => blank).filter((blank) => !game.pinned.includes(blank)), [puzzle, game.pinned],
@@ -314,7 +320,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
         </div>
       </header>
 
-      <main ref={tableRef} data-dealt={allDealt} className={`table ${paused ? 'table--hidden' : ''}`}>
+      <main ref={tableRef} data-dealt={allDealt} className={`table ${paused || asking ? 'table--hidden' : ''}`}>
         {size.width > 0 && (
           <>
             <Board puzzle={puzzle} bonuses={live} layout={layout} looks={looks} open={drag && openBlanks} target={target}/>
@@ -387,9 +393,16 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
                 Shuffle
               </GameButton>
               <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
-              <GameButton onClick={onRecall} disabled={hinting || solved || !loose}>Recall</GameButton>
               <GameButton
-                ref={hintRef} variant='primary' onClick={onHint} disabled={hinting || solved || hintsLeft <= 0}
+                // one tile is no work lost, so it isn't worth a question
+                onClick={() => { if (loose > 1) { setAsking('recall'); } else { onRecall(); } }}
+                disabled={hinting || solved || !loose} {...tip('Sends your tiles back to the rack.')}
+              >
+                Recall
+              </GameButton>
+              <GameButton
+                ref={hintRef} variant='primary' onClick={() => setAsking('hint')}
+                disabled={hinting || solved || !allDealt || hintsLeft <= 0}
                 {...tip(
                   `Sends back any tiles that can't stay, then places one for you. Adds ${clockText(hintSeconds)} to the clock.`,
                   `${hintsLeft} of ${hintsAllowed} hints left`,
@@ -399,7 +412,6 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
                 <span className='hint-pips' aria-label={`${hintsLeft} left`}>
                   {Array.from({length: hintsAllowed}, (_, k) => <i key={k} className={k < hintsLeft ? 'on' : ''}/>)}
                 </span>
-                <span className='hint-cost'>+{clockText(hintSeconds)}</span>
               </GameButton>
             </div>
           </>
@@ -407,6 +419,22 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
       </main>
 
       {paused && <PausePanel time={clockText(elapsed + penalty)} onResume={() => setPaused(false)}/>}
+      {asking === 'hint' && (
+        <ConfirmPanel title='Use a hint?' confirm='Use a hint' onConfirm={onHint} onCancel={() => setAsking(undefined)}>
+          <p>Any tiles that can&apos;t stay go back to your rack, and one is placed for you. This can&apos;t be undone.</p>
+          <p>
+            It adds <span className='clipboard-cost'>+{clockText(hintSeconds)}</span> to the clock.
+            You have {hintsLeft} of {hintsAllowed} left on this board.
+          </p>
+        </ConfirmPanel>
+      )}
+      {asking === 'recall' && (
+        <ConfirmPanel
+          title='Recall your tiles?' confirm={`Recall ${loose} tiles`} onConfirm={onRecall} onCancel={() => setAsking(undefined)}
+        >
+          <p>This clears the {loose} tiles you&apos;ve placed. If you change your mind, Undo puts them back.</p>
+        </ConfirmPanel>
+      )}
       {score && <ScorePanel score={score} seconds={elapsed + penalty} penalty={penalty} onNewBoard={onNewBoard}/>}
     </>
   );

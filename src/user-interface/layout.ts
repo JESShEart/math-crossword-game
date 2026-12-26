@@ -35,7 +35,7 @@ const GAP = 12;
 /** Room for the buttons: one row, or two where they don't fit side by side. */
 const ACTIONS = 58;
 const ACTIONS_WRAPPED = 108;
-const ACTIONS_WIDTH = 520;
+const ACTIONS_WIDTH = 350;
 const MAX_CELL = 96;
 const SLOTS = 8;
 

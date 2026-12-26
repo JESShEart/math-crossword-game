@@ -80,7 +80,15 @@ test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
   await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
   await page.getByRole('button', {name: 'Undo'}).click();
   await expectOnBlank(page, 0, 1);
+  // asked first, and saying no changes nothing
   await page.getByRole('button', {name: 'Recall'}).click();
+  await expect(tileAt(page, 0)).toBeHidden();
+  await page.waitForTimeout(450);
+  await page.screenshot({path: 'test-results/recall-dialog.png'});
+  await page.getByRole('button', {name: 'Keep playing'}).click();
+  await expectOnBlank(page, 0, 1);
+  await page.getByRole('button', {name: 'Recall'}).click();
+  await page.getByRole('button', {name: 'Recall 2 tiles'}).click();
   await expect(page.getByRole('button', {name: 'Recall'})).toBeDisabled();
   await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
 });
@@ -181,6 +189,11 @@ test('a hint sends back clashing tiles, places one, and adds time', async ({page
   await page.getByRole('button', {name: /^Hint/}).hover();
   await expect(page.getByRole('tooltip')).toContainText('Adds 0:30');
   await page.getByRole('button', {name: /^Hint/}).click();
+  await expect(page.getByRole('dialog')).toContainText('+0:30');
+  await expect(page.locator('.tile--pinned')).toHaveCount(0);
+  await page.waitForTimeout(450);
+  await page.screenshot({path: 'test-results/hint-dialog.png'});
+  await page.getByRole('button', {name: 'Use a hint'}).click();
   await page.waitForTimeout(400);
   await page.screenshot({path: 'test-results/hint-flying.png'});
   await expect(page.locator('.lcd--rushing')).toBeVisible();
@@ -219,7 +232,8 @@ test('leaving the page pauses, and pausing hides the board', async ({page}) => {
   await expect(tileAt(page, 0)).toBeVisible();
 });
 
-for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844], ['phone-side', 844, 390]] as const) {
+const SCREENS = [['desktop', 1440, 900], ['phone', 390, 844], ['small-phone', 360, 640], ['phone-side', 844, 390]] as const;
+for (const [name, width, height] of SCREENS) {
   test(`fits ${name}`, async ({page}) => {
     await page.setViewportSize({width, height});
     await open(page, 8);
@@ -227,6 +241,10 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
     for (const blank of [0, 1, 2]) { await dragToBlank(page, solution[blank]!, blank); }
     await expect(tileAt(page, solution[2]!)).toBeInViewport({ratio: 1});
     await expect(page.getByRole('button', {name: /^Hint/})).toBeInViewport({ratio: 1});
+    const tops = await page.locator('.actions .game-button').evaluateAll(
+      (all) => all.map((el) => Math.round(el.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1); // the buttons fit in one row
     await page.mouse.move(1, 1);
     await page.getByRole('button', {name: 'Pause'}).click();
     await expect(page.getByRole('button', {name: 'Resume'})).toBeInViewport({ratio: 1});
