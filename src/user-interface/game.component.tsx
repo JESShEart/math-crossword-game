@@ -300,7 +300,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     <>
       <header className='top-bar'>
         <Title/>
-        <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing}/>
+        <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={paused || !!asking}/>
         <div className='top-right'>
           <GameButton
             variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
@@ -422,7 +422,11 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
       {asking === 'hint' && (
         <ConfirmPanel
           title='Use a hint?' confirm='Use a hint' onConfirm={onHint} onCancel={() => setAsking(undefined)}
-          picture={<><span className='clipboard-plus'>+</span><LcdClock seconds={hintSeconds} rushing/></>}
+          picture={
+            <div className='clipboard-cost-clock'>
+              <span className='clipboard-plus'>+</span><LcdClock seconds={hintSeconds} rushing/>
+            </div>
+          }
         >
           <p>Any tiles that can&apos;t stay go back to your rack, and one is placed for you. This can&apos;t be undone.</p>
           <p>

@@ -41,7 +41,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   - It doesn't finish an equation whose bonus is still in play, unless every open square would: that prize is the player's.
   - A hint's tile is pinned in place, so a later hint never contradicts an earlier one. A hint can't be undone.
   - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button asks first and states the cost, which then flies to the clock; the clock turns red and visibly runs forward.
-- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board. Leaving the page pauses, so returning shows the pause screen.
+- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board, and the stopped clock blinks like one after a power cut. Leaving the page pauses, so returning shows the pause screen.
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.

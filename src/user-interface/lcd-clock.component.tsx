@@ -15,14 +15,16 @@ interface IProps {
   readonly seconds: number;
   /** While a hint's cost is being added. */
   readonly rushing: boolean;
+  /** Stopped: the time blinks, like a clock after a power cut. */
+  readonly blinking?: boolean;
   readonly ref?: Ref<HTMLDivElement>;
 }
 
 /** The time on an old LCD, unlit bars and all. */
-export default function LcdClock({seconds, rushing, ref}: IProps) {
+export default function LcdClock({seconds, rushing, blinking, ref}: IProps) {
   const digits = clockDigits(seconds);
   return (
-    <div ref={ref} className={`lcd ${rushing ? 'lcd--rushing' : ''}`} role='timer' aria-label='Time'>
+    <div ref={ref} className={`lcd ${rushing ? 'lcd--rushing' : ''} ${blinking ? 'lcd--blinking' : ''}`} role='timer' aria-label='Time'>
       <span className='lcd-spoken'>{clockText(seconds)}</span>
       <svg viewBox='0 0 286 100' aria-hidden>
         {digits.map((digit, k) => (

@@ -65,7 +65,9 @@
 
 .clipboard-picture .lcd { padding: 13px 18px; }
 .clipboard-picture .lcd svg { height: 46px; }
-.clipboard-plus { color: var(--red); font: 800 40px/1 var(--font-ui); }
+/* Hung off the clock's left, so the clock itself is centered. */
+.clipboard-cost-clock { position: relative; }
+.clipboard-plus { position: absolute; top: 50%; right: calc(100% + 9px); translate: 0 -54%; color: var(--red); font: 800 40px/1 var(--font-ui); }
 
 /* The tiles a recall would send back, four to a row. */
 .clipboard-picture .tile-face { flex: none; width: 52px; height: 52px; font-size: 24px; }

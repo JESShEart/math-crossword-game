@@ -138,10 +138,17 @@ test('every panel is the same size, and fits a short window', async ({page}) => 
       if (screen === 'sideways') { expect(size[1]).toBeLessThanOrEqual(height); } else {
         expect(size).toEqual([Math.min(370, width - 24), 448]);
       }
+      await expect(page.locator('.top-bar .lcd--blinking')).toHaveCount(1);
       await page.waitForTimeout(450);
+      if (name === 'Hint' && screen !== 'sideways') {
+        const [clock, paper] = [await middle(page, '.clipboard .lcd'), await middle(page, '.clipboard-paper')];
+        expect(Math.abs(clock.x - paper.x)).toBeLessThan(1);
+      }
+      if (name === 'Pause') { await page.waitForTimeout(200); } // into the dark half of a blink
       await page.screenshot({path: `test-results/panel-${screen}-${name}.png`});
       await page.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
+      await expect(page.locator('.lcd--blinking')).toHaveCount(0);
     }
   }
 });
