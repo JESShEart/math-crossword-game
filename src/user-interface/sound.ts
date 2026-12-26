@@ -62,19 +62,35 @@ function knock(delay: number, pitch: number, volume: number, ring: number, click
     osc.start(at);
     osc.stop(at + ring * length);
   });
-  if (!click) { return; }
-  const length = 0.018;
+  if (click) { snap(ctx, at, 0.018, 'bandpass', 2400, volume * 1.4 * click); }
+}
+
+/** A very short burst of filtered noise. */
+function snap(ctx: AudioContext, at: number, length: number, type: BiquadFilterType, frequency: number, volume: number): void {
   const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) { data[i] = Math.random() * 2 - 1; }
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = 2400;
+  filter.type = type;
+  filter.frequency.value = frequency;
   filter.Q.value = 0.8;
-  source.connect(filter).connect(fade(ctx, at, length, volume * 1.4 * click));
+  source.connect(filter).connect(fade(ctx, at, length, volume));
   source.start(at);
+}
+
+/** A bubble bursting: a tone that shoots up in pitch and stops short, with a crisp snap on top. */
+function bubblePop(): void {
+  if (!context || !master) { return; }
+  const at = context.currentTime;
+  const osc = context.createOscillator();
+  osc.frequency.setValueAtTime(380, at);
+  osc.frequency.exponentialRampToValueAtTime(1500, at + 0.045);
+  osc.connect(fade(context, at, 0.07, 0.6));
+  osc.start(at);
+  osc.stop(at + 0.07);
+  snap(context, at, 0.012, 'highpass', 3500, 0.5);
 }
 
 export const sounds = {
@@ -92,7 +108,7 @@ export const sounds = {
     for (let k = 0; k < Math.min(count, MAX_TUMBLE); k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
   },
   /** A lost bonus popping, once it has floated up. */
-  pop: () => knock(0, 1150, 0.22, 0.04, 1.2),
+  pop: bubblePop,
   /** An equation came out true: two warm notes, like a wooden xylophone. */
   lineTrue: () => {
     knock(0.1, 523, 0.3, 0.35, 0.2);
