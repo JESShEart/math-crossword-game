@@ -28,7 +28,8 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 - **Generator:** guarantees at least one solution and may allow several. The original required exactly one; that requirement is dropped.
 - **Clean lines:** a line that has ever shown invalid loses its clean bonus for that board. Undo doesn't restore it. Guessing is allowed; this is its cost.
 - **Line studs** at the board's edge, differing in shape as well as color:
-  - dull: unfinished
+  - small dark hole: unfinished, and still clean
+  - cracked plain wood: unfinished, but was wrong once, so no longer clean
   - bright gold: solved clean
   - plain wood: solved after a mistake
   - red with ≠: invalid now

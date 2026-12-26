@@ -108,6 +108,20 @@ test('while dragging, every square a tile can go on is marked', async ({page}) =
   await expect(page.locator('.well--open')).toHaveCount(0);
 });
 
+test('an emptied line that was wrong shows it is no longer clean', async ({page}) => {
+  await open(page);
+  const row = page.locator('[data-line="0"]');
+  await expect(row).toHaveAttribute('data-look', 'open');
+  await dragToBlank(page, 0, 0); // the row's only blank, and the wrong tile
+  await expect(row).toHaveAttribute('data-look', 'bad');
+  await page.getByRole('button', {name: 'Undo'}).click();
+  await expect(row).toHaveAttribute('data-look', 'cracked');
+  await row.hover();
+  await expect(page.getByRole('tooltip')).toContainText('no clean bonus');
+  await page.waitForTimeout(350);
+  await page.screenshot({path: 'test-results/cracked.png'});
+});
+
 test('a bonus sticker comes back while its tile is dragged off', async ({page}) => {
   await open(page);
   const size = async () => (await page.locator('.sticker--x2').boundingBox())!.width;
