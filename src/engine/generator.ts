@@ -26,7 +26,7 @@ export interface IPuzzle {
   readonly colOps: readonly (readonly Op[])[];
   /** [row, column] of each blank, in reading order. */
   readonly blanks: readonly (readonly [number, number])[];
-  /** The numbers on the tiles, smallest first. A tile's id is its index here. */
+  /** The numbers on the tiles, smallest first, then the mystery tile if there is one. A tile's id is its index here. */
   readonly tiles: readonly number[];
 }
 

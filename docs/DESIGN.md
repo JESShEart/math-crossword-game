@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 4 are done. Single boards have had a long round of polish that Jesse is happy with; runs of 5 are new, and Jesse hasn't played them yet. **Next: step 5, the wild tile.** Not built yet: the wild tile, XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier, board and table pickers and the seed). Jesse has checked dragging on a real phone, and it's good.
+**Status (2026-12-26):** build steps 1 to 5 are done. Single boards have had a long round of polish that Jesse is happy with; Jesse likes how runs of 5 ramp up, with the numbers to be tuned later. The mystery tile is new, and Jesse hasn't played it yet. **Next: step 6, the title and home screens.** Not built yet: XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier, board and table pickers and the seed). Jesse has checked dragging on a real phone, and it's good.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -59,7 +59,7 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
    | 2 | 2 | ×1.25 | ×2 ×2 | |
    | 3 | 1 | ×1.5 | ×2 ×3 | |
    | 4 | 0 | ×1.75 | ×2 ×2 ×3 | No help |
-   | 5 | 0 | ×2 | ×2 ×2 ×3 ×3 | Wild tile, and every equation multiplied |
+   | 5 | 0 | ×2 | ×2 ×2 ×3 ×3 | Mystery tile, and every equation multiplied |
 2. **A finale:** board 5 is the fun one, and the richest.
 3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 28, gold for 36. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
 - **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. Until there is a home screen, it leads to a new run on the same tier.
@@ -71,11 +71,15 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
 - If runs feel too easy, try more blanks on later boards next.
 - Leaving mid-run saves it, including the board in play, and home offers Resume. The run ends when the player chooses Finish or starts a new one.
 
-## The wild tile
-Only on board 5, so new players learn the normal rules first. It replaces one of the 8 number tiles.
-- It is one number, never two at once. It shows ★ until its row or column has every other number, then turns into the number that line needs, keeping a small ★ in the corner.
-- Once both its lines are full, one number must suit both. If none does, it shows ★ again and both studs turn red.
-- It can be moved like any tile, and works out its number again.
+## The mystery tile
+Only on board 5, so new players learn the normal rules first. It is one of the 8 number tiles with its number hidden, picked at random by the seed.
+- It shows "?" until its row or column has every other number, then flips to the number that line needs, keeping a small "?" in the corner. Early on it's a gamble: put it down, fill in around it, and see.
+- That number is always one a tile of the tier could have: whole, from 1 to the tier's largest. If the line needs anything else, the tile stays "?" and the line is wrong, which costs its clean bonus like any mistake.
+- Once both its lines are full, one number must suit both. If none does, it shows "?" and both studs turn red.
+- It can be moved like any tile, and works out its number again. It sits last on the rack, since its place among the sorted numbers would be a clue.
+- It is dark walnut with a cream "?", so it differs in shade and mark from the number tiles.
+- It is a harder twist, not a helper: in 480 test boards, 478 still had exactly one solution. A true wild card, as a spare ninth tile, was considered and turned down; board 5's high score pays for the effort.
+- Board 5 has no hints, but hints would work with it: `findSolutions` treats it like any tile.
 
 ## Tiers and unlocks
 Unlocked in this order with XP; only the first is open at the start.
@@ -124,8 +128,7 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 2. Playable board: layout, dragging, studs, undo and recall, sound. **Stop for Jesse to play it.**
 3. Clock, pause, hints, bonus squares, score tally.
 4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals. The rules are in `run.ts`, and the boards and medal marks in `tuning.ts`.
-5. The wild tile on board 5.
-   - Not settled: how hints treat it. `findSolutions` assumes every tile has a fixed number.
+5. The mystery tile on board 5 (`mystery.ts`, and `judgeBoard` in `board.ts`).
 6. Title, home and profile, stats, XP, tiers and unlocks, saving, the rest of the developer panel.
 7. Phone and browser checks, double-tap zoom, reduced motion, final polish.
 

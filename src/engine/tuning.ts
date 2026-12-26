@@ -31,6 +31,8 @@ export interface IRunBoard {
   readonly multiplier: number;
   /** The bonus squares: what each multiplies its two equations' points by. No two share an equation, so 4 is the most that fit. */
   readonly bonuses: readonly number[];
+  /** Whether one of its tiles is a mystery. */
+  readonly mystery?: boolean;
 }
 
 /** The boards of a run, first to last. Each is richer than the one before, with less help. */
@@ -39,7 +41,7 @@ export const RUN_BOARDS: readonly IRunBoard[] = [
   {hints: 2, multiplier: 1.25, bonuses: [2, 2]},
   {hints: 1, multiplier: 1.5, bonuses: [2, 3]},
   {hints: 0, multiplier: 1.75, bonuses: [2, 2, 3]},
-  {hints: 0, multiplier: 2, bonuses: [2, 2, 3, 3]},
+  {hints: 0, multiplier: 2, bonuses: [2, 2, 3, 3], mystery: true},
 ];
 
 /** How many of a full run's 40 equations must be clean for each medal. Any finished run earns bronze. */

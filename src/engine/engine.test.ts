@@ -1,10 +1,11 @@
 import {describe, expect, test} from 'vitest';
-import {emptyPlacement, isSolved, linesOf, lineStates, Placement} from './board';
+import {emptyPlacement, isSolved, judgeBoard, linesOf, lineStates, Placement} from './board';
 import {pickBonuses} from './bonus';
 import {applyMod, checkLine, Op} from './equation';
 import {gameReducer, IGame, newGame, scoreGame} from './game';
 import {BLANK_COUNT, IPuzzle, makePuzzle} from './generator';
 import {findHint, findSolutions} from './hint';
+import {MYSTERY} from './mystery';
 import {seededRandom, shuffle} from './random';
 import {boardPoints, clearBoard, IRun, makeRunBoard, nextBoard, runMedal, runTotal, startRun} from './run';
 import {RUN_BOARDS, TIERS} from './tuning';
@@ -250,5 +251,42 @@ describe('runs', () => {
     expect(runMedal(play([8, 8, 8, 8, 3]).results)).toBe('silver');
     expect(runMedal(play([8, 8, 8, 4, 0]).results)).toBe('silver');
     expect(runMedal(play([8, 8, 8, 3, 0]).results)).toBe('bronze');
+  });
+});
+
+describe('the mystery tile', () => {
+  // each row and column of blanks adds up to 5
+  const puzzle: IPuzzle = {...twoWays, tiles: [2, 3, 3, MYSTERY]};
+  const judge = (...placement: (number | null)[]) => {
+    const {states, mystery} = judgeBoard(puzzle, placement);
+    return {mystery, row: states[0], column: states[5]};
+  };
+
+  test('turns into the number its line needs, once the others are in', () => {
+    expect(judge(null, 3, null, null)).toEqual({mystery: null, row: 'open', column: 'open'});
+    expect(judge(0, 3, null, null)).toEqual({mystery: 3, row: 'ok', column: 'open'});
+    expect(judge(1, 3, null, null)).toEqual({mystery: 2, row: 'ok', column: 'open'});
+  });
+
+  test('has to suit both lines, or neither is true', () => {
+    expect(judge(1, 3, null, 2)).toEqual({mystery: 2, row: 'ok', column: 'ok'});
+    expect(judge(0, 3, null, 1)).toEqual({mystery: null, row: 'bad', column: 'bad'});
+  });
+
+  test('can only be a number the tier has', () => {
+    const far: IPuzzle = {...puzzle, givens: [[null, null, 10, 4], ...puzzle.givens.slice(1)]};
+    const {states, mystery} = judgeBoard(far, [0, 3, null, null]); // 2 + ? = 14
+    expect([states[0], mystery]).toEqual(['bad', null]);
+  });
+
+  test('is on board 5 only, last on the rack, and leaves a board that can be solved', () => {
+    for (let seed = 0; seed < 80; seed++) {
+      const tier = seed % TIERS.length;
+      const {tiles, ...rest} = makeRunBoard(tier, seed, 4).puzzle;
+      expect(tiles).toHaveLength(BLANK_COUNT);
+      expect(tiles.indexOf(MYSTERY)).toBe(BLANK_COUNT - 1);
+      expect(findSolutions({...rest, tiles}, emptyPlacement({...rest, tiles})).length).toBeGreaterThan(0);
+      expect(makeRunBoard(tier, seed, 3).puzzle.tiles).not.toContain(MYSTERY);
+    }
   });
 });

@@ -1,9 +1,10 @@
 import {CSSProperties, PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {isSolved, linesOf, lineStates} from '../engine/board';
+import {isSolved, judgeBoard, linesOf, lineStates} from '../engine/board';
 import {Bonuses} from '../engine/bonus';
 import {GameAction, gameReducer, IGame, IScore, liveBonuses, newGame, scoreGame} from '../engine/game';
 import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
+import {MYSTERY} from '../engine/mystery';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
@@ -38,6 +39,7 @@ const TILT_REST_MS = 70;
 const POP_MS = 640;
 /** The window counts as changing size until it has been still this long. */
 const RESIZE_REST_MS = 150;
+const MYSTERY_TIP = 'It turns into the number its row or column needs, once the other numbers are in.';
 
 interface IDrag {
   readonly tile: number;
@@ -74,6 +76,16 @@ function flyCost(from: Element, clock: Element, text: string): void {
   };
 }
 
+/** A "?", or the number it has turned into with a small "?" in the corner. A new key makes it flip over. */
+function MysteryFace({number}: {number: number | null}) {
+  return (
+    <>
+      <span key={number} className='mystery-number'>{number ?? '?'}</span>
+      {number !== null && <i className='mystery-mark'>?</i>}
+    </>
+  );
+}
+
 interface IProps {
   readonly puzzle: IPuzzle;
   /** Which board of the run it is, counting from 0. */
@@ -107,8 +119,9 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
   const timers = useRef<number[]>([]);
   const tiltTimer = useRef<number>(undefined);
 
-  const states = useMemo(() => lineStates(puzzle, game.placement), [puzzle, game.placement]);
+  const {states, mystery} = useMemo(() => judgeBoard(puzzle, game.placement), [puzzle, game.placement]);
   const looks = useMemo(() => states.map((state, line) => studLook(state, game.spoiled[line])), [states, game.spoiled]);
+  const mysteryLabel = mystery === null ? 'Mystery tile' : `Mystery tile, now ${mystery}`;
   const live = useMemo(() => liveBonuses(game), [game]);
   const solved = isSolved(puzzle, game.placement);
   const allDealt = dealt === puzzle.tiles.length;
@@ -353,9 +366,10 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
               const wrong = blank >= 0 && linesOf(puzzle, blank).some((line) => states[line] === 'bad');
               const wave = blank >= 0 ? puzzle.blanks[blank][0] * 2 + puzzle.blanks[blank][1] * 2 : 0;
               const pinned = blank >= 0 && game.pinned.includes(blank);
+              const isMystery = value === MYSTERY;
               return (
                 <div
-                  key={tile} data-tile={tile} role='img' aria-label={`Tile ${value}`}
+                  key={tile} data-tile={tile} role='img' aria-label={isMystery ? mysteryLabel : `Tile ${value}`}
                   className={[
                     'tile', held && 'tile--held', !held && blank >= 0 && 'tile--placed', !held && wrong && 'tile--wrong',
                     pinned && 'tile--pinned', solved && 'tile--solved',
@@ -366,9 +380,15 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
                   }}
                   onPointerDown={(e) => onDown(e, tile)} onPointerMove={onMove} onPointerUp={onUp}
                   onPointerCancel={() => setDrag(undefined)}
+                  {...(isMystery ? tip(MYSTERY_TIP, 'Mystery tile') : {})}
                   {...(pinned ? tip('Placed by a hint, so it stays here.') : {})}
                 >
-                  <div className='tile-face' style={{rotate: `${held ? drag.tilt : 0}deg`, '--wave': wave} as CSSProperties}>{value}</div>
+                  <div
+                    className={`tile-face ${isMystery ? 'tile-face--mystery' : ''}`}
+                    style={{rotate: `${held ? drag.tilt : 0}deg`, '--wave': wave} as CSSProperties}
+                  >
+                    {isMystery ? <MysteryFace number={mystery}/> : value}
+                  </div>
                 </div>
               );
             })}
@@ -450,7 +470,11 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
           title='Recall your tiles?' confirm={`Recall ${loose} tiles`} onConfirm={onRecall} onCancel={() => setAsking(undefined)}
           picture={puzzle.tiles.map((value, tile) => {
             const blank = game.placement.indexOf(tile);
-            return blank >= 0 && !game.pinned.includes(blank) && <div key={tile} className='tile-face'>{value}</div>;
+            return blank >= 0 && !game.pinned.includes(blank) && (
+              <div key={tile} className={`tile-face ${value === MYSTERY ? 'tile-face--mystery' : ''}`}>
+                {value === MYSTERY ? '?' : value}
+              </div>
+            );
           })}
         >
           <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>

@@ -230,6 +230,33 @@ test('a bonus sticker comes back while its tile is dragged off', async ({page}) 
   await page.mouse.up();
 });
 
+test('the mystery tile turns into the number its line needs', async ({page}) => {
+  await open(page, 8, 5);
+  const {puzzle} = startRun(7, SEED, 4);
+  const solution = findSolutions(puzzle, emptyPlacement(puzzle))[0] as number[];
+  const mystery = puzzle.tiles.length - 1;
+  const tile = tileAt(page, mystery);
+  await expect(tile).toHaveText('?');
+  await tile.hover();
+  await expect(page.getByRole('tooltip')).toContainText('Mystery tile');
+  await page.waitForTimeout(300);
+  await page.screenshot({path: 'test-results/mystery-rack.png'});
+  // all of its row, then the tile itself
+  const spot = solution.indexOf(mystery);
+  const [row] = linesOf(puzzle, spot);
+  const others = solution.flatMap((_, blank) => (blank !== spot && linesOf(puzzle, blank)[0] === row ? [blank] : []));
+  for (const blank of [...others, spot]) { await dragToBlank(page, solution[blank], blank); }
+  await expect(tile.locator('.mystery-number')).toHaveText(/^[0-9]+$/);
+  await expect(tile.locator('.mystery-mark')).toBeVisible();
+  await expect(page.locator(`[data-line="${row}"]`)).toHaveAttribute('data-look', 'clean');
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(700);
+  await page.screenshot({path: 'test-results/mystery-placed.png'});
+  // back on the rack, it's a mystery again
+  await page.getByRole('button', {name: 'Undo'}).click();
+  await expect(tile).toHaveText('?');
+});
+
 test('tiles can be rearranged on the rack', async ({page}) => {
   await open(page);
   const x = async (tile: number) => (await middle(page, `[data-tile="${tile}"]`)).x;

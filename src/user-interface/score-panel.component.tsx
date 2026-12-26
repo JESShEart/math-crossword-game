@@ -97,7 +97,8 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, onN
         <p className='score-next'>
           {/* held back until the total is in, so it doesn't give it away */}
           {board > 0 && <span className='score-so-far' data-done={done}>Run so far: <b>{earlier + boardPoints(score, board)}</b></span>}
-          Board {board + 2} scores <b>×{next.multiplier}</b>, with {next.hints || 'no'} {next.hints === 1 ? 'hint' : 'hints'}.
+          Board {board + 2}: <b>×{next.multiplier}</b>, {next.hints || 'no'} {next.hints === 1 ? 'hint' : 'hints'}
+          {next.mystery && ', mystery tile'}
         </p>
       )}
     </Clipboard>

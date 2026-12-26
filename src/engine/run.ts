@@ -2,6 +2,7 @@
 import {Bonuses, pickBonuses} from './bonus';
 import {IScore} from './game';
 import {IPuzzle, makePuzzle} from './generator';
+import {withMysteryTile} from './mystery';
 import {MEDAL_CLEAN, RUN_BOARDS} from './tuning';
 
 /** A cleared board. */
@@ -25,11 +26,13 @@ export type Medal = 'gold' | 'silver' | 'bronze';
 
 /** Makes one board of a run. If its bonus squares don't all fit, the next seed is tried, so each run gets the same number. */
 export function makeRunBoard(tier: number, seed: number, board: number): {puzzle: IPuzzle; bonuses: Bonuses} {
-  const wanted = RUN_BOARDS[board].bonuses;
+  const {bonuses: wanted, mystery} = RUN_BOARDS[board];
   for (let next = seed; ; next++) {
     const puzzle = makePuzzle(tier, next);
     const bonuses = pickBonuses(puzzle, wanted);
-    if (bonuses.filter((bonus) => bonus > 1).length === wanted.length) { return {puzzle, bonuses}; }
+    if (bonuses.filter((bonus) => bonus > 1).length === wanted.length) {
+      return {puzzle: mystery ? withMysteryTile(puzzle) : puzzle, bonuses};
+    }
   }
 }
 
