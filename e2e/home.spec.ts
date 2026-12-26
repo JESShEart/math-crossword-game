@@ -226,3 +226,30 @@ for (const [name, width, height] of SIZES) {
     await expect(page.locator('.tier').last()).toBeInViewport({ratio: 0.95});
   });
 }
+
+for (const [name, width, height] of [['upright', 390, 844], ['sideways', 844, 390]] as const) {
+  test(`a phone held ${name} never zooms out to fit what is flying in or out`, async ({browser, baseURL}) => {
+    const context = await browser.newContext({baseURL, viewport: {width, height}, isMobile: true, hasTouch: true});
+    const page = await context.newPage();
+    // phones widen the page to fit anything past its edge, so watch its width on every frame
+    await page.addInitScript(() => {
+      const seen = new Set<number>();
+      Object.assign(window, {seen});
+      const look = () => {
+        seen.add(window.innerWidth);
+        if (document.documentElement) { seen.add(document.documentElement.scrollWidth); }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.goto('/');
+    await press(page, 'Play');
+    await expect(page.locator('.screen--home')).toBeVisible();
+    await page.waitForTimeout(1500);
+    await press(page, 'Play Numbers to 10');
+    await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => [...(window as unknown as {seen: Set<number>}).seen])).toEqual([width]);
+    await context.close();
+  });
+}

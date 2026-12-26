@@ -42,6 +42,10 @@ body {
 }
 
 .app {
+  position: relative;
+  /* Things fly in from past the edge, and a phone zooms out to fit whatever it finds there. Hiding it on the body doesn't stop that. */
+  overflow: hidden;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   height: 100dvh;
