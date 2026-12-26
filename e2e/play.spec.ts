@@ -296,7 +296,8 @@ test('leaving the page pauses, and pausing hides the board', async ({page}) => {
   await expect(tileAt(page, 0)).toBeVisible();
 });
 
-const SCREENS = [['desktop', 1440, 900], ['phone', 390, 844], ['small-phone', 360, 640], ['phone-side', 844, 390]] as const;
+const SCREENS = [['desktop', 1440, 900], ['phone', 390, 844], ['small-phone', 360, 640], ['phone-side', 844, 390],
+  ['phone-side-short', 667, 331]] as const;
 for (const [name, width, height] of SCREENS) {
   test(`fits ${name}`, async ({page}) => {
     await page.setViewportSize({width, height});
@@ -308,7 +309,7 @@ for (const [name, width, height] of SCREENS) {
     const tops = await page.locator('.actions .game-button').evaluateAll(
       (all) => all.map((el) => Math.round(el.getBoundingClientRect().top)),
     );
-    expect(new Set(tops).size).toBe(1); // the buttons fit in one row
+    if (name !== 'phone-side-short') { expect(new Set(tops).size).toBe(1); } // the buttons fit in one row
     await page.mouse.move(1, 1);
     await page.getByRole('button', {name: 'Pause'}).click();
     await expect(page.getByRole('button', {name: 'Resume'})).toBeInViewport({ratio: 1});

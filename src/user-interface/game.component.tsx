@@ -298,29 +298,31 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
 
   return (
     <>
-      <header className='top-bar'>
-        <Title/>
-        <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={paused || !!asking}/>
-        <div className='top-right'>
-          <GameButton
-            variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
-            onClick={() => setPaused(true)}
-          >
-            <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
-          </GameButton>
-          <GameButton
-            variant='icon' aria-label={mute ? 'Turn sound on' : 'Turn sound off'} {...tip(mute ? 'Sound is off' : 'Sound is on')}
-            onClick={() => { setMuted(!mute); setMute(!mute); }}
-          >
-            <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.2' strokeLinecap='round' strokeLinejoin='round'>
-              <path d='M4 9.5v5h3.5L12 19V5L7.5 9.5Z' fill='currentColor'/>
-              <path d={mute ? 'm16 9.5 5 5m0-5-5 5' : 'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'}/>
-            </svg>
-          </GameButton>
-        </div>
-      </header>
-
-      <main ref={tableRef} data-dealt={allDealt} className={`table ${paused || asking ? 'table--hidden' : ''}`}>
+      <main
+        ref={tableRef} data-dealt={allDealt}
+        className={`table ${paused || asking ? 'table--hidden' : ''} ${layout.sideways ? 'table--sideways' : ''}`}
+      >
+        <header className='top-bar' style={box(layout.bar)}>
+          <Title/>
+          <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={paused || !!asking}/>
+          <div className='top-right'>
+            <GameButton
+              variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
+              onClick={() => setPaused(true)}
+            >
+              <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
+            </GameButton>
+            <GameButton
+              variant='icon' aria-label={mute ? 'Turn sound on' : 'Turn sound off'} {...tip(mute ? 'Sound is off' : 'Sound is on')}
+              onClick={() => { setMuted(!mute); setMute(!mute); }}
+            >
+              <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.2' strokeLinecap='round' strokeLinejoin='round'>
+                <path d='M4 9.5v5h3.5L12 19V5L7.5 9.5Z' fill='currentColor'/>
+                <path d={mute ? 'm16 9.5 5 5m0-5-5 5' : 'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'}/>
+              </svg>
+            </GameButton>
+          </div>
+        </header>
         {size.width > 0 && (
           <>
             <Board puzzle={puzzle} bonuses={live} layout={layout} looks={looks} open={drag && openBlanks} target={target}/>

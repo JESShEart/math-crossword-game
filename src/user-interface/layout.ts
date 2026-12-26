@@ -15,6 +15,10 @@ export interface IBox extends IPoint {
 }
 
 export interface ILayout {
+  /** A phone on its side: the board on the left, and everything else on the right. */
+  readonly sideways: boolean;
+  /** Where the title, clock and round buttons go. */
+  readonly bar: IBox;
   /** The side of one square. */
   readonly cell: number;
   readonly board: IBox;
@@ -29,7 +33,11 @@ export interface ILayout {
 
 const SQUARES = 7;
 const FRAME = 0.6;
-const BOARD = SQUARES + 2 * FRAME;
+/** Thinner on a phone on its side, where height is precious. */
+const FRAME_SIDEWAYS = 0.48;
+const EDGE = 4;
+/** The height of the bar with the clock. */
+const BAR = 56;
 const MARGIN = 8;
 const GAP = 12;
 /** Room for the buttons: one row, or two where they don't fit side by side. */
@@ -43,43 +51,67 @@ const SLOTS = 8;
 export const TILE = 0.88;
 
 export function layoutTable(width: number, height: number): ILayout {
-  // a phone on its side: too short to stack, so the rack goes beside the board
-  const beside = height < 460 && width > height * 1.3;
-  const columns = beside ? SLOTS / 2 : SLOTS;
-  const rows = SLOTS / columns;
-  const actionsHeight = beside || width < ACTIONS_WIDTH ? ACTIONS_WRAPPED : ACTIONS;
+  // a phone on its side: too short to stack
+  return height < 500 && width > height * 1.3 ? sideBySide(width, height) : stacked(width, height);
+}
+
+/** The bar, the board, the rack and the buttons, from top to bottom. */
+function stacked(width: number, height: number): ILayout {
+  const actionsHeight = width < ACTIONS_WIDTH ? ACTIONS_WRAPPED : ACTIONS;
+  const squares = SQUARES + 2 * FRAME;
+  const room = height - BAR;
   const cell = Math.max(24, Math.min(
     MAX_CELL,
-    beside ? (height - 2 * MARGIN) / BOARD : (width - 2 * MARGIN) / BOARD,
-    beside ? (width * 0.55) / BOARD : (height - actionsHeight - 2 * GAP - MARGIN) / (BOARD + 1.3),
+    (width - 2 * MARGIN) / squares,
+    (room - actionsHeight - 2 * GAP - MARGIN) / (squares + 1.3),
   ));
-  const side = cell * BOARD;
-  const rackRoom = beside ? width - side - 3 * MARGIN - GAP : width - 2 * MARGIN;
-  const slotSize = Math.min(cell * (beside ? 1.2 : 1), rackRoom / (columns + 0.5));
-  const rackSize = {width: slotSize * (columns + 0.5), height: slotSize * (rows + 0.3)};
-
-  const total = beside ? side : side + rackSize.height + actionsHeight + 2 * GAP;
-  const top = Math.max(0, (height - total) / 2);
-  const board = {x: beside ? MARGIN * 2 : (width - side) / 2, y: top, width: side, height: side};
-  const right = board.x + side + GAP;
-  const rackX = beside ? right + (width - right - MARGIN - rackSize.width) / 2 : (width - rackSize.width) / 2;
-  const rackY = beside ? top + (side - rackSize.height - GAP - actionsHeight) / 2 : top + side + GAP;
-  const rack = {x: rackX, y: rackY, ...rackSize};
+  const side = cell * squares;
+  const slotSize = Math.min(cell, (width - 2 * MARGIN) / (SLOTS + 0.5));
+  const rackWidth = slotSize * (SLOTS + 0.5);
+  const rackHeight = slotSize * 1.3;
+  const top = BAR + Math.max(0, (room - side - rackHeight - actionsHeight - 2 * GAP) / 2);
+  const rack = {x: (width - rackWidth) / 2, y: top + side + GAP, width: rackWidth, height: rackHeight};
   return {
-    cell, board, rack, slotSize,
+    cell, rack, slotSize, sideways: false,
     frame: cell * FRAME,
-    slots: Array.from({length: SLOTS}, (_, k) => ({
-      x: rack.x + slotSize * (0.75 + (k % columns)),
-      y: rack.y + slotSize * (0.62 + Math.floor(k / columns)),
-    })),
-    actions: {
-      x: beside ? right : 0,
-      y: rack.y + rack.height + GAP,
-      width: beside ? width - right - MARGIN : width,
-      height: actionsHeight,
-    },
+    bar: {x: 0, y: 0, width, height: BAR},
+    board: {x: (width - side) / 2, y: top, width: side, height: side},
+    slots: rackSlots(rack, slotSize, SLOTS),
+    actions: {x: 0, y: rack.y + rackHeight + GAP, width, height: actionsHeight},
   };
 }
+
+/** The board gets the whole height, and everything else goes in a column to its right. */
+function sideBySide(width: number, height: number): ILayout {
+  const squares = SQUARES + 2 * FRAME_SIDEWAYS;
+  const cell = Math.max(24, Math.min((height - 2 * EDGE) / squares, (width * 0.58) / squares));
+  const side = cell * squares;
+  const x = MARGIN + side + GAP;
+  const column = width - x - MARGIN;
+  const actionsHeight = column < ACTIONS_WIDTH ? ACTIONS_WRAPPED : ACTIONS;
+  const perRow = SLOTS / 2;
+  const slotSize = Math.min(cell * 1.2, column / (perRow + 0.5), (height - BAR - actionsHeight - GAP - EDGE) / 2.3);
+  const rackWidth = slotSize * (perRow + 0.5);
+  const rackHeight = slotSize * 2.3;
+  const rack = {
+    x: x + (column - rackWidth) / 2,
+    y: BAR + (height - BAR - rackHeight - GAP - actionsHeight) / 2,
+    width: rackWidth, height: rackHeight,
+  };
+  return {
+    cell, rack, slotSize, sideways: true,
+    frame: cell * FRAME_SIDEWAYS,
+    bar: {x, y: 0, width: column, height: BAR},
+    board: {x: MARGIN, y: (height - side) / 2, width: side, height: side},
+    slots: rackSlots(rack, slotSize, perRow),
+    actions: {x, y: rack.y + rackHeight + GAP, width: column, height: actionsHeight},
+  };
+}
+
+const rackSlots = (rack: IBox, slotSize: number, perRow: number): IPoint[] => Array.from({length: SLOTS}, (_, k) => ({
+  x: rack.x + slotSize * (0.75 + (k % perRow)),
+  y: rack.y + slotSize * (0.62 + Math.floor(k / perRow)),
+}));
 
 /** The middle of a square, by its row and column on the 7×7 board. */
 export function squareCentre({board, frame, cell}: ILayout, row: number, column: number): IPoint {

@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 3 are done, and single boards have had a long round of polish that Jesse is happy with. **Next: step 4, runs of 5.** Not built yet: runs, the wild tile, XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier picker, table picker and seed). Drag feel on a real phone hasn't been reported on yet.
+**Status (2026-12-26):** build steps 1 to 3 are done, and single boards have had a long round of polish that Jesse is happy with. **Next: step 4, runs of 5.** Not built yet: runs, the wild tile, XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier picker, table picker and seed). Jesse has checked dragging on a real phone, and it's good.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -91,7 +91,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
 - **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
-- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in one row, two on the narrowest phones). Double-tap zooms on phones.
+- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in one row, two on the narrowest phones). On a phone on its side, the board takes the full height, and the clock, rack and buttons go in a column to its right; the title is left out. Double-tap zooms on phones.
 - **Table:** a random checked cloth (one a muted red picnic check), linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each board now; one per run once runs exist. `?dev` steps through them. Jesse disliked the dark green and the cream.
 - **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
 - **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.

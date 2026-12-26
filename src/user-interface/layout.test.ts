@@ -3,20 +3,28 @@ import {layoutTable, nearest} from './layout';
 
 describe('layoutTable', () => {
   test.each([
-    [320, 500], [390, 740], [768, 960], [1280, 660], [1440, 840], [2560, 1300], [844, 334], [667, 320],
+    [320, 556], [390, 796], [768, 1016], [1280, 716], [1440, 896], [2560, 1356], [844, 390], [750, 340], [667, 331],
   ])('fits a %i×%i table with nothing overlapping', (width, height) => {
-    const {board, rack, actions, slots, slotSize, cell} = layoutTable(width, height);
-    for (const box of [board, rack, actions]) {
+    const {bar, board, rack, actions, slots, slotSize, cell} = layoutTable(width, height);
+    for (const box of [bar, board, rack, actions]) {
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width + 0.01);
       expect(box.y + box.height).toBeLessThanOrEqual(height + 0.01);
     }
+    expect(bar.x >= board.x + board.width || bar.y + bar.height <= board.y).toBe(true);
+    expect(rack.y).toBeGreaterThanOrEqual(bar.y + bar.height);
     expect(rack.x >= board.x + board.width || rack.y >= board.y + board.height).toBe(true);
     expect(actions.y).toBeGreaterThanOrEqual(rack.y + rack.height);
     expect(slots.every((s) => s.x - slotSize / 2 >= rack.x && s.x + slotSize / 2 <= rack.x + rack.width)).toBe(true);
     expect(cell).toBeGreaterThanOrEqual(36);
   });
+});
+
+test('on a phone on its side, the board fills the height', () => {
+  for (const [width, height] of [[844, 390], [750, 340], [667, 331], [932, 430]]) {
+    expect(layoutTable(width, height).board.height).toBeGreaterThan(height * 0.97);
+  }
 });
 
 test('nearest finds the closest point within reach', () => {

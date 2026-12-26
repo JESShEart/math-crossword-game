@@ -48,6 +48,9 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+/* On its side, the board may run under the home bar: only the wooden frame is there. */
+@media (max-height: 500px) and (orientation: landscape) { .app { padding-bottom: 0; } }
+
 /* What the board sits on. tableTops.ts lists the colours, and App sets --table and --check. */
 .table--cloth {
   background:
