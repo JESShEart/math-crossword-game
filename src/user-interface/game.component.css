@@ -29,9 +29,10 @@
 .table--hidden { visibility: hidden; }
 .table--hidden .top-bar { visibility: visible; }
 
-/* A phone on its side: the board has the full height, and the title gives way to the clock. */
-.table--sideways .title { display: none; }
-.table--sideways .top-bar { grid-template-columns: auto 1fr; padding: 0 4px; }
+/* A phone on its side: the board has the full height, and the title shrinks to its icon. */
+.table--sideways .title > span { display: none; }
+.table--sideways .title-icon { display: block; }
+.table--sideways .top-bar { padding: 0 4px; }
 .table--sideways .actions { gap: 8px; }
 .table--sideways .actions .game-button { padding: 0 12px; }
 
