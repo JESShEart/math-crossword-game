@@ -1,5 +1,7 @@
 import {useEffect, useState} from 'react';
 import {IScore} from '../engine/game';
+import {boardPoints, isLastBoard} from '../engine/run';
+import {RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
 import GameButton from './game-button.component';
@@ -15,20 +17,28 @@ const COUNT_MS = 450;
 
 interface IProps {
   readonly score: IScore;
+  /** Which board of the run it was, counting from 0. */
+  readonly board: number;
   /** The final time, hints included. */
   readonly seconds: number;
   /** How much of that time came from hints. */
   readonly penalty: number;
-  readonly onNewBoard: () => void;
+  readonly onNext: () => void;
+  /** Ends the run here. */
+  readonly onFinish: () => void;
 }
 
 /** Adds up the score one line at a time. A press anywhere on the panel skips to the end. */
-export default function ScorePanel({score, seconds, penalty, onNewBoard}: IProps) {
+export default function ScorePanel({score, board, seconds, penalty, onNext, onFinish}: IProps) {
+  const {multiplier} = RUN_BOARDS[board];
+  const last = isLastBoard(board);
+  const next = last ? undefined : RUN_BOARDS[board + 1];
   const lines = [
     {name: '8 equations', points: score.equations},
     {name: `${score.cleanCount} solved clean`, points: score.clean},
     {name: 'Bonus squares', points: score.bonus},
     {name: `Time ${clockText(seconds)}${penalty > 0 ? ` (hints +${clockText(penalty)})` : ''}`, points: score.time},
+    ...(multiplier > 1 ? [{name: `Board ${board + 1}, ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),
   ];
   const count = lines.length;
   const end = FIRST_MS + count * LINE_MS;
@@ -61,19 +71,31 @@ export default function ScorePanel({score, seconds, penalty, onNewBoard}: IProps
   return (
     <Clipboard
       title='It all adds up!' label='Board solved' onPointerDown={() => { if (!done) { setSkipped(true); } }}
-      buttons={<GameButton variant='primary' onClick={onNewBoard}>New board</GameButton>}
+      buttons={last ? <GameButton variant='primary' onClick={onFinish}>See your run</GameButton> : (
+        <>
+          <GameButton variant='plain' onClick={onFinish}>Finish</GameButton>
+          <GameButton variant='primary' onClick={onNext}>Next board</GameButton>
+        </>
+      )}
     >
-      <dl className='score-lines'>
-        {lines.map(({name}, k) => (
-          <div key={name} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
-            <dt>{name}</dt><dd>{shown[k]}</dd>
+      <div className='score-card'>
+        <dl className='score-lines'>
+          {lines.map(({name}, k) => (
+            <div key={name} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
+              <dt>{name}</dt><dd>{shown[k]}</dd>
+            </div>
+          ))}
+          <div className='score-total' data-done={done}>
+            <dt>Total</dt><dd>{shown.reduce((a, b) => a + b, 0)}</dd>
           </div>
-        ))}
-        <div className='score-total' data-done={done}>
-          <dt>Total</dt><dd>{shown.reduce((a, b) => a + b, 0)}</dd>
-        </div>
-      </dl>
-      {done && score.cleanCount === 8 && <div className='score-stamp'>CLEAN!</div>}
+        </dl>
+        {done && score.cleanCount === 8 && <div className='score-stamp'>CLEAN!</div>}
+      </div>
+      {next && (
+        <p className='score-next'>
+          Board {board + 2} scores <b>×{next.multiplier}</b>, with {next.hints || 'no'} {next.hints === 1 ? 'hint' : 'hints'}.
+        </p>
+      )}
     </Clipboard>
   );
 }

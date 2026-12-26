@@ -1,0 +1,7 @@
+/* A dot for each board of the run: filled once cleared, a ring for the one in play, a speck for those to come. */
+.run-mark { display: flex; align-items: center; gap: 4px; width: max-content; color: #4a2b12; font: 800 12px/1 var(--font-ui); }
+.run-mark i { display: grid; place-items: center; width: 9px; height: 9px; }
+.run-mark i::before { box-sizing: border-box; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.5; content: ''; }
+.run-mark i.done::before { width: 9px; height: 9px; opacity: 1; }
+.run-mark i.now::before { width: 11px; height: 11px; border: 3px solid; background: none; opacity: 1; }
+.run-mark span { margin-left: 3px; }

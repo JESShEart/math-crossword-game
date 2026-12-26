@@ -1,10 +1,10 @@
 import {CSSProperties, PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {isSolved, linesOf, lineStates} from '../engine/board';
 import {Bonuses} from '../engine/bonus';
-import {GameAction, gameReducer, IGame, liveBonuses, newGame, scoreGame} from '../engine/game';
+import {GameAction, gameReducer, IGame, IScore, liveBonuses, newGame, scoreGame} from '../engine/game';
 import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
-import {TIERS} from '../engine/tuning';
+import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
 import ConfirmPanel from './confirm-panel.component';
@@ -15,6 +15,7 @@ import LcdClock from './lcd-clock.component';
 import {reducedMotion} from './motion';
 import {fullRack, moveToSlot, shuffleRack, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
+import RunMark from './run-mark.component';
 import ScorePanel from './score-panel.component';
 import {isMuted, setMuted, sounds} from './sound';
 import {studLook} from './studs';
@@ -75,13 +76,18 @@ function flyCost(from: Element, clock: Element, text: string): void {
 
 interface IProps {
   readonly puzzle: IPuzzle;
-  readonly hintsAllowed: number;
+  /** Which board of the run it is, counting from 0. */
+  readonly board: number;
   readonly bonuses: Bonuses;
-  readonly onNewBoard: () => void;
+  /** On to the run's next board. */
+  readonly onNext: (score: IScore) => void;
+  /** Ends the run with this board. */
+  readonly onFinish: (score: IScore) => void;
 }
 
 /** One board, from first tile to score. Give it a new key for each board. */
-export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps) {
+export default function Game({puzzle, board, bonuses, onNext, onFinish}: IProps) {
+  const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed, bonuses));
   const [rack, setRack] = useState(() => fullRack(puzzle.tiles.length));
   const [drag, setDrag] = useState<IDrag>();
@@ -303,7 +309,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
         className={`table ${paused || asking ? 'table--hidden' : ''} ${layout.sideways ? 'table--sideways' : ''}`}
       >
         <header className='top-bar' style={box(layout.bar)}>
-          <Title/>
+          <div className='top-left'><Title/><RunMark board={board}/></div>
           <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={paused || !!asking}/>
           <div className='top-right'>
             <GameButton
@@ -405,10 +411,10 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
               <GameButton
                 ref={hintRef} variant='primary' onClick={() => setAsking('hint')}
                 disabled={hinting || solved || !allDealt || hintsLeft <= 0}
-                {...tip(
+                {...(hintsAllowed === 0 ? tip('This board has no hints.') : tip(
                   `Sends back any tiles that can't stay, then places one for you. Adds ${clockText(hintSeconds)} to the clock.`,
                   `${hintsLeft} of ${hintsAllowed} hints left`,
-                )}
+                ))}
               >
                 Hint
                 <span className='hint-pips' aria-label={`${hintsLeft} left`}>
@@ -448,7 +454,12 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
           <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>
         </ConfirmPanel>
       )}
-      {score && <ScorePanel score={score} seconds={elapsed + penalty} penalty={penalty} onNewBoard={onNewBoard}/>}
+      {score && (
+        <ScorePanel
+          score={score} board={board} seconds={elapsed + penalty} penalty={penalty}
+          onNext={() => onNext(score)} onFinish={() => onFinish(score)}
+        />
+      )}
     </>
   );
 }

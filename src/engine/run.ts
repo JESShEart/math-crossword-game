@@ -1,0 +1,66 @@
+/** A run of up to 5 boards, as plain data and pure functions. */
+import {Bonuses, pickBonuses} from './bonus';
+import {IScore} from './game';
+import {IPuzzle, makePuzzle} from './generator';
+import {MEDAL_CLEAN, RUN_BOARDS} from './tuning';
+
+/** A cleared board. */
+export interface IResult {
+  /** Which board of the run it was, counting from 0. */
+  readonly board: number;
+  readonly cleanCount: number;
+  /** Its score, with the run's multiplier. */
+  readonly points: number;
+}
+
+export interface IRun {
+  /** The board in play, counting from 0. */
+  readonly board: number;
+  readonly puzzle: IPuzzle;
+  readonly bonuses: Bonuses;
+  readonly results: readonly IResult[];
+}
+
+export type Medal = 'gold' | 'silver' | 'bronze';
+
+/** Makes one board of a run. If its bonus squares don't all fit, the next seed is tried, so each run gets the same number. */
+export function makeRunBoard(tier: number, seed: number, board: number): {puzzle: IPuzzle; bonuses: Bonuses} {
+  const wanted = RUN_BOARDS[board].bonuses;
+  for (let next = seed; ; next++) {
+    const puzzle = makePuzzle(tier, next);
+    const bonuses = pickBonuses(puzzle, wanted);
+    if (bonuses.filter((bonus) => bonus > 1).length === wanted.length) { return {puzzle, bonuses}; }
+  }
+}
+
+/** Runs start on the first board. Only testing starts later. */
+export function startRun(tier: number, seed: number, board = 0): IRun {
+  return {board, ...makeRunBoard(tier, seed, board), results: []};
+}
+
+/** A board's score with the run's multiplier. */
+export const boardPoints = (score: IScore, board: number): number => Math.round(score.total * RUN_BOARDS[board].multiplier);
+
+export function clearBoard(run: IRun, score: IScore): IRun {
+  const result = {board: run.board, cleanCount: score.cleanCount, points: boardPoints(score, run.board)};
+  return {...run, results: [...run.results, result]};
+}
+
+export const isLastBoard = (board: number): boolean => board === RUN_BOARDS.length - 1;
+
+/** The seed follows from the last one, so a run's first seed decides all its boards. */
+export function nextBoard(run: IRun): IRun {
+  const board = run.board + 1;
+  return {...run, board, ...makeRunBoard(run.puzzle.tier, run.puzzle.seed + 1, board)};
+}
+
+export const runTotal = (results: readonly IResult[]): number => results.reduce((sum, {points}) => sum + points, 0);
+export const runClean = (results: readonly IResult[]): number => results.reduce((sum, {cleanCount}) => sum + cleanCount, 0);
+
+/** Only a finished run earns a medal. */
+export function runMedal(results: readonly IResult[]): Medal | undefined {
+  if (results.length < RUN_BOARDS.length) { return undefined; }
+  const clean = runClean(results);
+  if (clean >= MEDAL_CLEAN.gold) { return 'gold'; }
+  return clean >= MEDAL_CLEAN.silver ? 'silver' : 'bronze';
+}

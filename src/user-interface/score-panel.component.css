@@ -1,8 +1,9 @@
 /* A ruled scorecard. */
-.score-lines { margin: 0 0 20px; }
+.score-card { position: relative; }
+.score-lines { margin: 0 0 13px; }
 
 .score-line, .score-total { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.score-line { padding: 9px 2px 6px; border-bottom: 1px solid #a9c4d6; }
+.score-line { padding: 8px 2px 5px; border-bottom: 1px solid #a9c4d6; }
 .score-line dt, .score-line dd { opacity: 0; transform: translateX(-10px); transition: opacity 0.2s, transform 0.2s; }
 .score-line--in dt, .score-line--in dd { opacity: 1; transform: none; }
 .score-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -11,11 +12,13 @@
 .score-total dd { font-weight: 800; }
 .score-total[data-done='true'] dd { animation: score-pop 0.35s ease-out; }
 
-/* An ink stamp for a board with nothing ever wrong. */
+.clipboard-paper .score-next { margin-bottom: 14px; font-size: 15px; }
+
+/* An ink stamp for a board with nothing ever wrong, beside the line for clean equations. */
 .score-stamp {
   position: absolute;
-  right: 14px;
-  bottom: 32px;
+  top: 33px;
+  right: 58px;
   padding: 4px 8px 3px;
   border: 3px solid;
   border-radius: 6px;
@@ -32,10 +35,10 @@
 @keyframes score-stamp { from { scale: 2.6; opacity: 0; } }
 
 @media (max-height: 430px) {
-  .score-lines { margin-bottom: 14px; }
+  .score-lines { margin-bottom: 9px; }
   .score-line { padding: 5px 2px 3px; }
   .score-total { padding: 7px 2px 4px; }
-  .score-stamp { bottom: 22px; }
+  .score-stamp { top: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

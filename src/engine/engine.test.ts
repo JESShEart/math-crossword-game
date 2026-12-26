@@ -6,7 +6,11 @@ import {gameReducer, IGame, newGame, scoreGame} from './game';
 import {BLANK_COUNT, IPuzzle, makePuzzle} from './generator';
 import {findHint, findSolutions} from './hint';
 import {seededRandom, shuffle} from './random';
-import {BONUS_SQUARES, TIERS} from './tuning';
+import {boardPoints, clearBoard, IRun, makeRunBoard, nextBoard, runMedal, runTotal, startRun} from './run';
+import {RUN_BOARDS, TIERS} from './tuning';
+
+/** A usual pair of bonus squares. */
+const BONUS_SQUARES = [2, 3];
 
 /** Two blanks in row 1 and two in row 2 that can trade tiles: 2 + 3 = 1 + 4 every way round. */
 const twoWays: IPuzzle = (() => {
@@ -205,5 +209,46 @@ describe('playing', () => {
     expect(at(0)).toBe(1000);
     for (const seconds of [0, 60, 300, 600]) { expect(at(seconds + 30)).toBeLessThan(at(seconds)); }
     expect(scoreGame(start, 100_000).time).toBeGreaterThan(0);
+  });
+});
+
+describe('runs', () => {
+  const scoreWith = (cleanCount: number) => {
+    const game = newGame(makePuzzle(0, 1), 0);
+    return scoreGame({...game, spoiled: game.spoiled.map((_, line) => line >= cleanCount)}, 60);
+  };
+  const play = (cleanCounts: number[]): IRun => cleanCounts.reduce((run, clean, k) => (
+    clearBoard(k ? nextBoard(run) : run, scoreWith(clean))
+  ), startRun(0, 1));
+
+  test('every board has all its bonus squares, on every tier', () => {
+    for (let seed = 0; seed < 160; seed++) {
+      RUN_BOARDS.forEach(({bonuses: wanted}, board) => {
+        const {bonuses} = makeRunBoard(seed % TIERS.length, seed, board);
+        expect(bonuses.filter((bonus) => bonus > 1).sort()).toEqual([...wanted]);
+      });
+    }
+  });
+
+  test('boards follow from the first seed, and each is a new one', () => {
+    const boards = play([8, 8, 8, 8, 8]);
+    expect(play([8, 8, 8, 8, 8])).toEqual(boards);
+    expect(boards.board).toBe(4);
+    expect(boards.puzzle.seed).toBeGreaterThanOrEqual(5);
+  });
+
+  test('the multiplier applies to the whole board, and the total adds the boards up', () => {
+    const score = scoreWith(8);
+    expect(boardPoints(score, 0)).toBe(score.total);
+    expect(boardPoints(score, 4)).toBe(score.total * 2);
+    expect(runTotal(play([8, 8]).results)).toBe(score.total + Math.round(score.total * 1.25));
+  });
+
+  test('medals are for finished runs, by clean equations', () => {
+    expect(runMedal(play([8, 8, 8, 8]).results)).toBeUndefined();
+    expect(runMedal(play([8, 8, 8, 8, 4]).results)).toBe('gold');
+    expect(runMedal(play([8, 8, 8, 8, 3]).results)).toBe('silver');
+    expect(runMedal(play([8, 8, 8, 4, 0]).results)).toBe('silver');
+    expect(runMedal(play([8, 8, 8, 3, 0]).results)).toBe('bronze');
   });
 });

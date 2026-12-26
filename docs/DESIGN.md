@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 3 are done, and single boards have had a long round of polish that Jesse is happy with. **Next: step 4, runs of 5.** Not built yet: runs, the wild tile, XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier picker, table picker and seed). Jesse has checked dragging on a real phone, and it's good.
+**Status (2026-12-26):** build steps 1 to 4 are done. Single boards have had a long round of polish that Jesse is happy with; runs of 5 are new, and Jesse hasn't played them yet. **Next: step 5, the wild tile.** Not built yet: the wild tile, XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier, board and table pickers and the seed). Jesse has checked dragging on a real phone, and it's good.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -45,23 +45,26 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
-- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, as long as both stay clean. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner, and it comes back while that tile is dragged off. When the bonus is lost, the sticker floats straight up and pops.
-- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish.
+- **Bonus squares** (`src/engine/bonus.ts`): some blanks, ×2 or ×3, multiply all the points of the two equations through them, as long as both stay clean. Each board of a run has a fixed set, listed under Runs. The set doesn't vary, so best runs compare fairly; the luck is in where the squares land. About 1 board in 9 has no room for board 5's four, so the game tries the next seed until they fit. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner, and it comes back while that tile is dragged off. When the bonus is lost, the sticker floats straight up and pops.
+- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish, and says what the next board is worth. The run's multiplier is a line of its own. After the fifth board, the only way on is to the run panel.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
 ## Runs: why boards are chained
 There is one mode. Every board belongs to a run of up to 5, and a single board is simply a run stopped after one. Three things make continuing worthwhile:
 1. **Rising multiplier** on each board's score and XP, while hints run out:
 
-   | Board | Hints | Multiplier | Twist |
-   | --- | --- | --- | --- |
-   | 1 | 3 | ×1 | |
-   | 2 | 2 | ×1.25 | |
-   | 3 | 1 | ×1.5 | |
-   | 4 | 0 | ×1.75 | No help |
-   | 5 | 0 | ×2 | Wild tile and extra bonus squares |
+   | Board | Hints | Multiplier | Bonus squares | Twist |
+   | --- | --- | --- | --- | --- |
+   | 1 | 3 | ×1 | ×2 | |
+   | 2 | 2 | ×1.25 | ×2 ×2 | |
+   | 3 | 1 | ×1.5 | ×2 ×3 | |
+   | 4 | 0 | ×1.75 | ×2 ×2 ×3 | No help |
+   | 5 | 0 | ×2 | ×2 ×2 ×3 ×3 | Wild tile, and every equation multiplied |
 2. **A finale:** board 5 is the fun one, and the richest.
-3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record.
+3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 28, gold for 36. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
+- **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. Until there is a home screen, it leads to a new run on the same tier.
+- Dots under the title show how far into the run this board is, beside its multiplier.
+- One seed decides a whole run: each board's seed follows from the last.
 
 - XP is awarded as each board is cleared and is never taken back. Stopping early costs only the chance at the rest.
 - The next run starts again at ×1.
@@ -92,7 +95,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - Between a crossword and a physical Scrabble board, with some colorful squares.
 - **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
 - **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in one row, two on the narrowest phones). On a phone on its side, the board takes the full height, and the clock, rack and buttons go in a column to its right; the title shrinks to its icon, a + tile. Double-tap zooms on phones.
-- **Table:** a random checked cloth (one a muted red picnic check), linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each board now; one per run once runs exist. `?dev` steps through them. Jesse disliked the dark green and the cream.
+- **Table:** a random checked cloth (one a muted red picnic check), linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each run. `?dev` steps through them. Jesse disliked the dark green and the cream.
 - **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
 - **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.
 - **Panels:** a sheet of paper on a wooden clipboard, the same upright size for every panel unless the window is too short. Each shows something above its text: the stopped clock, the tiles to be recalled, or a hint's cost. It arrives with a soft paper swish. The score is a ruled scorecard, stamped CLEAN! when no line was ever wrong.
@@ -120,9 +123,7 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 1. Engine port, multi-solution rules, scoring, tests.
 2. Playable board: layout, dragging, studs, undo and recall, sound. **Stop for Jesse to play it.**
 3. Clock, pause, hints, bonus squares, score tally.
-4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals.
-   - `App.tsx` holds a single board now, always with `HINTS_BY_BOARD[0]` hints; the later hint counts are already in `tuning.ts`.
-   - Not settled: the medal thresholds, how many extra bonus squares board 5 gets, and what the end of a run looks like.
+4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals. The rules are in `run.ts`, and the boards and medal marks in `tuning.ts`.
 5. The wild tile on board 5.
    - Not settled: how hints treat it. `findSolutions` assumes every tile has a fixed number.
 6. Title, home and profile, stats, XP, tiers and unlocks, saving, the rest of the developer panel.

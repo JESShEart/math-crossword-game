@@ -14,7 +14,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - XP already earned is never taken away.
 
 ## Commands
-- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8` and `?seed=<n>` open a given board; `?dev` shows a tier picker.
+- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8`, `?board=1`–`5` (its place in a run) and `?seed=<n>` open a given board; `?dev` shows pickers for the tier and board.
 - `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e` (uses the installed Chrome; saves screenshots in `test-results/`, so look at them after visual changes). They don't depend on each other, so run them in parallel.
 - `npm run build`: a static folder in `dist/`.
 

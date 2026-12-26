@@ -2,14 +2,15 @@ import {expect, Page, test} from '@playwright/test';
 import {emptyPlacement, linesOf} from '../src/engine/board';
 import {makePuzzle} from '../src/engine/generator';
 import {findSolutions} from '../src/engine/hint';
+import {IRun, nextBoard, startRun} from '../src/engine/run';
 
 const SEED = 7;
 const board = (tier: number) => {
   const puzzle = makePuzzle(tier - 1, SEED);
   return {puzzle, solution: findSolutions(puzzle, emptyPlacement(puzzle))[0]};
 };
-async function open(page: Page, tier = 1) {
-  await page.goto(`/?tier=${tier}&seed=${SEED}`);
+async function open(page: Page, tier = 1, runBoard = 1) {
+  await page.goto(`/?tier=${tier}&seed=${SEED}&board=${runBoard}`);
   await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
   await page.waitForTimeout(320);
 }
@@ -23,6 +24,11 @@ async function middle(page: Page, selector: string) {
 /** Waits for the tile to stop sliding, then drags it with real mouse events. */
 async function drag(page: Page, tile: number, to: {x: number; y: number}) {
   await page.waitForTimeout(320);
+  await dragNow(page, tile, to);
+}
+
+/** For a tile that is already still. */
+async function dragNow(page: Page, tile: number, to: {x: number; y: number}) {
   const from = await middle(page, `[data-tile="${tile}"]`);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -40,10 +46,61 @@ async function expectOnBlank(page: Page, tile: number, blank: number) {
   }).toBeLessThan(3);
 }
 
+/** Drags a whole board's solution into place. The tiles left on the rack stay still, so only the first needs a wait. */
+async function solve(page: Page, run: IRun) {
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await page.waitForTimeout(320);
+  const solution = findSolutions(run.puzzle, emptyPlacement(run.puzzle))[0];
+  for (const [blank, tile] of solution.entries()) { await dragNow(page, tile!, await middle(page, `[data-blank="${blank}"]`)); }
+  await page.locator('.clipboard').click({position: {x: 100, y: 10}}); // skips the counting up
+  await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
+}
+const totalOnPanel = async (page: Page) => Number(await page.locator('.score-total dd').textContent());
+
+// the slowest test, so it's first: the others run beside it
+test('a run of 5 boards: hints run out, one table top, and a medal', async ({page}) => {
+  test.setTimeout(90_000);
+  await open(page);
+  const table = await page.locator('.app').getAttribute('style');
+  let run = startRun(0, SEED);
+  let sum = 0;
+  for (const [k, hints] of [3, 2, 1, 0, 0].entries()) {
+    await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', new RegExp(`^Board ${k + 1} of 5`));
+    await expect(page.locator('.hint-pips i')).toHaveCount(hints);
+    await expect(page.locator('.sticker')).toHaveCount([1, 2, 2, 3, 4][k]);
+    await solve(page, run);
+    sum += await totalOnPanel(page);
+    await page.waitForTimeout(400);
+    await page.screenshot({path: `test-results/run-board-${k + 1}.png`});
+    expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(448);
+    if (k < 4) {
+      await page.getByRole('button', {name: 'Next board'}).click();
+      run = nextBoard(run);
+    }
+  }
+  await expect(page.getByRole('button', {name: 'Finish'})).toHaveCount(0);
+  await page.getByRole('button', {name: 'See your run'}).click();
+  const panel = page.getByRole('dialog', {name: 'Run finished'});
+  await expect(panel).toContainText('Gold medal');
+  await expect(panel).toContainText('40 of 40');
+  await expect(page.locator('.run-total dd')).toHaveText(String(sum));
+  expect(await page.locator('.app').getAttribute('style')).toBe(table);
+  for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
+    await page.setViewportSize({width, height});
+    await page.waitForTimeout(700);
+    await page.screenshot({path: `test-results/run-panel-${screen}.png`});
+    const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
+    if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
+  }
+  await page.getByRole('button', {name: 'New run'}).click();
+  await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', /^Board 1 of 5/);
+  expect(await page.locator('.app').getAttribute('style')).not.toBe(table);
+});
+
 test('solve a board by dragging, and see a clean score', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await open(page, 2);
+  await open(page, 2, 3); // the third board of a run has a ×2 and a ×3
   const {solution} = board(2);
   for (const [blank, tile] of solution.entries()) {
     await dragToBlank(page, tile!, blank);
@@ -62,7 +119,7 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/scorecard.png'});
   await expect(page.getByRole('dialog')).toContainText('450'); // both bonus squares, all clean
   await page.screenshot({path: 'test-results/score.png'});
-  await page.getByRole('button', {name: 'New board'}).click();
+  await page.getByRole('button', {name: 'Next board'}).click();
   await expect(page.locator('[data-look="open"]')).toHaveCount(8);
   expect(errors).toEqual([]);
 });
@@ -154,7 +211,7 @@ test('every panel is the same size, and fits a short window', async ({page}) => 
 });
 
 test('a bonus sticker comes back while its tile is dragged off', async ({page}) => {
-  await open(page);
+  await open(page, 1, 3);
   const size = async () => (await page.locator('.sticker--x2').boundingBox())!.width;
   const full = await size();
   // the right tile for the ×2, so the bonus stays in play
@@ -222,7 +279,7 @@ test('shuffle changes the order of the rack', async ({page}) => {
 });
 
 test('a line that does not add up is marked, and stays spoiled once mended', async ({page}) => {
-  await open(page);
+  await open(page, 1, 3);
   const {puzzle, solution} = board(1);
   // fill the board with two tiles traded, then trade them back
   const wrong = [...solution] as number[];
@@ -318,3 +375,16 @@ for (const [name, width, height] of SCREENS) {
     await page.screenshot({path: `test-results/${name}.png`});
   });
 }
+
+test('a run can stop early, without a medal', async ({page}) => {
+  await open(page);
+  await solve(page, startRun(0, SEED));
+  const total = await totalOnPanel(page);
+  await page.getByRole('button', {name: 'Finish'}).click();
+  const panel = page.getByRole('dialog', {name: 'Run finished'});
+  await expect(panel).toContainText('to earn a medal');
+  await expect(page.locator('.run-total dd')).toHaveText(String(total));
+  await expect(page.locator('.medal')).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await page.screenshot({path: 'test-results/run-stopped.png'});
+});

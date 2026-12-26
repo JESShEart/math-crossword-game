@@ -24,11 +24,26 @@ export const TIERS: readonly ITier[] = [
   {max: 99, big: 50, powers: true, name: 'Numbers to 99, powers and roots', hintSeconds: 90},
 ];
 
-/** Hints on each board of a run, first to last. */
-export const HINTS_BY_BOARD: readonly number[] = [3, 2, 1, 0, 0];
+export interface IRunBoard {
+  /** Hints allowed on this board. */
+  readonly hints: number;
+  /** What the whole board's score is multiplied by. */
+  readonly multiplier: number;
+  /** The bonus squares: what each multiplies its two equations' points by. No two share an equation, so 4 is the most that fit. */
+  readonly bonuses: readonly number[];
+}
 
-/** The bonus squares on an ordinary board: what each multiplies its two equations' points by. */
-export const BONUS_SQUARES: readonly number[] = [2, 3];
+/** The boards of a run, first to last. Each is richer than the one before, with less help. */
+export const RUN_BOARDS: readonly IRunBoard[] = [
+  {hints: 3, multiplier: 1, bonuses: [2]},
+  {hints: 2, multiplier: 1.25, bonuses: [2, 2]},
+  {hints: 1, multiplier: 1.5, bonuses: [2, 3]},
+  {hints: 0, multiplier: 1.75, bonuses: [2, 2, 3]},
+  {hints: 0, multiplier: 2, bonuses: [2, 2, 3, 3]},
+];
+
+/** How many of a full run's 40 equations must be clean for each medal. Any finished run earns bronze. */
+export const MEDAL_CLEAN = {gold: 36, silver: 28};
 
 export const POINTS = {
   /** For each of the 8 equations. */
