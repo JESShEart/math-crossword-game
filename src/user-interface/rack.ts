@@ -1,5 +1,6 @@
 /** The rack: 8 slots the player can arrange freely. Which tiles are on it follows from the board. */
 import {Placement} from '../engine/board';
+import {Random, shuffle} from '../engine/random';
 
 export interface IRack {
   /** The tile in each slot, or null. */
@@ -29,6 +30,15 @@ export function moveToSlot(rack: IRack, tile: number, slot: number): IRack {
   }
   slots[slot] = tile;
   return remember(slots, rack.last);
+}
+
+/** Puts the tiles on the rack in a new random order, closing up any gaps. */
+export function shuffleRack(rack: IRack, random: Random = Math.random): IRack {
+  const tiles = rack.slots.filter((tile) => tile !== null);
+  let mixed = shuffle(tiles, random);
+  // a shuffle that changes nothing looks like a broken button
+  while (tiles.length > 1 && mixed.every((tile, k) => tile === tiles[k])) { mixed = shuffle(tiles, random); }
+  return remember(rack.slots.map((_, k) => mixed[k] ?? null), rack.last);
 }
 
 /** Matches the rack to the board: placed tiles leave their slots, and tiles sent back find one. */

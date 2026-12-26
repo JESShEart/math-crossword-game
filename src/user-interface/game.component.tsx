@@ -12,7 +12,7 @@ import './game.component.css';
 import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
 import LcdClock from './lcd-clock.component';
 import {reducedMotion} from './motion';
-import {fullRack, moveToSlot, syncRack} from './rack';
+import {fullRack, moveToSlot, shuffleRack, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
 import ScorePanel from './score-panel.component';
 import {isMuted, setMuted, sounds} from './sound';
@@ -32,6 +32,10 @@ const DEAL_MS = 75;
 /** A tile leans this many degrees at most as it's dragged, and straightens after resting this long. */
 const MAX_TILT = 13;
 const TILT_REST_MS = 70;
+/** When a lost bonus's sticker pops, after floating up. */
+const POP_MS = 640;
+/** The window counts as changing size until it has been still this long. */
+const RESIZE_REST_MS = 150;
 
 interface IDrag {
   readonly tile: number;
@@ -105,11 +109,21 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
 
   useLayoutEffect(() => {
     const table = tableRef.current!;
-    const measure = () => setSize({width: table.clientWidth, height: table.clientHeight});
+    let rest: number | undefined;
+    const measure = () => {
+      // set on the element itself, so it's there before anything moves
+      table.dataset.resizing = '';
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => { delete table.dataset.resizing; }, RESIZE_REST_MS);
+      setSize({width: table.clientWidth, height: table.clientHeight});
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(table);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(rest);
+    };
   }, []);
 
   useEffect(() => {
@@ -156,6 +170,8 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     if (next === from) { return from; }
     setGame(next);
     setRack((before) => syncRack(before, next.placement));
+    const bonusCount = (g: IGame) => liveBonuses(g).filter((bonus) => bonus > 1).length;
+    if (bonusCount(next) < bonusCount(from)) { later(sounds.pop, POP_MS); }
     const before = lineStates(puzzle, from.placement);
     const after = lineStates(puzzle, next.placement);
     const became = (state: string) => after.some((s, line) => s === state && before[line] !== state);
@@ -193,7 +209,8 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   };
 
   const onDown = (e: PointerEvent<HTMLElement>, tile: number) => {
-    if (e.button !== 0 || drag || hinting || solved || !allDealt || game.pinned.includes(game.placement.indexOf(tile))) { return; }
+    const busy = drag || hinting || solved || !allDealt;
+    if (e.button !== 0 || busy || game.pinned.includes(game.placement.indexOf(tile))) { return; }
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const pointer = pointerSpot(e);
@@ -256,6 +273,12 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   };
   const onUndo = () => {
     if (act({type: 'undo'}) !== game) { sounds.rack(); }
+  };
+
+  const onRack = rack.slots.filter((tile) => tile !== null).length;
+  const onShuffle = () => {
+    setRack((before) => shuffleRack(before));
+    sounds.tumble(onRack);
   };
 
   const hintsLeft = hintsAllowed - game.hintsUsed;
@@ -357,6 +380,12 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
               );
             })}
             <div className='actions' style={box(layout.actions)}>
+              <GameButton
+                onClick={onShuffle} disabled={hinting || solved || !allDealt || !!drag || onRack < 2}
+                {...tip('Mixes up the tiles on your rack.')}
+              >
+                Shuffle
+              </GameButton>
               <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
               <GameButton onClick={onRecall} disabled={hinting || solved || !loose}>Recall</GameButton>
               <GameButton

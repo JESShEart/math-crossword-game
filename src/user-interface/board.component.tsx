@@ -3,7 +3,7 @@ import {Mod, MODS, SYMBOLS} from '../engine/equation';
 import {Bonuses} from '../engine/bonus';
 import {IPuzzle} from '../engine/generator';
 import './board.component.css';
-import {ILayout, TILE, tileSpot} from './layout';
+import {ILayout, squareCentre, TILE, tileSpot} from './layout';
 import {bonusTip, STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
@@ -63,7 +63,10 @@ interface IProps {
 /** The board without its tiles, which are drawn over it. */
 function Board({puzzle, bonuses, layout, looks, open, target}: IProps) {
   const {cell, frame, board} = layout;
-  const place = (row: number, column: number) => ({left: frame + column * cell, top: frame + row * cell, width: cell, height: cell});
+  const place = (row: number, column: number) => {
+    const {x, y} = squareCentre(layout, row, column);
+    return {left: x - board.x - cell / 2, top: y - board.y - cell / 2, width: cell, height: cell};
+  };
   const squares = Array.from({length: 49}, (_, k) => {
     const row = Math.floor(k / 7);
     const column = k % 7;

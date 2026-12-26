@@ -29,6 +29,9 @@
 /* while paused, so there's no thinking time off the clock */
 .table--hidden { visibility: hidden; }
 
+/* While the window changes size, tiles and stickers must keep up with the board, not slide after it. */
+.table[data-resizing] .tile, .table[data-resizing] .sticker { transition: none; }
+
 .rack {
   position: absolute;
   border-radius: 12px;
@@ -134,22 +137,27 @@
 }
 
 .glint::before {
+  --run-x: 65%;
+  --run-y: 0%;
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(100deg, transparent 35%, rgb(255 214 92 / 0.75) 47%, rgb(255 255 255 / 0.95) 50%, rgb(255 214 92 / 0.75) 53%, transparent 65%);
-  translate: -100% 0;
-  animation: glint-across 0.7s 0.12s ease-in-out;
+  opacity: 0;
+  animation: glint-run 0.7s 0.12s ease-in-out, glint-show 0.7s 0.12s;
 }
 
 .glint--column::before {
+  --run-x: 0%;
+  --run-y: 65%;
   background: linear-gradient(190deg, transparent 35%, rgb(255 214 92 / 0.75) 47%, rgb(255 255 255 / 0.95) 50%, rgb(255 214 92 / 0.75) 53%, transparent 65%);
-  translate: 0 -100%;
-  animation-name: glint-down;
 }
 
-@keyframes glint-across { from { translate: -65% 0; } to { translate: 65% 0; } }
-@keyframes glint-down { from { translate: 0 -65%; } to { translate: 0 65%; } }
+@keyframes glint-show { from, to { opacity: 1; } }
+@keyframes glint-run {
+  from { translate: calc(-1 * var(--run-x)) calc(-1 * var(--run-y)); }
+  to { translate: var(--run-x) var(--run-y); }
+}
 
 /* A hint's tile is fixed with a brass pin. */
 .tile--pinned { cursor: default; }
@@ -180,16 +188,22 @@
 .sticker text { fill: var(--sticker); font: 800 40px var(--font-ui); text-anchor: middle; }
 .sticker--x2 { --sticker: var(--x2); }
 .sticker--x3 { --sticker: var(--x3); }
-.sticker--lost { animation: sticker-gone 0.55s ease-in forwards; }
+/* On the <g>, not the svg: a scale there would also stretch the distance that places it. */
+.sticker { overflow: visible; }
+.sticker g { transform-box: fill-box; transform-origin: center; }
+.sticker--lost g { animation: sticker-pop 0.8s forwards; }
 
-@keyframes sticker-gone {
-  30% { scale: 1.25; opacity: 1; }
-  to { scale: 0; opacity: 0; }
+@keyframes sticker-pop {
+  0% { transform: none; animation-timing-function: ease-out; }
+  80% { transform: translateY(-300%); opacity: 1; }
+  100% { transform: translateY(-300%) scale(1.7); opacity: 0; }
 }
 
 .actions {
   position: absolute;
   display: flex;
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -205,7 +219,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile-face, .sticker { transition: none; }
   .tile-face, .tile--placed::before, .glint::before { animation: none; }
-  .sticker--lost { animation-duration: 1ms; }
+  .sticker--lost g { animation-duration: 1ms; }
 }
 
 @media (max-width: 380px) {

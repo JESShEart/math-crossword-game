@@ -40,8 +40,8 @@
   cursor: default;
 }
 
-.game-button--primary { --face: #f5bd35; --base: #b98212; --ink-on: #3d2407; }
-.game-button--primary:disabled { --face: #e2d5b1; --base: #bfb089; --ink-on: rgb(61 36 7 / 0.55); }
+.game-button--primary { --face: #46589b; --base: #2d3b70; }
+.game-button--primary:disabled { --face: #b7bdd3; --base: #979fbb; }
 
 .game-button--icon {
   width: 42px;

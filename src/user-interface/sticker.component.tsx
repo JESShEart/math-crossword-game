@@ -11,7 +11,7 @@ interface IProps {
   readonly bonus: number;
   /** Whether a tile is on the square. */
   readonly covered: boolean;
-  /** Whether the bonus is lost. The sticker pops off the board. */
+  /** Whether the bonus is lost. The sticker floats up and pops. */
   readonly lost: boolean;
   /** The middle of where a tile goes. */
   readonly slot: IPoint & {readonly scale: number};
@@ -29,8 +29,10 @@ export default function Sticker({bonus, covered, lost, slot, corner, cell}: IPro
       className={`sticker sticker--x${bonus} ${lost ? 'sticker--lost' : ''}`} viewBox='0 0 100 100' width={cell} height={cell}
       style={{transform: `translate(${at.x - cell / 2}px, ${at.y - cell / 2}px) scale(${scale})`}} aria-hidden
     >
-      <path d={BURST}/>
-      <text x='50' y='64'>×{bonus}</text>
+      <g>
+        <path d={BURST}/>
+        <text x='50' y='64'>×{bonus}</text>
+      </g>
     </svg>
   );
 }

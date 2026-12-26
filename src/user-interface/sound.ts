@@ -90,6 +90,8 @@ export const sounds = {
   tumble: (count: number) => {
     for (let k = 0; k < count; k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
   },
+  /** A lost bonus popping, once it has floated up. */
+  pop: () => knock(0, 1150, 0.22, 0.04, 1.2),
   /** An equation came out true: two warm notes, like a wooden xylophone. */
   lineTrue: () => {
     knock(0.1, 523, 0.3, 0.35, 0.2);

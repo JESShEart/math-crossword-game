@@ -116,6 +116,39 @@ test('tiles can be rearranged on the rack', async ({page}) => {
   }
 });
 
+test('tiles and stickers stay on the board while the window changes size', async ({page}) => {
+  await open(page);
+  await dragToBlank(page, 0, 1);
+  await page.waitForTimeout(350);
+  for (const width of [1000, 700, 1200]) {
+    await page.setViewportSize({width, height: 700});
+    // two frames: enough to lay out, far too few for a slide to finish
+    const off = await page.evaluate(() => new Promise<number[]>((done) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const mid = (el: Element) => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+        const gap = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const slots = [...document.querySelectorAll('[data-blank]')].map(mid);
+        const things = [document.querySelector('[data-tile="0"]')!, ...document.querySelectorAll('.sticker')];
+        done(things.map((el) => Math.min(...slots.map((slot) => gap(mid(el), slot)))));
+      }));
+    }));
+    expect(off.length).toBeGreaterThan(1);
+    // a sticker under a tile sits in the corner, about half a square away
+    for (const distance of off) { expect(distance).toBeLessThan(35); }
+    expect(off[0]).toBeLessThan(3);
+  }
+});
+
+test('shuffle changes the order of the rack', async ({page}) => {
+  await open(page);
+  const order = async () => {
+    const xs = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async (tile) => (await middle(page, `[data-tile="${tile}"]`)).x));
+    return xs.map((x, tile) => ({x, tile})).sort((a, b) => a.x - b.x).map(({tile}) => tile).join();
+  };
+  await page.getByRole('button', {name: 'Shuffle'}).click();
+  await expect.poll(order).not.toBe('0,1,2,3,4,5,6,7');
+});
+
 test('a line that does not add up is marked, and stays spoiled once mended', async ({page}) => {
   await open(page);
   const {puzzle, solution} = board(1);
@@ -126,6 +159,8 @@ test('a line that does not add up is marked, and stays spoiled once mended', asy
   const bad = page.locator('[data-look="bad"]');
   await expect(bad.first()).toBeVisible();
   await page.screenshot({path: 'test-results/invalid.png'});
+  await page.waitForTimeout(250);
+  await page.screenshot({path: 'test-results/popping.png'});
   // a bonus square goes back to an ordinary one when either of its lines is wrong
   await expect(page.locator('.sticker--lost')).not.toHaveCount(0);
   const badLines = await bad.evaluateAll((all) => all.map((el) => Number((el as HTMLElement).dataset.line)));

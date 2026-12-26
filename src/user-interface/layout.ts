@@ -32,7 +32,10 @@ const FRAME = 0.6;
 const BOARD = SQUARES + 2 * FRAME;
 const MARGIN = 8;
 const GAP = 12;
+/** Room for the buttons: one row, or two where they don't fit side by side. */
 const ACTIONS = 58;
+const ACTIONS_WRAPPED = 108;
+const ACTIONS_WIDTH = 520;
 const MAX_CELL = 96;
 const SLOTS = 8;
 
@@ -44,22 +47,23 @@ export function layoutTable(width: number, height: number): ILayout {
   const beside = height < 460 && width > height * 1.3;
   const columns = beside ? SLOTS / 2 : SLOTS;
   const rows = SLOTS / columns;
+  const actionsHeight = beside || width < ACTIONS_WIDTH ? ACTIONS_WRAPPED : ACTIONS;
   const cell = Math.max(24, Math.min(
     MAX_CELL,
     beside ? (height - 2 * MARGIN) / BOARD : (width - 2 * MARGIN) / BOARD,
-    beside ? (width * 0.55) / BOARD : (height - ACTIONS - 2 * GAP - MARGIN) / (BOARD + 1.3),
+    beside ? (width * 0.55) / BOARD : (height - actionsHeight - 2 * GAP - MARGIN) / (BOARD + 1.3),
   ));
   const side = cell * BOARD;
   const rackRoom = beside ? width - side - 3 * MARGIN - GAP : width - 2 * MARGIN;
   const slotSize = Math.min(cell * (beside ? 1.2 : 1), rackRoom / (columns + 0.5));
   const rackSize = {width: slotSize * (columns + 0.5), height: slotSize * (rows + 0.3)};
 
-  const total = beside ? side : side + rackSize.height + ACTIONS + 2 * GAP;
+  const total = beside ? side : side + rackSize.height + actionsHeight + 2 * GAP;
   const top = Math.max(0, (height - total) / 2);
   const board = {x: beside ? MARGIN * 2 : (width - side) / 2, y: top, width: side, height: side};
   const right = board.x + side + GAP;
   const rackX = beside ? right + (width - right - MARGIN - rackSize.width) / 2 : (width - rackSize.width) / 2;
-  const rackY = beside ? top + (side - rackSize.height - GAP - ACTIONS) / 2 : top + side + GAP;
+  const rackY = beside ? top + (side - rackSize.height - GAP - actionsHeight) / 2 : top + side + GAP;
   const rack = {x: rackX, y: rackY, ...rackSize};
   return {
     cell, board, rack, slotSize,
@@ -72,7 +76,7 @@ export function layoutTable(width: number, height: number): ILayout {
       x: beside ? right : 0,
       y: rack.y + rack.height + GAP,
       width: beside ? width - right - MARGIN : width,
-      height: ACTIONS,
+      height: actionsHeight,
     },
   };
 }

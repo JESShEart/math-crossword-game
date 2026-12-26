@@ -43,7 +43,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
-- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, as long as both stay clean. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner.
+- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, as long as both stay clean. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner. When the bonus is lost, the sticker floats straight up and pops.
 - Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
@@ -89,9 +89,9 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
 - **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
-- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Undo, Recall, Hint and Pause. Double-tap zooms on phones.
+- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in two rows on phones). Double-tap zooms on phones.
 - **Table:** a random checked cloth, linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each board now; one per run once runs exist. `?dev` steps through them. Jesse disliked the dark green and the cream.
-- **Buttons:** smooth solid blocks, teal, or mustard for a screen's main action. Disabled ones look faded, not see-through. Wood grain was tried on them and dropped.
+- **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
 - **Panels:** a sheet of paper on a wooden clipboard. The score is a ruled scorecard, stamped CLEAN! when no line was ever wrong.
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
@@ -99,7 +99,8 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a softly pulsing ring, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
 - **Color** is saved for what matters: the wood is mid-brown, and the signs of an invalid line turn red, which shows its direction.
 - **Powers and roots** are drawn into the square, with a smaller tile beside or under them, so a filled square reads as √49 or 7².
-- **Rack:** tiles can be dragged into any order, and the others make room.
+- **Rack:** tiles can be dragged into any order, and the others make room. Shuffle mixes them up.
+- **Rotating the board** was considered and dropped: a true quarter turn makes half the equations read backwards (8 − 3 = 5 becomes 5 = 3 − 8), and swapping rows with columns felt forced.
 - **Sound:** satisfying wood clacks, synthesized with Web Audio, with a mute. Jesse judges them by ear; recorded samples may replace them.
 - Respect reduced motion.
 
