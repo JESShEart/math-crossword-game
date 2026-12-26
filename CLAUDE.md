@@ -29,7 +29,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - Nick may reuse this code and is new to software, so prefer clear, plain code over clever abstractions.
 
 ## Interface
-- **Buttons:** every button is a `<GameButton>` (lint enforces it): `primary` for a screen's main action, `icon` for round ones (needs an `aria-label`), otherwise `standard`.
+- **Buttons:** every button is a `<GameButton>` (lint enforces it): `primary` for a screen's main action, `plain` (white) for the way out of a question, `icon` for round ones (needs an `aria-label`), otherwise `standard`.
 - **Tooltips:** spread `tip(text, title?)` onto an element; never use `title`. `TooltipLayer` shows it on hover, keyboard focus or long press.
 - **Overlays:** put them on a `<Clipboard>`, as the pause and score panels are. It handles focus, Escape and the backdrop.
 - **Focus:** `focus-ring.css` draws the one ring. Don't write `:focus` or `outline` rules.

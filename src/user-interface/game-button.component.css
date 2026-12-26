@@ -43,6 +43,13 @@
 .game-button--primary { --face: #46589b; --base: #2d3b70; }
 .game-button--primary:disabled { --face: #b7bdd3; --base: #979fbb; }
 
+.game-button--plain {
+  --face: #fff;
+  --base: #cdc5b8;
+  --ink-on: #3b3129;
+  border: 1.5px solid #d8d1c5;
+}
+
 .game-button--icon {
   width: 42px;
   padding: 0;

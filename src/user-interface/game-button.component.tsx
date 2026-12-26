@@ -2,7 +2,7 @@ import {ButtonHTMLAttributes, Ref} from 'react';
 import './game-button.component.css';
 
 interface IProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'standard' | 'primary' | 'icon';
+  variant?: 'standard' | 'primary' | 'plain' | 'icon';
   size?: 'small' | 'medium';
   ref?: Ref<HTMLButtonElement>;
 }

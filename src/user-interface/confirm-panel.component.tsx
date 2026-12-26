@@ -17,7 +17,7 @@ export default function ConfirmPanel({title, confirm, onConfirm, onCancel, child
     <Clipboard title={title} label={title} onClose={onCancel}>
       {children}
       <div className='clipboard-buttons'>
-        <GameButton onClick={onCancel}>Keep playing</GameButton>
+        <GameButton variant='plain' onClick={onCancel}>Keep playing</GameButton>
         <GameButton variant='primary' onClick={onConfirm}>{confirm}</GameButton>
       </div>
     </Clipboard>

@@ -4,6 +4,7 @@
  * first. Audio starts on the first press, as browsers require.
  */
 const VOLUME = 0.5;
+const MAX_TUMBLE = 4;
 const MUTE_KEY = 'crosswood/muted';
 
 let context: AudioContext | undefined;
@@ -86,9 +87,9 @@ export const sounds = {
   rack: () => knock(0, 520, 0.28, 0.07),
   /** One tile dealt onto the rack. */
   deal: () => knock(0.12, 500 + Math.random() * 90, 0.2, 0.06),
-  /** Several tiles tumbling back. */
+  /** Several tiles moving at once. More than a few knocks is just noise, so it stops at MAX_TUMBLE. */
   tumble: (count: number) => {
-    for (let k = 0; k < count; k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
+    for (let k = 0; k < Math.min(count, MAX_TUMBLE); k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
   },
   /** A lost bonus popping, once it has floated up. */
   pop: () => knock(0, 1150, 0.22, 0.04, 1.2),
