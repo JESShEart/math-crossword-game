@@ -97,7 +97,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.
-- **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a softly pulsing ring, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
+- **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a thick green ring that breathes, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
 - **Color** is saved for what matters: the wood is mid-brown, and the signs of an invalid line turn red, which shows its direction.
 - **Powers and roots** are drawn into the square, with a smaller tile beside or under them, so a filled square reads as √49 or 7².
 - **Rack:** tiles can be dragged into any order, and the others make room. Shuffle mixes them up.

@@ -80,17 +80,18 @@ function snap(ctx: AudioContext, at: number, length: number, type: BiquadFilterT
   source.start(at);
 }
 
-/** A bubble bursting: a tone that shoots up in pitch and stops short, with a crisp snap on top. */
+/** A bubble bursting: mostly a crisp double snap, over a tiny chirp that shoots up in pitch. */
 function bubblePop(): void {
   if (!context || !master) { return; }
   const at = context.currentTime;
   const osc = context.createOscillator();
-  osc.frequency.setValueAtTime(380, at);
-  osc.frequency.exponentialRampToValueAtTime(1500, at + 0.045);
-  osc.connect(fade(context, at, 0.07, 0.6));
+  osc.frequency.setValueAtTime(700, at);
+  osc.frequency.exponentialRampToValueAtTime(2200, at + 0.02);
+  osc.connect(fade(context, at, 0.03, 0.35));
   osc.start(at);
-  osc.stop(at + 0.07);
-  snap(context, at, 0.012, 'highpass', 3500, 0.5);
+  osc.stop(at + 0.03);
+  snap(context, at, 0.022, 'bandpass', 3200, 1.6);
+  snap(context, at + 0.009, 0.008, 'highpass', 5000, 0.9);
 }
 
 export const sounds = {
