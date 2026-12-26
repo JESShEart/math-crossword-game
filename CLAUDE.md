@@ -18,6 +18,8 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e` (uses the installed Chrome; saves screenshots in `test-results/`, so look at them after visual changes). They don't depend on each other, so run them in parallel.
 - `npm run build`: a static folder in `dist/`.
 
+- To look at something the tests don't cover, write a throwaway Playwright script in the repo root (so it finds the packages) that opens Jesse's running dev server, then delete it. Vite refuses a second dev server here, and Jesse's must not be stopped.
+
 ## Code
 - `src/engine`: the rules, in plain TypeScript with no React or DOM, unit tested. All point values, hint costs and tiers are in `tuning.ts`.
 - `src/user-interface`: React components (`name.component.tsx` with its `.css`) and helpers.
@@ -31,7 +33,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 ## Interface
 - **Buttons:** every button is a `<GameButton>` (lint enforces it): `primary` for a screen's main action, `plain` (white) for the way out of a question, `icon` for round ones (needs an `aria-label`), otherwise `standard`.
 - **Tooltips:** spread `tip(text, title?)` onto an element; never use `title`. `TooltipLayer` shows it on hover, keyboard focus or long press.
-- **Overlays:** put them on a `<Clipboard>`, as the pause and score panels are. It handles focus, Escape and the backdrop.
+- **Overlays:** put them on a `<Clipboard>`, as the pause and score panels are. It handles focus, Escape, the backdrop, the size and the paper sound. Buttons go in `buttons`, and an optional drawing in `picture`. For a yes or no, use `<ConfirmPanel>`.
 - **Focus:** `focus-ring.css` draws the one ring. Don't write `:focus` or `outline` rules.
 - Never show a state by colour alone; change the shape or add a mark too.
 - Respect reduced motion (`reducedMotion()` in code, the media query in CSS).
@@ -39,6 +41,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - localStorage keys start with `crosswood/`.
 
 ## Working here
+- Leave `.idea/` uncommitted.
 - Commit finished, checked work straight to `main`; no branches or pull requests for now. Jesse does the pushing, so never push.
 - Keep `docs/DESIGN.md` current when a decision changes, including its status line.
 - Jesse has to judge sound and drag feel by playing; say plainly when those are untested.

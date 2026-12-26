@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 3 are done: single boards are complete. Jesse has played it and finds it good functionally. Not built yet: runs, the wild tile, XP, saving, the title and home screens, and most of the developer panel.
+**Status (2026-12-26):** build steps 1 to 3 are done, and single boards have had a long round of polish that Jesse is happy with. **Next: step 4, runs of 5.** Not built yet: runs, the wild tile, XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier picker, table picker and seed). Drag feel on a real phone hasn't been reported on yet.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -120,7 +120,12 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 1. Engine port, multi-solution rules, scoring, tests.
 2. Playable board: layout, dragging, studs, undo and recall, sound. **Stop for Jesse to play it.**
 3. Clock, pause, hints, bonus squares, score tally.
-4. Title, home and profile, stats, tiers and unlocks, runs, the wild tile, saving, the rest of the developer panel.
-5. Phone and browser checks, double-tap zoom, reduced motion, final polish.
+4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals.
+   - `App.tsx` holds a single board now, always with `HINTS_BY_BOARD[0]` hints; the later hint counts are already in `tuning.ts`.
+   - Not settled: the medal thresholds, how many extra bonus squares board 5 gets, and what the end of a run looks like.
+5. The wild tile on board 5.
+   - Not settled: how hints treat it. `findSolutions` assumes every tile has a fixed number.
+6. Title, home and profile, stats, XP, tiers and unlocks, saving, the rest of the developer panel.
+7. Phone and browser checks, double-tap zoom, reduced motion, final polish.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue) and the GitHub Pages deployment.
