@@ -120,6 +120,20 @@ function bubblePop(): void {
   snap(context, at + 0.009, 0.008, 'highpass', 5000, 0.9);
 }
 
+/** A rubber stamp on paper: a soft, low thump that drops in pitch, with a muffled pat and no hard click. */
+function stampThump(): void {
+  if (!context || !master) { return; }
+  const at = context.currentTime;
+  const osc = context.createOscillator();
+  osc.frequency.setValueAtTime(190, at);
+  osc.frequency.exponentialRampToValueAtTime(70, at + 0.09);
+  osc.connect(fade(context, at, 0.2, 0.75));
+  osc.start(at);
+  osc.stop(at + 0.2);
+  // small phone speakers can't play the low tone, so this has to carry it there
+  snap(context, at, 0.07, 'lowpass', 520, 0.9);
+}
+
 export const sounds = {
   lift: () => knock(0, 720, 0.12, 0.05, 0.6),
   /** A solid clack, with a tiny second bounce. */
@@ -136,6 +150,8 @@ export const sounds = {
   },
   /** The clipboard arriving. */
   paper: paperSlide,
+  /** The CLEAN! stamp landing. */
+  stamp: stampThump,
   /** A lost bonus popping, once it has floated up. */
   pop: bubblePop,
   /** An equation came out true: two warm notes, like a wooden xylophone. */

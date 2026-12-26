@@ -1,6 +1,6 @@
 import {CSSProperties, useState} from 'react';
 import {newSeed} from './engine/random';
-import {clearBoard, nextBoard, startRun} from './engine/run';
+import {clearBoard, nextBoard, runTotal, startRun} from './engine/run';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
 import GameButton from './user-interface/game-button.component';
 import Game from './user-interface/game.component';
@@ -43,6 +43,7 @@ export default function App() {
           puzzle={puzzle}
           board={board}
           bonuses={run.bonuses}
+          earlier={runTotal(run.results)}
           onNext={(score) => setRun(nextBoard(clearBoard(run, score)))}
           onFinish={(score) => {
             setRun(clearBoard(run, score));

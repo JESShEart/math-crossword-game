@@ -19,6 +19,8 @@ interface IProps {
   readonly score: IScore;
   /** Which board of the run it was, counting from 0. */
   readonly board: number;
+  /** The points from the run's earlier boards. */
+  readonly earlier: number;
   /** The final time, hints included. */
   readonly seconds: number;
   /** How much of that time came from hints. */
@@ -29,7 +31,7 @@ interface IProps {
 }
 
 /** Adds up the score one line at a time. A press anywhere on the panel skips to the end. */
-export default function ScorePanel({score, board, seconds, penalty, onNext, onFinish}: IProps) {
+export default function ScorePanel({score, board, earlier, seconds, penalty, onNext, onFinish}: IProps) {
   const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
   const next = last ? undefined : RUN_BOARDS[board + 1];
@@ -89,10 +91,12 @@ export default function ScorePanel({score, board, seconds, penalty, onNext, onFi
             <dt>Total</dt><dd>{shown.reduce((a, b) => a + b, 0)}</dd>
           </div>
         </dl>
-        {done && score.cleanCount === 8 && <div className='score-stamp'>CLEAN!</div>}
+        {done && score.cleanCount === 8 && <div className='score-stamp' onAnimationEnd={sounds.stamp}>CLEAN!</div>}
       </div>
       {next && (
         <p className='score-next'>
+          {/* held back until the total is in, so it doesn't give it away */}
+          {board > 0 && <span className='score-so-far' data-done={done}>Run so far: <b>{earlier + boardPoints(score, board)}</b></span>}
           Board {board + 2} scores <b>×{next.multiplier}</b>, with {next.hints || 'no'} {next.hints === 1 ? 'hint' : 'hints'}.
         </p>
       )}

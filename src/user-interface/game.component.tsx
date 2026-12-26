@@ -79,6 +79,8 @@ interface IProps {
   /** Which board of the run it is, counting from 0. */
   readonly board: number;
   readonly bonuses: Bonuses;
+  /** The points from the run's earlier boards. */
+  readonly earlier: number;
   /** On to the run's next board. */
   readonly onNext: (score: IScore) => void;
   /** Ends the run with this board. */
@@ -86,7 +88,7 @@ interface IProps {
 }
 
 /** One board, from first tile to score. Give it a new key for each board. */
-export default function Game({puzzle, board, bonuses, onNext, onFinish}: IProps) {
+export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed, bonuses));
   const [rack, setRack] = useState(() => fullRack(puzzle.tiles.length));
@@ -456,7 +458,7 @@ export default function Game({puzzle, board, bonuses, onNext, onFinish}: IProps)
       )}
       {score && (
         <ScorePanel
-          score={score} board={board} seconds={elapsed + penalty} penalty={penalty}
+          score={score} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
           onNext={() => onNext(score)} onFinish={() => onFinish(score)}
         />
       )}

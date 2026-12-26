@@ -70,7 +70,8 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
     await expect(page.locator('.sticker')).toHaveCount([1, 2, 2, 3, 4][k]);
     await solve(page, run);
     sum += await totalOnPanel(page);
-    await page.waitForTimeout(400);
+    if (k > 0 && k < 4) { await expect(page.locator('.score-so-far')).toHaveText(`Run so far: ${sum}`); }
+    await page.waitForTimeout(800); // the stamp has landed
     await page.screenshot({path: `test-results/run-board-${k + 1}.png`});
     expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(448);
     if (k < 4) {

@@ -3,7 +3,7 @@
 .score-lines { margin: 0 0 13px; }
 
 .score-line, .score-total { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.score-line { padding: 8px 2px 5px; border-bottom: 1px solid #a9c4d6; }
+.score-line { padding: 6px 2px 4px; border-bottom: 1px solid #a9c4d6; }
 .score-line dt, .score-line dd { opacity: 0; transform: translateX(-10px); transition: opacity 0.2s, transform 0.2s; }
 .score-line--in dt, .score-line--in dd { opacity: 1; transform: none; }
 .score-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -13,11 +13,13 @@
 .score-total[data-done='true'] dd { animation: score-pop 0.35s ease-out; }
 
 .clipboard-paper .score-next { margin-bottom: 14px; font-size: 15px; }
+.score-so-far { display: block; }
+.score-so-far[data-done='false'] { visibility: hidden; }
 
 /* An ink stamp for a board with nothing ever wrong, beside the line for clean equations. */
 .score-stamp {
   position: absolute;
-  top: 33px;
+  top: 28px;
   right: 58px;
   padding: 4px 8px 3px;
   border: 3px solid;
@@ -28,7 +30,8 @@
   opacity: 0.82;
   rotate: -12deg;
   mix-blend-mode: multiply;
-  animation: score-stamp 0.25s ease-in;
+  /* after the total's chime, so its thump is heard. The sound plays as this ends. */
+  animation: score-stamp 0.25s 0.4s ease-in backwards;
 }
 
 @keyframes score-pop { 40% { transform: scale(1.35); } }
@@ -43,5 +46,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .score-line dt, .score-line dd { transition: none; }
-  .score-total[data-done='true'] dd, .score-stamp { animation: none; }
+  .score-total[data-done='true'] dd { animation: none; }
+  /* not none: the thump waits for it to end */
+  .score-stamp { animation-duration: 1ms; }
 }
