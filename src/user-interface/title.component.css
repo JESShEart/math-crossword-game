@@ -1,4 +1,5 @@
-.title { margin: 0; color: #4a2b12; font: 900 21px/1 var(--font-ui); letter-spacing: 0.02em; white-space: nowrap; }
+/* The size follows the window's width, to stay clear of the clock on phones. `pre` keeps the spaces between words. */
+.title { margin: 0; color: #4a2b12; font: 900 min(21px, 3.65vw)/1 var(--font-ui); letter-spacing: 0.02em; white-space: pre; }
 .title > span { display: inline-flex; align-items: center; }
 
 .title-o { width: 0.86em; height: 0.86em; margin: 0 0.05em; fill: none; stroke: currentColor; stroke-width: 13; stroke-linecap: round; }
@@ -11,6 +12,4 @@
 .title-icon-face { fill: #e9c98f; }
 .title-icon path { fill: none; stroke: #3b2411; stroke-width: 4; stroke-linecap: round; }
 
-@media (max-width: 420px) { .title { font-size: 17px; } }
-@media (max-width: 380px) { .title { font-size: 14.5px; } }
-@media (max-width: 340px) { .title { font-size: 12.5px; } }
+@media (max-width: 340px) { .title { font-size: 10.5px; } }

@@ -1,4 +1,4 @@
-# Crosswood
+# Cross My Math
 
 A single-player number puzzle: part Scrabble, part solitaire, part sudoku. Drag wooden number tiles onto the board so that every row and column is a true equation.
 

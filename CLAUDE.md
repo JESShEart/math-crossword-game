@@ -1,4 +1,4 @@
-# Crosswood
+# Cross My Math
 
 A polished, single-player math crossword for the browser, based on Nick Hart's Math Crossword (Nick is Jesse's brother).
 
@@ -38,7 +38,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - Never show a state by colour alone; change the shape or add a mark too.
 - Respect reduced motion (`reducedMotion()` in code, the media query in CSS).
 - Size things on a tile in `em`: percentages of padding are taken from the whole table.
-- localStorage keys start with `crosswood/`.
+- localStorage keys start with `cross-my-math/`.
 
 ## Working here
 - Leave `.idea/` uncommitted.

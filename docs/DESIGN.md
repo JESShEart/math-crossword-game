@@ -1,4 +1,4 @@
-# Crosswood: design
+# Cross My Math: design
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
@@ -7,7 +7,7 @@ The agreed design. `plan.md` is Jesse's original brief and is kept as written; w
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
 
-"Crosswood" (crossword + wood) is a working name. Keep it in one constant so it can change.
+"Cross My Math" ("cross my heart", with math; it says both crossword and math) is the working name, chosen 2026-12-26 to replace "Crosswood". Keep it in one constant so it can change.
 
 ## Origin
 A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/Hart-Math-Tools/math-crossword/), from [Hart-Math-Tools](https://github.com/nickhart31/Hart-Math-Tools). Nick is Jesse's brother, is new to software, and builds free math tools for the common good. Nick may link to this game or take any of the code, so keep it easy to read and easy to drop into another static site.
@@ -125,7 +125,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.
 - **Panels:** a sheet of paper on a wooden clipboard, the same upright size for every panel unless the window is too short. Each shows something above its text: the stopped clock, the tiles to be recalled, or a hint's cost. It arrives with a soft paper swish. The score is a ruled scorecard, stamped CLEAN!, with a soft thump, when no line was ever wrong.
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
-- **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
+- **Title:** plain heavy lettering with the O drawn as ⊕ (any further Os would be ⊖, then ⊗). Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.
 - **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a thick, slightly see-through gold ring that breathes, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
 - **Color** is saved for what matters: the wood is mid-brown, and the signs of an invalid line turn red, which shows its direction.

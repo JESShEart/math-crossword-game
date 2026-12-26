@@ -5,7 +5,7 @@
  */
 const VOLUME = 0.5;
 const MAX_TUMBLE = 4;
-const MUTE_KEY = 'crosswood/muted';
+const MUTE_KEY = 'cross-my-math/muted';
 
 let context: AudioContext | undefined;
 let master: GainNode | undefined;
