@@ -16,6 +16,7 @@ import RunPanel from './run-panel.component';
 import {sounds} from './sound';
 import SoundButton from './sound-button.component';
 import Title from './title.component';
+import {tip} from './tooltip';
 
 /** How long the level bar takes to fill. */
 const FILL_MS = 1400;
@@ -39,10 +40,11 @@ interface IProps {
   readonly onResume: () => void;
   /** Adds the run to the profile, and puts it away. */
   readonly onCollect: () => void;
+  readonly onTutorial: () => void;
 }
 
 /** The player's level and the tiers. A run's XP is collected here, where it can be seen filling the bar. */
-export default function HomeScreen({profile, run, ended, counts, onPlay, onResume, onCollect}: IProps) {
+export default function HomeScreen({profile, run, ended, counts, onPlay, onResume, onCollect, onTutorial}: IProps) {
   /** The level on show. It lags behind the profile's while the bar fills, going up one at a time. */
   const [level, setLevel] = useState(() => levelAt(profile.xp));
   /** The tiers open when the screen did. Any after these are new. */
@@ -84,7 +86,15 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
 
   return (
     <main className='home'>
-      <header className='home-bar'><Title/><SoundButton/></header>
+      <header className='home-bar'>
+        <Title/>
+        <div className='home-buttons'>
+          <GameButton variant='icon' aria-label='How to play' {...tip('How to play')} disabled={rising || !!run} onClick={onTutorial}>
+            <span className='home-help'>?</span>
+          </GameButton>
+          <SoundButton/>
+        </div>
+      </header>
       {/* a run waiting has to be dealt with first */}
       <section className='home-desk' aria-label='Home' inert={!landed && !!run}>
         {NOTES_AT.map((at, k) => <div key={at} className={`desk-item note note--${k}`} style={landsAt(at)}><MathNote which={k}/></div>)}

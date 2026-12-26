@@ -1,7 +1,7 @@
 import {expect, test} from 'vitest';
 import {newProfile} from './engine/profile';
 import {clearBoard, nextBoard, startRun} from './engine/run';
-import {IProgress, packRun, unpackProfile, unpackRun} from './save';
+import {IProgress, packRun, unpackLearned, unpackProfile, unpackRun} from './save';
 import {fullRack, syncRack} from './user-interface/rack';
 
 const score = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, time: 300, total: 1050};
@@ -32,4 +32,6 @@ test('anything unreadable is ignored', () => {
   }
   for (const text of [null, '{', '{"xp":"lots"}']) { expect(unpackProfile(text)).toEqual(newProfile()); }
   expect(unpackProfile('{"xp":90}').xp).toBe(90);
+  for (const text of [null, '{', '5']) { expect(unpackLearned(text)).toEqual([]); }
+  expect(unpackLearned('["powers"]')).toEqual(['powers']);
 });

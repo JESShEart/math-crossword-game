@@ -14,6 +14,7 @@ async function visit(page: Page, {profile, run, progress}: {profile?: IProfile; 
   await page.goto('/');
   await page.evaluate(([savedProfile, savedRun]) => {
     if (savedProfile) { localStorage.setItem('cross-my-math/profile', savedProfile); }
+    localStorage.setItem('cross-my-math/learned', '["tutorial","powers","mystery"]');
     if (savedRun) { localStorage.setItem('cross-my-math/run', savedRun); }
   }, [profile && JSON.stringify(profile), run && packRun({run, table: 5, progress})]);
   await page.reload();
@@ -58,6 +59,7 @@ test('a new player: title, home with one tier open, and a run that waits for the
   await expect(page.getByRole('heading', {name: 'Cross My Math'})).toBeVisible();
   await expect(page.getByRole('button', {name: 'Play', exact: true})).toBeFocused();
   await page.keyboard.press('Enter');
+  await press(page, 'Skip'); // the tutorial
   await expect(page.locator('.tier--locked')).toHaveCount(7);
   await press(page, 'Play Numbers to 10');
   await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
@@ -196,6 +198,7 @@ test('an address with a board in it leaves the saved run alone', async ({page}) 
 test('the developer bar fills a board and sets XP', async ({page}) => {
   await page.goto('/?dev');
   await press(page, 'Play');
+  await press(page, 'Skip');
   await expect(page.locator('.screen--home')).toBeVisible();
   await press(page, 'Unlock all');
   await expect(page.locator('.tier--locked')).toHaveCount(0);
@@ -244,6 +247,7 @@ for (const [name, width, height] of [['upright', 390, 844], ['sideways', 844, 39
     });
     await page.goto('/');
     await press(page, 'Play');
+    await press(page, 'Skip');
     await expect(page.locator('.screen--home')).toBeVisible();
     await page.waitForTimeout(1500);
     await press(page, 'Play Numbers to 10');

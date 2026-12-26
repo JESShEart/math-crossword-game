@@ -6,10 +6,12 @@ import {cashIn, IProfile, newProfile} from './engine/profile';
 import {newSeed} from './engine/random';
 import {clearBoard, isCleared, nextBoard, runTotal, startRun} from './engine/run';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
-import {IProgress, ISession, loadProfile, loadRun, saveProfile, saveRun} from './save';
+import {TUTORIAL_BONUSES, TUTORIAL_PUZZLE} from './engine/tutorial';
+import {IProgress, ISession, Lesson, loadLearned, loadProfile, loadRun, saveLearned, saveProfile, saveRun} from './save';
 import DevBar from './user-interface/dev-bar.component';
 import Game from './user-interface/game.component';
 import HomeScreen from './user-interface/home-screen.component';
+import {FirstTimePanel} from './user-interface/lesson-panels.component';
 import {reducedMotion} from './user-interface/motion';
 import {fullRack, syncRack} from './user-interface/rack';
 import {sounds} from './user-interface/sound';
@@ -39,7 +41,10 @@ function linkedRun(): ISession {
 /** How long it takes to sweep the table. index.css has the same number. */
 const SWEEP_MS = 480;
 
-type Screen = 'title' | 'home' | 'game';
+type Screen = 'title' | 'home' | 'game' | 'tutorial';
+
+/** The tutorial isn't saved or scored. */
+const ignore = () => {};
 
 export default function App() {
   const [profile, setProfile] = useState(loadProfile);
@@ -48,6 +53,10 @@ export default function App() {
   /** Whether the run is the player's own, and so is saved and earns XP. */
   const [counts, setCounts] = useState(!LINKED);
   const [screen, setScreen] = useState<Screen>(LINKED ? 'game' : 'title');
+  /** What the player has been taught, so each thing is explained once. */
+  const [learned, setLearned] = useState(loadLearned);
+  /** Asking a new player whether they want the tutorial. */
+  const [offering, setOffering] = useState(false);
   /** Whether the player chose to finish the run. */
   const [ended, setEnded] = useState(false);
   const [table, setTable] = useState(() => (session && session.table in TABLE_TOPS ? session.table : nextTableTop()));
@@ -113,6 +122,35 @@ export default function App() {
     sounds.boardDown();
     start(tier);
   });
+  const learn = (lesson: Lesson) => {
+    if (learned.includes(lesson)) { return; }
+    const next = [...learned, lesson];
+    setLearned(next);
+    saveLearned(next);
+  };
+  const goHome = () => sweep(() => {
+    setVisit(visit + 1);
+    setScreen('home');
+  });
+  const startTutorial = () => {
+    setOffering(false);
+    sweep(() => {
+      sounds.boardDown();
+      setVisit(visit + 1);
+      setScreen('tutorial');
+    });
+  };
+  /** Finished or skipped, it isn't offered again. Home still has it. */
+  const leaveTutorial = () => {
+    setOffering(false);
+    learn('tutorial');
+    goHome();
+  };
+  const isNewPlayer = !learned.includes('tutorial') && !session && profile.xp === 0;
+  /** What this board has that the player hasn't met. Boards opened by the address are only for a look. */
+  const news = !run || !counts ? undefined
+    : TIERS[run.puzzle.tier].powers && !learned.includes('powers') ? 'powers'
+      : RUN_BOARDS[run.board].mystery && !learned.includes('mystery') ? 'mystery' : undefined;
   const changeProfile = (next: IProfile) => {
     setProfile(next);
     saveProfile(next);
@@ -142,11 +180,22 @@ export default function App() {
       className={`app table--${top.kind}`} style={{'--table': top.color, '--check': top.check} as CSSProperties} inert={leaving}
     >
       <div key={screen} className={`screen screen--${screen} ${leaving ? 'screen--leaving' : ''}`}>
-        {screen === 'title' && <TitleScreen onPlay={() => sweep(() => setScreen('home'))}/>}
+        {screen === 'title' && (
+          <>
+            <TitleScreen onPlay={() => { if (isNewPlayer) { setOffering(true); } else { goHome(); } }}/>
+            {offering && <FirstTimePanel onShow={startTutorial} onSkip={leaveTutorial} onClose={() => setOffering(false)}/>}
+          </>
+        )}
+        {screen === 'tutorial' && (
+          <Game
+            key={`tutorial ${visit}`} tutorial puzzle={TUTORIAL_PUZZLE} board={0} bonuses={TUTORIAL_BONUSES} earlier={0}
+            onSave={ignore} onSolved={ignore} onNext={ignore} onEnd={leaveTutorial}
+          />
+        )}
         {screen === 'home' && (
           <HomeScreen
             key={`home ${visit}`} profile={profile} run={run} ended={ended} counts={counts}
-            onPlay={startFromHome} onResume={resume} onCollect={collect}
+            onPlay={startFromHome} onResume={resume} onCollect={collect} onTutorial={startTutorial}
           />
         )}
         {screen === 'game' && session && run && (
@@ -161,6 +210,8 @@ export default function App() {
             onSolved={(score) => keep({run: clearBoard(run, score), table})}
             onNext={() => keep({run: nextBoard(run), table})}
             onEnd={endRun}
+            news={news}
+            onNewsRead={() => { if (news) { learn(news); } }}
           />
         )}
       </div>
@@ -177,6 +228,8 @@ export default function App() {
             changeProfile(newProfile());
             setSession(undefined);
             saveRun(undefined);
+            setLearned([]);
+            saveLearned([]);
             setCounts(true);
             setVisit(visit + 1);
             setScreen('title');

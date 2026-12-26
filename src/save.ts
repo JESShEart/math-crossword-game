@@ -7,6 +7,10 @@ import {IRack} from './user-interface/rack';
 
 const PROFILE_KEY = 'cross-my-math/profile';
 const RUN_KEY = 'cross-my-math/run';
+const LEARNED_KEY = 'cross-my-math/learned';
+
+/** What the game explains once. */
+export type Lesson = 'tutorial' | 'powers' | 'mystery';
 
 /** How far a board has got. The rest of it is rebuilt from the run's tier, seed and place. */
 export interface IProgress extends Pick<IGame, 'placement' | 'history' | 'pinned' | 'spoiled' | 'hintsUsed'> {
@@ -69,6 +73,13 @@ export function unpackProfile(text: string | null): IProfile {
   } catch { return empty; }
 }
 
+export function unpackLearned(text: string | null): readonly Lesson[] {
+  try {
+    const saved: unknown = JSON.parse(text ?? 'null');
+    return Array.isArray(saved) ? saved : [];
+  } catch { return []; }
+}
+
 // storage fails in some private windows: then the game lasts just this visit
 function read(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -81,6 +92,9 @@ function write(key: string, text: string | null): void {
 
 export const loadProfile = () => unpackProfile(read(PROFILE_KEY));
 export const saveProfile = (profile: IProfile) => write(PROFILE_KEY, JSON.stringify(profile));
+/** What has already been explained, or skipped. */
+export const loadLearned = () => unpackLearned(read(LEARNED_KEY));
+export const saveLearned = (learned: readonly Lesson[]) => write(LEARNED_KEY, JSON.stringify(learned));
 export const loadRun = () => unpackRun(read(RUN_KEY));
 /** Saves the run in play, or forgets it if there is none. */
 export const saveRun = (session: ISession | undefined) => write(RUN_KEY, session ? packRun(session) : null);

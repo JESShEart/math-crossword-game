@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 6 are done, and Jesse has played them on desktop and on a real phone (Brave) and likes them. Step 7 is done too: the game is online, and every push to `main` updates it. **Next: step 8,** the last checks and tuning.
+**Status (2026-12-26):** build steps 1 to 6 are done, and Jesse has played them on desktop and on a real phone (Brave) and likes them. Step 7 is done too: the game is online, and every push to `main` updates it. The tutorial is built and tested in Chrome, but Jesse hasn't played it yet. **Next: Jesse tries the tutorial, then step 8,** the last checks and tuning.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -83,6 +83,13 @@ Only on board 5, so new players learn the normal rules first. It is one of the 8
 - It is a harder twist, not a helper: in 480 test boards, 478 still had exactly one solution. A true wild card, as a spare ninth tile, was considered and turned down; board 5's high score pays for the effort.
 - Board 5 has no hints, but hints would work with it: `findSolutions` treats it like any tile.
 
+## Learning to play
+- **The tutorial** (`src/engine/tutorial.ts`) is one fixed tier 1 board with 5 blanks, about a minute long, played on the real game screen. The first four moves are guided: only the ringed tile moves, and only onto the ringed square. They cover dragging, × before +, a wrong guess made on purpose, and mending it. Then the player places the last two tiles alone, one on a ×2.
+- What it says is a short note, two lines at most on a small phone, lying where the buttons usually are. The clock and buttons are left out, since it needs neither.
+- It has no score, earns no XP and isn't saved, so it never touches a run.
+- **Offered once,** when a player with no XP and no run first presses Play: Show me how, or Skip. It can be skipped at any point, and the ? on the home screen replays it.
+- **Powers and roots, and the mystery tile, aren't in it.** Each has a panel of its own, shown once, before the first board that has one, with the clock stopped. In the tutorial they'd be forgotten long before they were needed. Boards opened by the address don't show these.
+
 ## Tiers and unlocks
 Unlocked in this order with XP; only the first is open at the start. Unlocked tiers always stay playable.
 1. Numbers to 10
@@ -118,7 +125,7 @@ Grinding easy runs always gets there, and harder runs get there faster. A player
 One best score and best medal for each tier, shown on that tier in the picker. Scores don't compare across tiers, so there is no high score table and no overall best; the level is the one measure across tiers. Only finished runs of 5 count.
 
 ## Screens
-Title → Home → Board → Score tally → Next board, or the run panel over Home. All data is in localStorage (`src/save.ts`).
+Title → (Tutorial) → Home → Board → Score tally → Next board, or the run panel over Home. All data is in localStorage (`src/save.ts`).
 - **Title:** the name as a small crossword on a wooden board, CROSS and MY across and MATH down from their shared M, with loose number tiles lying on it, and Play.
 - **Home:** a sheet of paper on a sloppy pile of scrawled math notes, with a pencil and pen beside it (`desk.component.tsx`). It isn't a clipboard, so that panels over it stand out. It has the badge, the level bar, and the 8 tiers in a list, each with its best score and medal and a Play button, or a lock and the level that opens it.
 - **Between screens, the table is swept:** what's on it is shoved off to the left, and then the next screen arrives. Home's papers land one by one and the pencils roll in; the board is dropped into place. Panels wait until the papers have landed. With reduced motion, screens just change.

@@ -28,6 +28,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - The conventions come from Jesse's other projects, mainly `../rogue-like-deck-builder` (Dawnward), then `../hart` and `../visual-novel`. Look there for a pattern before inventing one.
 - `layout.ts` works out where everything goes, and tiles are absolutely positioned from it, so any move (drop, undo, recall, hint) slides by itself. Move a tile by changing the game state, never by animating it directly.
 - A tile has two layers: `.tile` is only ever moved, and `.tile-face` does the tilt, squash, shake and hop. Add effects to the face.
+- The tutorial is `<Game tutorial>` with the fixed board and notes in `src/engine/tutorial.ts`. Its test plays the guided moves, so keep the notes, moves and test in step.
 - Boards come from a tier and a seed. Pass the random source in; don't call `Math.random` in the generator.
 - Asset paths must be relative: the build may be served from any subfolder.
 - Nick may reuse this code and is new to software, so prefer clear, plain code over clever abstractions.

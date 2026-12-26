@@ -7,6 +7,7 @@ import {findHint} from '../engine/hint';
 import {MYSTERY} from '../engine/mystery';
 import {isLastBoard} from '../engine/run';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
+import {tutorialLesson} from '../engine/tutorial';
 import {IProgress} from '../save';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
@@ -16,6 +17,8 @@ import './game.component.css';
 import EndRunPanel from './end-run-panel.component';
 import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
 import LcdClock from './lcd-clock.component';
+import './lesson.component.css';
+import {News, NewsPanel, TutorialDonePanel} from './lesson-panels.component';
 import {reducedMotion} from './motion';
 import {fullRack, moveToSlot, shuffleRack, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
@@ -105,8 +108,13 @@ interface IProps {
   readonly onSolved: (score: IScore) => void;
   /** On to the run's next board. */
   readonly onNext: () => void;
-  /** Ends the run. The player has already been asked. */
+  /** Ends the run, or the tutorial. The player has already been asked. */
   readonly onEnd: () => void;
+  /** Something to explain before this board starts. */
+  readonly news?: News;
+  readonly onNewsRead?: () => void;
+  /** Walks the player through the board, with no clock, buttons or score. */
+  readonly tutorial?: boolean;
 }
 
 /** A solved board's score, and the time it was solved in, without what hints added. */
@@ -117,7 +125,7 @@ interface IFinal {
 
 /** One board, from first tile to score. Give it a new key for each board. */
 export default function Game({
-  puzzle, board, bonuses, earlier, progress, onSave, onSolved, onNext, onEnd,
+  puzzle, board, bonuses, earlier, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial = false,
 }: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState<IGame>(() => {
@@ -149,14 +157,15 @@ export default function Game({
   const mysteryLabel = mystery === null ? 'Mystery tile' : `Mystery tile, now ${mystery}`;
   const live = useMemo(() => liveBonuses(game), [game]);
   const solved = isSolved(puzzle, game.placement);
-  const stopped = !solved && (paused || !!asking);
+  const stopped = !solved && (paused || !!asking || !!news);
   const allDealt = dealt === puzzle.tiles.length;
   const {hintSeconds} = TIERS[puzzle.tier];
-  const running = useClock(!solved && !stopped && allDealt, progress?.seconds);
+  const running = useClock(!solved && !stopped && allDealt && !tutorial, progress?.seconds);
   const elapsed = final?.seconds ?? running;
   const penalty = game.hintsUsed * hintSeconds;
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
+  const lesson = tutorial ? tutorialLesson(game) : undefined;
 
   const {placement, history, pinned, spoiled, hintsUsed} = game;
   const wholeSeconds = Math.floor(elapsed);
@@ -187,17 +196,17 @@ export default function Game({
   }, []);
 
   useEffect(() => {
-    if (allDealt || paused) { return undefined; }
+    if (allDealt || paused || news) { return undefined; }
     const timer = window.setTimeout(() => {
       sounds.deal();
       setDealt(dealt + 1);
     }, dealt ? DEAL_MS : 250);
     return () => window.clearTimeout(timer);
-  }, [dealt, allDealt, paused]);
+  }, [dealt, allDealt, paused, news]);
 
   // leaving the page pauses the game, so coming back shows the pause panel rather than a running clock
   useEffect(() => {
-    if (solved) { return undefined; }
+    if (solved || tutorial) { return undefined; }
     const onChange = () => {
       if (!document.hidden) { return; }
       setDrag(undefined);
@@ -206,7 +215,7 @@ export default function Game({
     };
     document.addEventListener('visibilitychange', onChange);
     return () => document.removeEventListener('visibilitychange', onChange);
-  }, [solved]);
+  }, [solved, tutorial]);
 
   useEffect(() => {
     const list = timers.current;
@@ -249,14 +258,21 @@ export default function Game({
     }
     return next;
   };
+  /** The one move the tutorial is asking for. */
+  const onlyMove = lesson?.move;
+  const onlyBlank = onlyMove?.blank;
+  /** The blanks a tile can go on. */
+  const openBlanks = useMemo(() => (
+    puzzle.blanks.map((_, blank) => blank).filter((blank) => !game.pinned.includes(blank) && (onlyBlank ?? blank) === blank)
+  ), [puzzle, game.pinned, onlyBlank]);
   const act = (action: GameAction) => (hinting ? game : step(game, action));
 
   const targetFor = (at: IPoint) => {
     const blank = nearest(blanks, at, layout.cell * REACH);
-    return blank !== undefined && !game.pinned.includes(blank) ? blank : undefined;
+    return blank !== undefined && openBlanks.includes(blank) ? blank : undefined;
   };
   const target = drag && targetFor(drag.at);
-  const slotFor = (at: IPoint) => (inside(layout.rack, at) ? nearest(layout.slots, at, Infinity) : undefined);
+  const slotFor = (at: IPoint) => (inside(layout.rack, at) ? nearest(layout.slots.slice(0, puzzle.tiles.length), at, Infinity) : undefined);
   // over the rack, the other tiles make room to show where this one would go
   const slot = drag && target === undefined ? slotFor(drag.at) : undefined;
   const shownRack = drag && slot !== undefined ? moveToSlot(rack, drag.tile, slot) : rack;
@@ -273,7 +289,7 @@ export default function Game({
   };
 
   const onDown = (e: PointerEvent<HTMLElement>, tile: number) => {
-    const busy = drag || hinting || solved || !allDealt;
+    const busy = drag || hinting || solved || !allDealt || (onlyMove && onlyMove.tile !== tile);
     if (e.button !== 0 || busy || game.pinned.includes(game.placement.indexOf(tile))) { return; }
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -350,9 +366,6 @@ export default function Game({
 
   const hintsLeft = hintsAllowed - game.hintsUsed;
   const tileSize = layout.cell * TILE;
-  const openBlanks = useMemo(
-    () => puzzle.blanks.map((_, blank) => blank).filter((blank) => !game.pinned.includes(blank)), [puzzle, game.pinned],
-  );
   const box = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => ({left: x, top: y, width, height});
 
   return (
@@ -362,21 +375,26 @@ export default function Game({
         className={`table ${stopped ? 'table--hidden' : ''} ${layout.sideways ? 'table--sideways' : ''}`}
       >
         <header className='top-bar' style={box(layout.bar)}>
-          <div className='top-left'><Title/><RunMark board={board}/></div>
-          <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={stopped}/>
+          <div className='top-left'><Title/>{!tutorial && <RunMark board={board}/>}</div>
+          {tutorial ? <span/> : <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={stopped}/>}
           <div className='top-right'>
-            <GameButton
-              variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
-              onClick={() => setPaused(true)}
-            >
-              <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
-            </GameButton>
+            {tutorial ? <GameButton onClick={onEnd} disabled={solved}>Skip</GameButton> : (
+              <GameButton
+                variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
+                onClick={() => setPaused(true)}
+              >
+                <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
+              </GameButton>
+            )}
             <SoundButton/>
           </div>
         </header>
         {size.width > 0 && (
           <>
-            <Board puzzle={puzzle} bonuses={live} layout={layout} looks={looks} open={drag && openBlanks} target={target}/>
+            <Board
+              puzzle={puzzle} bonuses={live} layout={layout} looks={looks} target={target}
+              open={drag || (onlyMove && allDealt) ? openBlanks : undefined}
+            />
             <div className='rack' style={box(layout.rack)}>
               {layout.slots.map((slot, k) => (
                 <div
@@ -402,7 +420,7 @@ export default function Game({
                   key={tile} data-tile={tile} role='img' aria-label={isMystery ? mysteryLabel : `Tile ${value}`}
                   className={[
                     'tile', held && 'tile--held', !held && blank >= 0 && 'tile--placed', !held && wrong && 'tile--wrong',
-                    pinned && 'tile--pinned', solved && 'tile--solved',
+                    pinned && 'tile--pinned', solved && 'tile--solved', allDealt && onlyMove?.tile === tile && 'tile--wanted',
                   ].filter(Boolean).join(' ')}
                   style={{
                     width: tileSize, height: tileSize, fontSize: layout.cell * 0.47,
@@ -445,7 +463,10 @@ export default function Game({
                 />
               );
             })}
-            <div className='actions' style={box(layout.actions)}>
+            {lesson && (
+              <div className='lesson-note' style={box(layout.actions)} role='status'><p key={lesson.note}>{lesson.note}</p></div>
+            )}
+            {!tutorial && <div className='actions' style={box(layout.actions)}>
               <GameButton
                 onClick={onShuffle} disabled={hinting || solved || !allDealt || !!drag || onRack < 2}
                 {...tip('Mixes up the tiles on your rack.')}
@@ -473,12 +494,13 @@ export default function Game({
                   {Array.from({length: hintsAllowed}, (_, k) => <i key={k} className={k < hintsLeft ? 'on' : ''}/>)}
                 </span>
               </GameButton>
-            </div>
+            </div>}
           </>
         )}
       </main>
 
-      {paused && !asking && (
+      {news && <NewsPanel key={news} news={news} onClose={() => onNewsRead?.()}/>}
+      {paused && !asking && !news && (
         <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)} onEnd={() => setAsking('end')}/>
       )}
       {asking === 'end' && (
@@ -517,7 +539,8 @@ export default function Game({
           <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>
         </ConfirmPanel>
       )}
-      {showScore && final && !asking && (
+      {tutorial && showScore && <TutorialDonePanel onClose={onEnd}/>}
+      {!tutorial && showScore && final && !asking && (
         <ScorePanel
           score={final.score} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
           counted={counted} onNext={onNext}

@@ -54,7 +54,7 @@ body {
 
 /* What is on the table: one screen at a time. App sweeps it off to the left, then puts down the next. */
 .screen { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.screen--game { animation: screen-drop 0.38s ease-in; }
+.screen--game, .screen--tutorial { animation: screen-drop 0.38s ease-in; }
 .screen--leaving { animation: screen-sweep 0.48s ease-in forwards; }
 /* a panel is gone at once, so what's under it can be seen to go */
 .screen--leaving .clipboard-backdrop { display: none; }
