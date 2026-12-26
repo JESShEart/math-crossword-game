@@ -10,6 +10,7 @@ import {clockText, useClock, useRolling} from './clock';
 import GameButton from './game-button.component';
 import './game.component.css';
 import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
+import LcdClock from './lcd-clock.component';
 import {reducedMotion} from './motion';
 import {fullRack, moveToSlot, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
@@ -270,9 +271,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     <>
       <header className='top-bar'>
         <Title/>
-        <div ref={clockRef} className={`clock ${rushing ? 'clock--rushing' : ''}`} role='timer' aria-label='Time'>
-          {clockText(elapsed + shownPenalty)}
-        </div>
+        <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing}/>
         <div className='top-right'>
           <GameButton
             variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}

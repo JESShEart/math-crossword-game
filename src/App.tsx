@@ -1,13 +1,12 @@
-import {useMemo, useState} from 'react';
+import {CSSProperties, useMemo, useState} from 'react';
 import {pickBonuses} from './engine/bonus';
 import {makePuzzle} from './engine/generator';
 import {newSeed} from './engine/random';
 import {BONUS_SQUARES, HINTS_BY_BOARD, TIERS} from './engine/tuning';
 import GameButton from './user-interface/game-button.component';
 import Game from './user-interface/game.component';
+import {nextTableTop, TABLE_TOPS} from './user-interface/tableTops';
 import TooltipLayer from './user-interface/tooltip.component';
-
-const TABLES = ['cloth', 'paper', 'linen'];
 
 /** ?tier=1 to 8 and ?seed=<number> open a given board; ?dev shows the tier picker. */
 const params = new URLSearchParams(window.location.search);
@@ -20,12 +19,16 @@ function firstBoard() {
 
 export default function App() {
   const [puzzle, setPuzzle] = useState(firstBoard);
-  const [table, setTable] = useState(0);
+  const [table, setTable] = useState(() => nextTableTop());
+  const top = TABLE_TOPS[table];
   const bonuses = useMemo(() => pickBonuses(puzzle, BONUS_SQUARES), [puzzle]);
-  const open = (tier: number) => setPuzzle(makePuzzle(tier, newSeed()));
+  const open = (tier: number) => {
+    setPuzzle(makePuzzle(tier, newSeed()));
+    setTable(nextTableTop(table));
+  };
 
   return (
-    <div className={`app table--${TABLES[table]}`}>
+    <div className={`app table--${top.kind}`} style={{'--table': top.color, '--check': top.check} as CSSProperties}>
       <Game
         key={`${puzzle.tier}-${puzzle.seed}`}
         puzzle={puzzle}
@@ -43,7 +46,7 @@ export default function App() {
               {index + 1}
             </GameButton>
           ))}
-          <GameButton size='small' onClick={() => setTable((table + 1) % TABLES.length)}>Table: {TABLES[table]}</GameButton>
+          <GameButton size='small' onClick={() => setTable((table + 1) % TABLE_TOPS.length)}>Table: {top.name}</GameButton>
           <span>seed {puzzle.seed}</span>
         </div>
       )}

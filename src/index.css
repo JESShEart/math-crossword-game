@@ -3,7 +3,6 @@
   --font-display: Georgia, 'Times New Roman', serif;
 
   --table: #f4f7f7;
-  --check: rgb(74 124 150 / 0.12);
   --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 1H8M0 5H8' stroke='%23fff' stroke-opacity='.35'/%3E%3Cpath d='M1 0V8M5 0V8' stroke='%23283c50' stroke-opacity='.07'/%3E%3C/svg%3E");
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='300' height='300' type='fractalNoise' baseFrequency='.14 .18' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.55' lighting-color='%23fffdf9'%3E%3CfeDistantLight azimuth='50' elevation='66'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23p%29'/%3E%3C/svg%3E");
   --cream: #f6e8c9;
@@ -18,6 +17,8 @@
 
   /* wood grain: stretched noise, laid over any wood colour */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='600' height='600' type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .14 0 0 0 0 .03 .9 .5 0 0 -.46'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* the same, fainter and darker, showing through paint */
+  --paint-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='600' height='600' type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 0 .75 .3 0 0 -.42'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --focus-ring-color: #0d5f8a;
   --focus-ring-width: 3px;
@@ -48,16 +49,16 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-/* What the board sits on. Jesse is choosing; the dev bar switches between them. */
+/* What the board sits on. tableTops.ts lists the colours, and App sets --table and --check. */
 .table--cloth {
   background:
     var(--weave),
     repeating-linear-gradient(90deg, var(--check) 0 44px, transparent 44px 88px),
     repeating-linear-gradient(var(--check) 0 44px, transparent 44px 88px),
-    #fbfcfb;
+    var(--table);
 }
-.table--paper { background: var(--paper), #fbfaf7; background-blend-mode: multiply; }
-.table--linen { background: var(--weave), #d9e3e4; }
+.table--paper { background: var(--paper), var(--table); background-blend-mode: multiply; }
+.table--linen { background: var(--weave), var(--table); }
 
 .dev-bar {
   display: flex;

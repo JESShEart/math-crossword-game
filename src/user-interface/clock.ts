@@ -1,10 +1,17 @@
 import {useEffect, useRef, useState} from 'react';
 import {reducedMotion} from './motion';
 
-/** m:ss */
+/** m:ss, however long it gets. */
 export function clockText(seconds: number): string {
   const whole = Math.floor(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+/** The four digits on the clock face. It has no room past 99:59, so there it starts over from 00:00. */
+export function clockDigits(seconds: number): number[] {
+  const whole = Math.floor(seconds) % 6000;
+  const minutes = Math.floor(whole / 60);
+  return [Math.floor(minutes / 10), minutes % 10, Math.floor((whole % 60) / 10), whole % 10];
 }
 
 /** Seconds spent with `running` true and the page visible. */

@@ -90,7 +90,9 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - Between a crossword and a physical Scrabble board, with some colorful squares.
 - **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
 - **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Undo, Recall, Hint and Pause. Double-tap zooms on phones.
-- **Table:** a pale blue checked tablecloth by default. `?dev` can switch to paper or linen; Jesse is choosing. Jesse disliked the dark green and the cream.
+- **Table:** a random checked cloth, linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each board now; one per run once runs exist. `?dev` steps through them. Jesse disliked the dark green and the cream.
+- **Buttons:** painted wooden blocks, teal, or mustard for a screen's main action. Disabled ones look faded, not see-through.
+- **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.
 - **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a softly pulsing ring, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.

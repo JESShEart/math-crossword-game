@@ -146,7 +146,7 @@ test('a hint sends back clashing tiles, places one, and adds time', async ({page
   await page.getByRole('button', {name: /^Hint/}).click();
   await page.waitForTimeout(400);
   await page.screenshot({path: 'test-results/hint-flying.png'});
-  await expect(page.locator('.clock--rushing')).toBeVisible();
+  await expect(page.locator('.lcd--rushing')).toBeVisible();
   await page.waitForTimeout(350);
   await page.screenshot({path: 'test-results/hint-landing.png'});
   await expect(page.locator('.tile--pinned')).toHaveCount(1);
