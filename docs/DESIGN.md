@@ -95,7 +95,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - **Table:** a random checked cloth (one a muted red picnic check), linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each board now; one per run once runs exist. `?dev` steps through them. Jesse disliked the dark green and the cream.
 - **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
 - **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.
-- **Panels:** a sheet of paper on a wooden clipboard. The score is a ruled scorecard, stamped CLEAN! when no line was ever wrong.
+- **Panels:** a sheet of paper on a wooden clipboard, the same upright size for every panel unless the window is too short. The score is a ruled scorecard, stamped CLEAN! when no line was ever wrong.
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.

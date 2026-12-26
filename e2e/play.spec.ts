@@ -58,6 +58,7 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
   await page.waitForTimeout(400);
+  expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(448); // like every other panel
   await page.screenshot({path: 'test-results/scorecard.png'});
   await expect(page.getByRole('dialog')).toContainText('450'); // both bonus squares, all clean
   await page.screenshot({path: 'test-results/score.png'});
@@ -120,6 +121,29 @@ test('an emptied line that was wrong shows it is no longer clean', async ({page}
   await expect(page.getByRole('tooltip')).toContainText('no clean bonus');
   await page.waitForTimeout(350);
   await page.screenshot({path: 'test-results/cracked.png'});
+});
+
+test('every panel is the same size, and fits a short window', async ({page}) => {
+  await open(page);
+  await dragToBlank(page, 0, 1);
+  await dragToBlank(page, 1, 2);
+  await page.waitForTimeout(350);
+  const sheet = page.locator('.clipboard');
+  for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
+    await page.setViewportSize({width, height});
+    for (const name of ['Pause', 'Recall', 'Hint']) {
+      await page.getByRole('button', {name: new RegExp(`^${name}`)}).click();
+      // its size before the entrance animation moves or turns it
+      const size = await sheet.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight]);
+      if (screen === 'sideways') { expect(size[1]).toBeLessThanOrEqual(height); } else {
+        expect(size).toEqual([Math.min(370, width - 24), 448]);
+      }
+      await page.waitForTimeout(450);
+      await page.screenshot({path: `test-results/panel-${screen}-${name}.png`});
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+    }
+  }
 });
 
 test('a bonus sticker comes back while its tile is dragged off', async ({page}) => {

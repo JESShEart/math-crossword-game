@@ -14,12 +14,16 @@ interface IProps {
 /** Asks before doing something. Focus starts on the way out, so a stray Enter changes nothing. */
 export default function ConfirmPanel({title, confirm, onConfirm, onCancel, children}: IProps) {
   return (
-    <Clipboard title={title} label={title} onClose={onCancel}>
+    <Clipboard
+      title={title} label={title} onClose={onCancel}
+      buttons={
+        <>
+          <GameButton variant='plain' onClick={onCancel}>Keep playing</GameButton>
+          <GameButton variant='primary' onClick={onConfirm}>{confirm}</GameButton>
+        </>
+      }
+    >
       {children}
-      <div className='clipboard-buttons'>
-        <GameButton variant='plain' onClick={onCancel}>Keep playing</GameButton>
-        <GameButton variant='primary' onClick={onConfirm}>{confirm}</GameButton>
-      </div>
     </Clipboard>
   );
 }

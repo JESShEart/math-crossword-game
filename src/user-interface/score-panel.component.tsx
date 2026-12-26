@@ -59,7 +59,10 @@ export default function ScorePanel({score, seconds, penalty, onNewBoard}: IProps
   const done = at >= end;
 
   return (
-    <Clipboard title='It all adds up!' label='Board solved' onPointerDown={() => { if (!done) { setSkipped(true); } }}>
+    <Clipboard
+      title='It all adds up!' label='Board solved' onPointerDown={() => { if (!done) { setSkipped(true); } }}
+      buttons={<GameButton variant='primary' onClick={onNewBoard}>New board</GameButton>}
+    >
       <dl className='score-lines'>
         {lines.map(({name}, k) => (
           <div key={name} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
@@ -71,7 +74,6 @@ export default function ScorePanel({score, seconds, penalty, onNewBoard}: IProps
         </div>
       </dl>
       {done && score.cleanCount === 8 && <div className='score-stamp'>CLEAN!</div>}
-      <GameButton variant='primary' onClick={onNewBoard}>New board</GameButton>
     </Clipboard>
   );
 }

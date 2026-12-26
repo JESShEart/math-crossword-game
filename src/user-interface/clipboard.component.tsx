@@ -9,11 +9,13 @@ interface IProps {
   /** Closes it on Escape. Leave out if it can't be closed. */
   readonly onClose?: () => void;
   readonly onPointerDown?: () => void;
+  /** Always at the foot of the sheet. */
+  readonly buttons: ReactNode;
   readonly children: ReactNode;
 }
 
-/** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it. */
-export default function Clipboard({title, label, onClose, onPointerDown, children}: IProps) {
+/** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it, at the same size. */
+export default function Clipboard({title, label, onClose, onPointerDown, buttons, children}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {onClose, quiet: true});
   return (
@@ -32,7 +34,8 @@ export default function Clipboard({title, label, onClose, onPointerDown, childre
         </svg>
         <div className='clipboard-paper'>
           <h2>{title}</h2>
-          {children}
+          <div className='clipboard-body'>{children}</div>
+          <div className='clipboard-buttons'>{buttons}</div>
         </div>
       </section>
     </div>
