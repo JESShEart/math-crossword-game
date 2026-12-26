@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 5 are done. Single boards have had a long round of polish that Jesse is happy with; Jesse likes how runs of 5 ramp up, with the numbers to be tuned later. The mystery tile is new, and Jesse hasn't played it yet. **Next: step 6, the title and home screens.** Not built yet: XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier, board and table pickers and the seed). Jesse has checked dragging on a real phone, and it's good.
+**Status (2026-12-26):** build steps 1 to 5 are done. Single boards have had a long round of polish that Jesse is happy with; Jesse likes how runs of 5 ramp up, with the numbers to be tuned later. Jesse has played the mystery tile and likes it. **Next: step 6, the title and home screens.** Not built yet: XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier, board and table pickers and the seed). Jesse has checked dragging on a real phone, and it's good.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -76,13 +76,13 @@ Only on board 5, so new players learn the normal rules first. It is one of the 8
 - It shows "?" until its row or column has every other number, then flips to the number that line needs, keeping a small "?" in the corner. Early on it's a gamble: put it down, fill in around it, and see.
 - That number is always one a tile of the tier could have: whole, from 1 to the tier's largest. If the line needs anything else, the tile stays "?" and the line is wrong, which costs its clean bonus like any mistake.
 - Once both its lines are full, one number must suit both. If none does, it shows "?" and both studs turn red.
-- It can be moved like any tile, and works out its number again. It sits last on the rack, since its place among the sorted numbers would be a clue.
+- It can be moved like any tile, and works out its number again. That makes it a calculator of sorts, which adds to the puzzle: if it turns into a number you already have, it's probably in the wrong place. It sits last on the rack, since its place among the sorted numbers would be a clue.
 - It is dark walnut with a cream "?", so it differs in shade and mark from the number tiles.
 - It is a harder twist, not a helper: in 480 test boards, 478 still had exactly one solution. A true wild card, as a spare ninth tile, was considered and turned down; board 5's high score pays for the effort.
 - Board 5 has no hints, but hints would work with it: `findSolutions` treats it like any tile.
 
 ## Tiers and unlocks
-Unlocked in this order with XP; only the first is open at the start.
+Unlocked in this order with XP; only the first is open at the start. Unlocked tiers always stay playable.
 1. Numbers to 10
 2. Numbers to 10, with powers and roots
 3. Numbers to 25
@@ -91,6 +91,27 @@ Unlocked in this order with XP; only the first is open at the start.
 6. Numbers to 50, with powers and roots
 7. Numbers to 99
 8. Numbers to 99, with powers and roots
+
+### XP and levels
+Grinding easy runs always gets there, and harder runs get there faster. A player who can't do the hard tiers yet must never be stuck or told off.
+- **XP for a board** = its score with the run's multiplier ÷ 100 × the tier's weight. Suggested weights, tiers 1 to 8: 1, 1.3, 1.6, 2, 2.5, 3, 3.5, 4. A good run is about 80 XP on tier 1 and 320 on tier 8, and a messy tier 8 run should beat a perfect tier 1 run.
+- **Each level costs more than the last**, and unlocks the next tier. A run is never worth less because of the player's level: the rising cost alone makes easy runs move the bar less.
+
+  | To reach level (and tier) | XP needed | Good runs on the newest tier | Good runs on tier 1 only |
+  | --- | --- | --- | --- |
+  | 2 | 80 | 1 | 1 |
+  | 3 | 210 | 2 | 3 |
+  | 4 | 260 | 2 | 3 |
+  | 5 | 480 | 3 | 6 |
+  | 6 | 600 | 3 | 8 |
+  | 7 | 960 | 4 | 12 |
+  | 8 | 1120 | 4 | 14 |
+- After level 8, levels carry on at a steady cost, just for the number.
+- Players see their level and a bar, never XP figures. Every cleared board should visibly move the bar.
+- All of these are first guesses, and belong in `tuning.ts`.
+
+### Best runs
+One best score and best medal for each tier, shown on that tier in the picker. Scores don't compare across tiers, so there is no high score table and no overall best; the level is the one measure across tiers. Only finished runs of 5 count.
 
 ## Screens
 Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Board → Score tally → Next board or Home. All data is in localStorage.
@@ -129,7 +150,13 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 3. Clock, pause, hints, bonus squares, score tally.
 4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals. The rules are in `run.ts`, and the boards and medal marks in `tuning.ts`.
 5. The mystery tile on board 5 (`mystery.ts`, and `judgeBoard` in `board.ts`).
-6. Title, home and profile, stats, XP, tiers and unlocks, saving, the rest of the developer panel.
+6. Title, home and profile, stats, XP, tiers and unlocks, saving, the rest of the developer panel. Suggested order: XP rules, then saving and Resume, then the screens.
+   - `App.tsx` holds the run (`IRun` in `run.ts`), but the board in play lives inside `game.component.tsx`: the game, the rack order and the clock. Saving it means getting those out, and starting `useClock` from a saved time.
+   - A board's result is recorded only when Next board, Finish or See your run is pressed. XP has to be awarded, once, as soon as the board is solved, so closing the page on the scorecard loses nothing.
+   - A board can be rebuilt from its tier, seed and place in the run, so only those need saving, not the puzzle.
+   - Resuming should open on the pause panel, as coming back to the page does.
+   - The run panel's New run button should then lead home.
+   - Not settled: which stats to show, how the title and home screens look, how a level-up and a newly unlocked tier are celebrated, and what happens to a saved run when the player starts another (asking first seems right).
 7. Phone and browser checks, double-tap zoom, reduced motion, final polish.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue) and the GitHub Pages deployment.
