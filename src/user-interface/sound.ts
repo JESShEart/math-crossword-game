@@ -84,6 +84,8 @@ export const sounds = {
     knock(0.055, 420, 0.13, 0.05);
   },
   rack: () => knock(0, 520, 0.28, 0.07),
+  /** One tile dealt onto the rack. */
+  deal: () => knock(0.12, 500 + Math.random() * 90, 0.2, 0.06),
   /** Several tiles tumbling back. */
   tumble: (count: number) => {
     for (let k = 0; k < count; k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }

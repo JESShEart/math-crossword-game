@@ -8,7 +8,11 @@ const board = (tier: number) => {
   const puzzle = makePuzzle(tier - 1, SEED);
   return {puzzle, solution: findSolutions(puzzle, emptyPlacement(puzzle))[0]};
 };
-const open = (page: Page, tier = 1) => page.goto(`/?tier=${tier}&seed=${SEED}`);
+async function open(page: Page, tier = 1) {
+  await page.goto(`/?tier=${tier}&seed=${SEED}`);
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await page.waitForTimeout(320);
+}
 const tileAt = (page: Page, tile: number) => page.locator(`[data-tile="${tile}"]`);
 
 async function middle(page: Page, selector: string) {
@@ -48,6 +52,8 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await expect(page.locator('[data-look="clean"]')).toHaveCount(8);
   await page.waitForTimeout(400);
   await page.screenshot({path: 'test-results/solved.png'});
+  await page.waitForTimeout(150);
+  await page.screenshot({path: 'test-results/wave.png'});
   await expect(page.getByRole('dialog')).toContainText('8 solved clean');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
@@ -77,6 +83,21 @@ test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
   await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
 });
 
+test('while dragging, every square a tile can go on is marked', async ({page}) => {
+  await open(page);
+  await dragToBlank(page, 1, 1);
+  await page.waitForTimeout(320);
+  const from = await middle(page, '[data-tile="0"]');
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 40, from.y - 150, {steps: 4});
+  await expect(page.locator('.well--open, .well--target')).toHaveCount(8);
+  await page.waitForTimeout(500);
+  await page.screenshot({path: 'test-results/dragging.png'});
+  await page.mouse.up();
+  await expect(page.locator('.well--open')).toHaveCount(0);
+});
+
 test('tiles can be rearranged on the rack', async ({page}) => {
   await open(page);
   const x = async (tile: number) => (await middle(page, `[data-tile="${tile}"]`)).x;
@@ -103,6 +124,8 @@ test('a line that does not add up is marked, and stays spoiled once mended', asy
   const bad = page.locator('[data-look="bad"]');
   await expect(bad.first()).toBeVisible();
   await page.screenshot({path: 'test-results/invalid.png'});
+  // a bonus square goes back to an ordinary one when either of its lines is wrong
+  await expect(page.locator('.sticker--lost')).not.toHaveCount(0);
   const badLines = await bad.evaluateAll((all) => all.map((el) => Number((el as HTMLElement).dataset.line)));
   const touched = [...linesOf(puzzle, 0), ...linesOf(puzzle, 1)];
   expect(badLines.every((line) => touched.includes(line))).toBe(true);
@@ -170,8 +193,5 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
     await page.mouse.move(1, 1);
     await page.waitForTimeout(350);
     await page.screenshot({path: `test-results/${name}.png`});
-    await page.goto(`/?tier=8&seed=${SEED}&unused=wood`);
-    await expect(tileAt(page, 0)).toBeVisible();
-    await page.screenshot({path: `test-results/${name}-wood.png`});
   });
 }

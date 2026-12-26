@@ -80,6 +80,11 @@ export function gameReducer(game: IGame, action: GameAction): IGame {
   }
 }
 
+/** The bonuses still in play. One is lost for good, both ways, as soon as either of its equations is wrong. */
+export const liveBonuses = (game: IGame): Bonuses => game.bonuses.map((multiplier, blank) => (
+  linesOf(game.puzzle, blank).some((line) => game.spoiled[line]) ? 1 : multiplier
+));
+
 export interface IScore {
   readonly equations: number;
   readonly clean: number;
@@ -98,11 +103,8 @@ export function scoreGame(game: IGame, seconds: number): IScore {
   const cleanCount = game.spoiled.filter((spoiled) => !spoiled).length;
   const equations = game.spoiled.length * POINTS.equation;
   const clean = cleanCount * POINTS.clean;
-  // a bonus square multiplies all the points of each clean equation through it
-  const bonus = game.bonuses.reduce((sum, multiplier, blank) => {
-    const cleanLines = linesOf(game.puzzle, blank).filter((line) => !game.spoiled[line]).length;
-    return sum + (multiplier - 1) * cleanLines * (POINTS.equation + POINTS.clean);
-  }, 0);
+  // a bonus square multiplies all the points of the two equations through it
+  const bonus = liveBonuses(game).reduce((sum, multiplier) => sum + (multiplier - 1) * 2 * (POINTS.equation + POINTS.clean), 0);
   const time = Math.ceil(POINTS.timeMax * POINTS.timeHalfSeconds / (POINTS.timeHalfSeconds + seconds));
   return {equations, clean, cleanCount, bonus, time, total: equations + clean + bonus + time};
 }

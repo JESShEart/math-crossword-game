@@ -9,7 +9,6 @@
   padding: 0 14px;
 }
 
-.top-bar h1 { margin: 0; font: 700 21px/1 var(--font-display); }
 .top-right { display: flex; gap: 10px; justify-self: end; }
 
 .clock {
@@ -59,15 +58,27 @@
   box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.45);
 }
 
-/* Tiles: raised blocks of pale wood, the only things on the table with a side and a shadow. */
+/*
+ * Tiles: raised blocks of pale wood, the only things on the table with a side and a shadow.
+ * .tile is moved about by its transform; .tile-face inside it is what you see, and does the
+ * tilting, squashing, shaking and hopping.
+ */
 .tile {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 2;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.28s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.tile-face {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
   padding-bottom: 0.1em;
   border-radius: 14%;
   /* the top layer thins the grain, so the number stays the clearest thing on the tile */
@@ -82,26 +93,82 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
-  cursor: grab;
-  touch-action: none;
-  transition: transform 0.28s cubic-bezier(0.3, 1.25, 0.5, 1);
+  transition: rotate 0.16s ease-out, box-shadow 0.16s;
+  /* each state fills in its own part, so one starting doesn't restart another */
+  animation: var(--land, none), var(--shake, none), var(--hop, none);
 }
 
-.tile--held {
-  z-index: 5;
+.tile--held { z-index: 5; cursor: grabbing; transition: none; }
+
+.tile--held .tile-face {
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.85),
     inset 0 -0.13em 0 #b67d3b,
     0 0 0 1px #7d4d1b,
-    0 0.5em 0.7em rgb(0 0 0 / 0.45);
-  cursor: grabbing;
-  transition: none;
+    0 0.5em 0.7em rgb(0 0 0 / 0.35);
 }
+
+.tile--placed .tile-face { --land: tile-land 0.32s 0.1s ease-out; }
+.tile--wrong .tile-face { --shake: shake 0.4s 0.15s; }
+.tile--solved { cursor: default; }
+.tile--solved .tile-face { --hop: tile-hop 0.45s calc(0.25s + var(--wave) * 0.05s) ease-out; }
+
+@keyframes tile-land {
+  35% { scale: 1.1 0.86; }
+  70% { scale: 0.96 1.05; }
+}
+
+@keyframes tile-hop {
+  40% { translate: 0 -38%; rotate: 5deg; }
+  75% { translate: 0 0; scale: 1.06 0.92; }
+}
+
+/* The puff around a tile as it lands. */
+.tile--placed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  opacity: 0;
+  box-shadow: 0 0 0.25em 0.1em rgb(90 55 20 / 0.55);
+  animation: tile-puff 0.4s 0.12s ease-out;
+}
+
+@keyframes tile-puff {
+  from { scale: 0.95; opacity: 1; }
+  to { scale: 1.35; opacity: 0; }
+}
+
+/* A glint that runs along a line when it comes out true. */
+.glint {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 214 92 / 0.75) 47%, rgb(255 255 255 / 0.95) 50%, rgb(255 214 92 / 0.75) 53%, transparent 65%);
+  translate: -100% 0;
+  animation: glint-across 0.7s 0.12s ease-in-out;
+}
+
+.glint--column::before {
+  background: linear-gradient(190deg, transparent 35%, rgb(255 214 92 / 0.75) 47%, rgb(255 255 255 / 0.95) 50%, rgb(255 214 92 / 0.75) 53%, transparent 65%);
+  translate: 0 -100%;
+  animation-name: glint-down;
+}
+
+@keyframes glint-across { from { translate: -65% 0; } to { translate: 65% 0; } }
+@keyframes glint-down { from { translate: 0 -65%; } to { translate: 0 65%; } }
 
 /* A hint's tile is fixed with a brass pin. */
 .tile--pinned { cursor: default; }
 
-.tile--pinned::after {
+.tile--pinned .tile-face::after {
   content: '';
   position: absolute;
   top: 8%;
@@ -112,8 +179,6 @@
   background: radial-gradient(circle at 35% 30%, #fff3c0, #d39b1f 60%, #7f560a);
   box-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
 }
-
-.tile--solved { cursor: default; }
 
 /* A bonus square's sticker: large in the empty square, then small in the corner of the tile that covers it. */
 .sticker {
@@ -127,10 +192,14 @@
 
 .sticker path { fill: #fff; stroke: var(--sticker); stroke-width: 5; stroke-linejoin: round; }
 .sticker text { fill: var(--sticker); font: 800 40px var(--font-ui); text-anchor: middle; }
-.sticker--x2 { --sticker: #b3590a; }
-.sticker--x3 { --sticker: #b02a70; }
-.sticker--lost { --sticker: #8b827a; }
-.sticker line { stroke: var(--sticker); stroke-width: 7; stroke-linecap: round; }
+.sticker--x2 { --sticker: var(--x2); }
+.sticker--x3 { --sticker: var(--x3); }
+.sticker--lost { animation: sticker-gone 0.55s ease-in forwards; }
+
+@keyframes sticker-gone {
+  30% { scale: 1.25; opacity: 1; }
+  to { scale: 0; opacity: 0; }
+}
 
 .actions {
   position: absolute;
@@ -146,7 +215,9 @@
 .hint-cost { padding: 3px 6px; border-radius: 6px; background: var(--red); color: #fff; font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile, .sticker { transition: none; }
+  .tile, .tile-face, .sticker { transition: none; }
+  .tile-face, .tile--placed::before, .glint::before { animation: none; }
+  .sticker--lost { animation-duration: 1ms; }
 }
 
 @media (max-width: 380px) {

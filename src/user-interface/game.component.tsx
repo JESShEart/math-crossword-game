@@ -1,11 +1,10 @@
-import {PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {CSSProperties, PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {isSolved, linesOf, lineStates} from '../engine/board';
 import {Bonuses} from '../engine/bonus';
-import {GameAction, gameReducer, IGame, newGame, scoreGame} from '../engine/game';
+import {GameAction, gameReducer, IGame, liveBonuses, newGame, scoreGame} from '../engine/game';
 import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
 import {TIERS} from '../engine/tuning';
-import {GAME_NAME} from '../name';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
 import GameButton from './game-button.component';
@@ -18,6 +17,7 @@ import ScorePanel from './score-panel.component';
 import {isMuted, setMuted, sounds} from './sound';
 import {studLook} from './studs';
 import Sticker from './sticker.component';
+import Title from './title.component';
 import {tip} from './tooltip';
 
 /** How close to a blank a tile must be let go, in squares. */
@@ -25,7 +25,12 @@ const REACH = 0.8;
 /** How long a hint's cost flies to the clock. Clashing tiles are back in the rack by then too. */
 const HINT_MS = 600;
 /** A moment to see the finished board before the score covers it. */
-const SCORE_DELAY_MS = 1300;
+const SCORE_DELAY_MS = 1500;
+/** Between one tile and the next as they are dealt. */
+const DEAL_MS = 75;
+/** A tile leans this many degrees at most as it's dragged, and straightens after resting this long. */
+const MAX_TILT = 13;
+const TILT_REST_MS = 70;
 
 interface IDrag {
   readonly tile: number;
@@ -33,6 +38,8 @@ interface IDrag {
   /** From the pointer to the middle of the tile. */
   readonly grip: IPoint;
   readonly at: IPoint;
+  /** How far it leans into the movement, in degrees. */
+  readonly tilt: number;
 }
 
 /** Sends the hint's cost from the button to the clock, and shakes the clock when it lands. */
@@ -72,6 +79,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed, bonuses));
   const [rack, setRack] = useState(() => fullRack(puzzle.tiles.length));
   const [drag, setDrag] = useState<IDrag>();
+  const [dealt, setDealt] = useState(() => (reducedMotion() ? puzzle.tiles.length : 0));
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
   const [showScore, setShowScore] = useState(false);
@@ -81,12 +89,15 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   const clockRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
+  const tiltTimer = useRef<number>(undefined);
 
   const states = useMemo(() => lineStates(puzzle, game.placement), [puzzle, game.placement]);
   const looks = useMemo(() => states.map((state, line) => studLook(state, game.spoiled[line])), [states, game.spoiled]);
+  const live = useMemo(() => liveBonuses(game), [game]);
   const solved = isSolved(puzzle, game.placement);
+  const allDealt = dealt === puzzle.tiles.length;
   const {hintSeconds} = TIERS[puzzle.tier];
-  const elapsed = useClock(!solved && !paused);
+  const elapsed = useClock(!solved && !paused && allDealt);
   const penalty = game.hintsUsed * hintSeconds;
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
@@ -99,6 +110,15 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     observer.observe(table);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (allDealt || paused) { return undefined; }
+    const timer = window.setTimeout(() => {
+      sounds.deal();
+      setDealt(dealt + 1);
+    }, dealt ? DEAL_MS : 250);
+    return () => window.clearTimeout(timer);
+  }, [dealt, allDealt, paused]);
 
   // leaving the page pauses the game, so coming back shows the pause panel rather than a running clock
   useEffect(() => {
@@ -114,7 +134,10 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
 
   useEffect(() => {
     const list = timers.current;
-    return () => list.forEach((timer) => window.clearTimeout(timer));
+    return () => {
+      list.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(tiltTimer.current);
+    };
   }, []);
 
   const layout = useMemo(() => layoutTable(size.width, size.height), [size]);
@@ -162,12 +185,14 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     return {x: e.clientX - rect.left, y: e.clientY - rect.top};
   };
   const homeOf = (tile: number): IPoint => {
+    // still to be dealt: waiting off the right edge
+    if (tile >= dealt) { return {x: layout.rack.x + size.width, y: layout.slots[tile].y}; }
     const blank = game.placement.indexOf(tile);
     return blank < 0 ? layout.slots[shownRack.slots.indexOf(tile)] : blanks[blank];
   };
 
   const onDown = (e: PointerEvent<HTMLElement>, tile: number) => {
-    if (e.button !== 0 || drag || hinting || solved || game.pinned.includes(game.placement.indexOf(tile))) { return; }
+    if (e.button !== 0 || drag || hinting || solved || !allDealt || game.pinned.includes(game.placement.indexOf(tile))) { return; }
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const pointer = pointerSpot(e);
@@ -175,13 +200,17 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     // under a finger, hold the tile higher so it can be seen
     const raise = e.pointerType === 'mouse' ? 0 : layout.cell * 0.75;
     const grip = {x: home.x - pointer.x, y: home.y - pointer.y - raise};
-    setDrag({tile, pointerId: e.pointerId, grip, at: {x: pointer.x + grip.x, y: pointer.y + grip.y}});
+    setDrag({tile, pointerId: e.pointerId, grip, at: {x: pointer.x + grip.x, y: pointer.y + grip.y}, tilt: 0});
     sounds.lift();
   };
   const onMove = (e: PointerEvent) => {
     if (e.pointerId !== drag?.pointerId) { return; }
     const pointer = pointerSpot(e);
-    setDrag({...drag, at: {x: pointer.x + drag.grip.x, y: pointer.y + drag.grip.y}});
+    const at = {x: pointer.x + drag.grip.x, y: pointer.y + drag.grip.y};
+    const lean = drag.tilt * 0.75 + (at.x - drag.at.x) * 0.5;
+    setDrag({...drag, at, tilt: Math.min(MAX_TILT, Math.max(-MAX_TILT, lean))});
+    window.clearTimeout(tiltTimer.current);
+    tiltTimer.current = window.setTimeout(() => setDrag((held) => held && {...held, tilt: 0}), TILT_REST_MS);
   };
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== drag?.pointerId) { return; }
@@ -231,13 +260,16 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   const hintsLeft = hintsAllowed - game.hintsUsed;
   const loose = game.placement.some((tile, blank) => tile !== null && !game.pinned.includes(blank));
   const tileSize = layout.cell * TILE;
+  const openBlanks = useMemo(
+    () => puzzle.blanks.map((_, blank) => blank).filter((blank) => !game.pinned.includes(blank)), [puzzle, game.pinned],
+  );
   const box = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => ({left: x, top: y, width, height});
   const score = showScore ? scoreGame(game, elapsed + penalty) : undefined;
 
   return (
     <>
       <header className='top-bar'>
-        <h1>{GAME_NAME}</h1>
+        <Title/>
         <div ref={clockRef} className={`clock ${rushing ? 'clock--rushing' : ''}`} role='timer' aria-label='Time'>
           {clockText(elapsed + shownPenalty)}
         </div>
@@ -260,10 +292,10 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
         </div>
       </header>
 
-      <main ref={tableRef} className={`table ${paused ? 'table--hidden' : ''}`}>
+      <main ref={tableRef} data-dealt={allDealt} className={`table ${paused ? 'table--hidden' : ''}`}>
         {size.width > 0 && (
           <>
-            <Board puzzle={puzzle} bonuses={bonuses} layout={layout} looks={looks} target={target}/>
+            <Board puzzle={puzzle} bonuses={live} layout={layout} looks={looks} open={drag && openBlanks} target={target}/>
             <div className='rack' style={box(layout.rack)}>
               {layout.slots.map((slot, k) => (
                 <div
@@ -280,11 +312,16 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
               const blank = game.placement.indexOf(tile);
               const at = held ? drag.at : homeOf(tile);
               const scale = held ? 1.14 : blank < 0 ? layout.slotSize / layout.cell : blanks[blank].scale;
+              const wrong = blank >= 0 && linesOf(puzzle, blank).some((line) => states[line] === 'bad');
+              const wave = blank >= 0 ? puzzle.blanks[blank][0] * 2 + puzzle.blanks[blank][1] * 2 : 0;
               const pinned = blank >= 0 && game.pinned.includes(blank);
               return (
                 <div
                   key={tile} data-tile={tile} role='img' aria-label={`Tile ${value}`}
-                  className={`tile ${held ? 'tile--held' : ''} ${pinned ? 'tile--pinned' : ''} ${solved ? 'tile--solved' : ''}`}
+                  className={[
+                    'tile', held && 'tile--held', !held && blank >= 0 && 'tile--placed', !held && wrong && 'tile--wrong',
+                    pinned && 'tile--pinned', solved && 'tile--solved',
+                  ].filter(Boolean).join(' ')}
                   style={{
                     width: tileSize, height: tileSize, fontSize: layout.cell * 0.47,
                     transform: `translate(${at.x - tileSize / 2}px, ${at.y - tileSize / 2}px) scale(${scale})`,
@@ -293,18 +330,33 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
                   onPointerCancel={() => setDrag(undefined)}
                   {...(pinned ? tip('Placed by a hint, so it stays here.') : {})}
                 >
-                  {value}
+                  <div className='tile-face' style={{rotate: `${held ? drag.tilt : 0}deg`, '--wave': wave} as CSSProperties}>{value}</div>
                 </div>
               );
             })}
             {bonuses.map((bonus, blank) => bonus > 1 && (
               <Sticker
                 key={blank} bonus={bonus} covered={game.placement[blank] !== null}
-                lost={linesOf(puzzle, blank).every((line) => game.spoiled[line])}
+                lost={live[blank] === 1}
                 slot={blanks[blank]} corner={squareCentre(layout, puzzle.blanks[blank][0] * 2, puzzle.blanks[blank][1] * 2)}
                 cell={layout.cell}
               />
             ))}
+            {states.map((state, line) => {
+              if (state !== 'ok') { return null; }
+              const isRow = line < 4;
+              const start = squareCentre(layout, isRow ? line * 2 : 0, isRow ? 0 : (line - 4) * 2);
+              const long = layout.cell * 7;
+              return (
+                <div
+                  key={line} className={`glint ${isRow ? '' : 'glint--column'}`}
+                  style={{
+                    left: start.x - layout.cell / 2, top: start.y - layout.cell / 2,
+                    width: isRow ? long : layout.cell, height: isRow ? layout.cell : long,
+                  }}
+                />
+              );
+            })}
             <div className='actions' style={box(layout.actions)}>
               <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
               <GameButton onClick={onRecall} disabled={hinting || solved || !loose}>Recall</GameButton>

@@ -7,6 +7,8 @@ import GameButton from './user-interface/game-button.component';
 import Game from './user-interface/game.component';
 import TooltipLayer from './user-interface/tooltip.component';
 
+const TABLES = ['cloth', 'paper', 'linen'];
+
 /** ?tier=1 to 8 and ?seed=<number> open a given board; ?dev shows the tier picker. */
 const params = new URLSearchParams(window.location.search);
 
@@ -18,13 +20,12 @@ function firstBoard() {
 
 export default function App() {
   const [puzzle, setPuzzle] = useState(firstBoard);
-  // for comparing looks: unused squares as bare wood instead of black
-  const [unusedWood, setUnusedWood] = useState(params.get('unused') === 'wood');
+  const [table, setTable] = useState(0);
   const bonuses = useMemo(() => pickBonuses(puzzle, BONUS_SQUARES), [puzzle]);
   const open = (tier: number) => setPuzzle(makePuzzle(tier, newSeed()));
 
   return (
-    <div className={`app ${unusedWood ? 'unused-wood' : ''}`}>
+    <div className={`app table--${TABLES[table]}`}>
       <Game
         key={`${puzzle.tier}-${puzzle.seed}`}
         puzzle={puzzle}
@@ -42,7 +43,7 @@ export default function App() {
               {index + 1}
             </GameButton>
           ))}
-          <GameButton size='small' onClick={() => setUnusedWood(!unusedWood)}>Unused: {unusedWood ? 'wood' : 'black'}</GameButton>
+          <GameButton size='small' onClick={() => setTable((table + 1) % TABLES.length)}>Table: {TABLES[table]}</GameButton>
           <span>seed {puzzle.seed}</span>
         </div>
       )}

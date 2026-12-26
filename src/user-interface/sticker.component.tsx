@@ -11,7 +11,7 @@ interface IProps {
   readonly bonus: number;
   /** Whether a tile is on the square. */
   readonly covered: boolean;
-  /** Whether both its equations have been wrong, so it can't pay. */
+  /** Whether the bonus is lost. The sticker pops off the board. */
   readonly lost: boolean;
   /** The middle of where a tile goes. */
   readonly slot: IPoint & {readonly scale: number};
@@ -31,7 +31,6 @@ export default function Sticker({bonus, covered, lost, slot, corner, cell}: IPro
     >
       <path d={BURST}/>
       <text x='50' y='64'>×{bonus}</text>
-      {lost && <line x1='22' y1='70' x2='78' y2='30'/>}
     </svg>
   );
 }

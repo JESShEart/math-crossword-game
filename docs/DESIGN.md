@@ -43,7 +43,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
-- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, but only for lines kept clean. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner; it is crossed out once neither line can pay.
+- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, as long as both stay clean. If either is ever wrong, the bonus is lost and the square visibly turns back into an ordinary one. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner.
 - Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
@@ -88,10 +88,13 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
-- **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are bright teal wells with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's (`?dev` can switch them to bare wood; Jesse is deciding), and played tiles are raised, lighter wood with a shadow.
+- **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
 - **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Undo, Recall, Hint and Pause. Double-tap zooms on phones.
-- **Drag:** the tile lifts, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
-- **Color** is saved for what matters: the page is warm cream, the wood mid-brown, and the signs of an invalid line turn red, which shows its direction.
+- **Table:** a pale blue checked tablecloth by default. `?dev` can switch to paper or linen; Jesse is choosing. Jesse disliked the dark green and the cream.
+- **Title:** plain heavy lettering with each O drawn as ⊕ ⊖ ⊗. Not made of tiles, which would compete with the game.
+- **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.
+- **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a softly pulsing ring, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
+- **Color** is saved for what matters: the wood is mid-brown, and the signs of an invalid line turn red, which shows its direction.
 - **Powers and roots** are drawn into the square, with a smaller tile beside or under them, so a filled square reads as √49 or 7².
 - **Rack:** tiles can be dragged into any order, and the others make room.
 - **Sound:** satisfying wood clacks, synthesized with Web Audio, with a mute. Jesse judges them by ear; recorded samples may replace them.

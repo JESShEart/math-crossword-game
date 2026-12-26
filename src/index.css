@@ -2,13 +2,17 @@
   --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --font-display: Georgia, 'Times New Roman', serif;
 
-  --table: #ecdcbf;
-  --table-light: #fbf4e6;
+  --table: #f4f7f7;
+  --check: rgb(74 124 150 / 0.12);
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 1H8M0 5H8' stroke='%23fff' stroke-opacity='.35'/%3E%3Cpath d='M1 0V8M5 0V8' stroke='%23283c50' stroke-opacity='.07'/%3E%3C/svg%3E");
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='300' height='300' type='fractalNoise' baseFrequency='.14 .18' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.55' lighting-color='%23fffdf9'%3E%3CfeDistantLight azimuth='50' elevation='66'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23p%29'/%3E%3C/svg%3E");
   --cream: #f6e8c9;
   --ink: #35200e;
   --wood: #c48a52;
   --wood-dark: #6b4320;
-  --well: #1f8f80;
+  --well: #b3aca2;
+  --x2: #2478bd;
+  --x3: #bf2c7b;
   --gold: #f5c542;
   --red: #c8321f;
 
@@ -27,7 +31,7 @@ html, body, #root { height: 100%; }
 body {
   margin: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 35%, var(--table-light), var(--table) 75%) fixed;
+  background: var(--table);
   color: var(--ink);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
@@ -44,6 +48,17 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+/* What the board sits on. Jesse is choosing; the dev bar switches between them. */
+.table--cloth {
+  background:
+    var(--weave),
+    repeating-linear-gradient(90deg, var(--check) 0 44px, transparent 44px 88px),
+    repeating-linear-gradient(var(--check) 0 44px, transparent 44px 88px),
+    #fbfcfb;
+}
+.table--paper { background: var(--paper), #fbfaf7; background-blend-mode: multiply; }
+.table--linen { background: var(--weave), #d9e3e4; }
+
 .dev-bar {
   display: flex;
   flex-wrap: wrap;
@@ -53,4 +68,11 @@ body {
   padding: 6px;
   background: rgb(80 50 20 / 0.14);
   font-size: 13px;
+}
+
+@keyframes shake {
+  20% { translate: -7% 0; }
+  40% { translate: 6% 0; }
+  60% { translate: -4% 0; }
+  80% { translate: 3% 0; }
 }

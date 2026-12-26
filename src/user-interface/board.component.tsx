@@ -54,12 +54,14 @@ interface IProps {
   readonly layout: ILayout;
   /** One for each of the 8 lines: rows, then columns. */
   readonly looks: readonly StudLook[];
+  /** The blanks a tile could go on, while one is being dragged. */
+  readonly open?: readonly number[];
   /** The blank the dragged tile would land on. */
   readonly target?: number;
 }
 
 /** The board without its tiles, which are drawn over it. */
-function Board({puzzle, bonuses, layout, looks, target}: IProps) {
+function Board({puzzle, bonuses, layout, looks, open, target}: IProps) {
   const {cell, frame, board} = layout;
   const place = (row: number, column: number) => ({left: frame + column * cell, top: frame + row * cell, width: cell, height: cell});
   const squares = Array.from({length: 49}, (_, k) => {
@@ -90,7 +92,9 @@ function Board({puzzle, bonuses, layout, looks, target}: IProps) {
     const side = cell * TILE * spot.scale;
     return (
       <div
-        key={k} className={`square well ${bonus > 1 ? `well--x${bonus}` : ''} ${target === blank ? 'well--target' : ''}`}
+        key={k}
+        className={`square well ${bonus > 1 ? `well--x${bonus}` : ''} ${
+          target === blank ? 'well--target' : open?.includes(blank) ? 'well--open' : ''}`}
         style={style} role='img' aria-label={name} {...(about ? tip(about) : {})}
       >
         {mod && <ModMark mod={mod}/>}

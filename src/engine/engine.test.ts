@@ -121,14 +121,15 @@ describe('bonus squares', () => {
     expect(full).toBeGreaterThan(190);
   });
 
-  test('pay only for equations kept clean', () => {
+  test('are lost as soon as either equation is wrong', () => {
     const puzzle = makePuzzle(0, 1);
     const game = newGame(puzzle, 3, puzzle.blanks.map((_, blank) => (blank === 0 ? 3 : 1)));
     expect(scoreGame(game, 0).bonus).toBe(300); // two equations worth 75, each tripled
     const [row, column] = linesOf(puzzle, 0);
     const spoil = (...lines: number[]) => ({...game, spoiled: game.spoiled.map((_, line) => lines.includes(line))});
-    expect(scoreGame(spoil(row), 0).bonus).toBe(150);
-    expect(scoreGame(spoil(row, column), 0).bonus).toBe(0);
+    expect(scoreGame(spoil(row), 0).bonus).toBe(0);
+    expect(scoreGame(spoil(column), 0).bonus).toBe(0);
+    expect(scoreGame(spoil((row + 1) % 4), 0).bonus).toBe(300);
   });
 });
 
