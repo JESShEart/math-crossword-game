@@ -1,0 +1,108 @@
+/**
+ * Wood sounds, synthesized with Web Audio, so there are no audio files or licenses to track.
+ * A knock on wood is a very short click plus a few tones that die away fast; higher tones die
+ * first. Audio starts on the first press, as browsers require.
+ */
+const VOLUME = 0.5;
+const MUTE_KEY = 'crosswood/muted';
+
+let context: AudioContext | undefined;
+let master: GainNode | undefined;
+
+function readMuted(): boolean {
+  try { return localStorage.getItem(MUTE_KEY) === 'yes'; } catch { return false; }
+}
+let muted = readMuted();
+
+export const isMuted = () => muted;
+
+export function setMuted(next: boolean): void {
+  muted = next;
+  try { localStorage.setItem(MUTE_KEY, next ? 'yes' : 'no'); } catch { /* private browsing: just this visit */ }
+  if (master) { master.gain.value = next ? 0 : VOLUME; }
+}
+
+export function enableSoundOnFirstGesture(): void {
+  if (!('AudioContext' in window)) { return; }
+  const start = () => {
+    if (!context) {
+      context = new AudioContext();
+      master = context.createGain();
+      master.gain.value = muted ? 0 : VOLUME;
+      master.connect(context.destination);
+    }
+    // iOS stops audio when the app goes to the background, so every press may need to restart it
+    if (context.state !== 'running') { void context.resume(); }
+  };
+  window.addEventListener('pointerdown', start, {capture: true});
+  window.addEventListener('keydown', start, {capture: true});
+}
+
+function fade(ctx: AudioContext, at: number, length: number, volume: number): GainNode {
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  gain.connect(master!);
+  return gain;
+}
+
+/** One knock. `pitch` is the lowest tone in Hz, and `ring` how long it lasts in seconds. */
+function knock(delay: number, pitch: number, volume: number, ring: number, click = 1): void {
+  if (!context || !master) { return; }
+  const ctx = context;
+  const at = ctx.currentTime + delay;
+  // each knock differs a little, as real ones do
+  const base = pitch * (0.96 + Math.random() * 0.08);
+  // the tones of a struck wooden bar aren't whole multiples of the lowest
+  [[1, 1, 1], [2.76, 0.5, 0.55], [5.4, 0.25, 0.3]].forEach(([ratio, loudness, length]) => {
+    const osc = ctx.createOscillator();
+    osc.frequency.value = base * ratio;
+    osc.connect(fade(ctx, at, ring * length, volume * loudness));
+    osc.start(at);
+    osc.stop(at + ring * length);
+  });
+  if (!click) { return; }
+  const length = 0.018;
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) { data[i] = Math.random() * 2 - 1; }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 2400;
+  filter.Q.value = 0.8;
+  source.connect(filter).connect(fade(ctx, at, length, volume * 1.4 * click));
+  source.start(at);
+}
+
+export const sounds = {
+  lift: () => knock(0, 720, 0.12, 0.05, 0.6),
+  /** A solid clack, with a tiny second bounce. */
+  place: () => {
+    knock(0, 340, 0.55, 0.11);
+    knock(0.055, 420, 0.13, 0.05);
+  },
+  rack: () => knock(0, 520, 0.28, 0.07),
+  /** Several tiles tumbling back. */
+  tumble: (count: number) => {
+    for (let k = 0; k < count; k++) { knock(k * 0.045, 460 + Math.random() * 160, 0.26, 0.07); }
+  },
+  /** An equation came out true: two warm notes, like a wooden xylophone. */
+  lineTrue: () => {
+    knock(0.1, 523, 0.3, 0.35, 0.2);
+    knock(0.2, 784, 0.3, 0.45, 0.2);
+  },
+  /** An equation doesn't add up: a dull double thud. */
+  lineFalse: () => {
+    knock(0.1, 150, 0.5, 0.14, 0.3);
+    knock(0.23, 125, 0.45, 0.16, 0.3);
+  },
+  /** The clock running forward after a hint. */
+  clockRush: () => {
+    for (let k = 0; k < 14; k++) { knock(k * 0.07, k % 2 ? 1250 : 1000, 0.13, 0.035, 0.8); }
+  },
+  solved: () => {
+    [523, 659, 784, 1047, 1319].forEach((pitch, k) => knock(0.25 + k * 0.11, pitch, 0.32, 0.6, 0.2));
+  },
+};

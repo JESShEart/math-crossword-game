@@ -1,0 +1,78 @@
+.board {
+  position: absolute;
+  border-radius: 14px;
+  background: var(--grain), linear-gradient(160deg, #6f4320, #5f3817 45%, #4d2c10);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.22),
+    inset 0 -4px 0 rgb(0 0 0 / 0.3),
+    0 14px 34px rgb(0 0 0 / 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.square {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--wood-dark);
+  line-height: 1;
+}
+
+/* Givens: printed flat on the board. */
+.given {
+  background: #efe0bd;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.given sup { font-size: 0.6em; line-height: 0; vertical-align: 0.55em; }
+.under-root { padding: 0 1px; border-top: 0.07em solid; }
+
+/* Signs: flat and coloured, like the bonus squares of a word game. */
+.op { color: rgb(45 25 8 / 0.85); font-size: 0.95em; font-weight: 700; transition: background-color 0.2s, color 0.2s; }
+.op--plus { background: #e8c873; }
+.op--minus { background: #9cc3d3; }
+.op--times { background: #c5add6; }
+.op--divide { background: #e6a98a; }
+.op--equals { background: #dccaa0; }
+.op--bad { background: var(--red); color: #fff; }
+
+/* Blanks: bright wells with the outline of a tile, so they can't be mistaken for the bare wood of unused squares. */
+.well {
+  background: var(--well);
+  box-shadow: inset 0 4px 7px rgb(0 0 0 / 0.45);
+}
+
+.well::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border: max(1.5px, 0.05em) dashed rgb(255 255 255 / 0.75);
+  border-radius: 14%;
+}
+
+.well--target {
+  background: #35b39f;
+  box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 14px rgb(245 197 66 / 0.7);
+}
+
+.well--target::before { border-color: var(--gold); }
+
+.stud { position: absolute; }
+.stud svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.stud-face { animation: stud-in 0.3s ease-out; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
+.stud-face--open .stud-body { fill: #6d4720; stroke: #3f2409; stroke-width: 1.5; }
+.stud-face--clean .stud-body { fill: var(--gold); stroke: #8d6208; stroke-width: 1; }
+.stud-face--mended .stud-body { fill: #dcb67c; stroke: #6a4115; stroke-width: 1; }
+.stud-face--bad .stud-body { fill: var(--red); stroke: #fff; stroke-width: 1.4; }
+.stud-mark { fill: none; stroke: #4a2c08; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.stud-face--bad .stud-mark { stroke: #fff; stroke-width: 1.9; }
+
+@keyframes stud-in {
+  from { transform: scale(0.3); }
+  65% { transform: scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stud-face { animation: none; }
+}

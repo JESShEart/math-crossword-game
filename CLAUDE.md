@@ -1,0 +1,41 @@
+# Crosswood
+
+A polished, single-player math crossword for the browser, based on Nick Hart's Math Crossword (Nick is Jesse's brother).
+
+Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it holds the agreed decisions, the current status and the build order. `plan.md` is Jesse's original brief; don't edit it.
+
+## Rules that are easy to get wrong
+- Judge equations, never tiles. Never compare the board with the generator's answer: any arrangement that makes all 8 lines true wins.
+- Judge a line only when all its numbers are filled.
+- Powers and roots belong to the square, not the tile.
+- "Clean" is permanent per board: undo must not restore it.
+- Tiles are placed by dragging, never by typing into a square.
+- Hints must work from the tiles already placed, since there may be several solutions.
+- XP already earned is never taken away.
+
+## Commands
+- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8` and `?seed=<n>` open a given board; `?dev` shows a tier picker.
+- `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e` (uses the installed Chrome; saves screenshots in `test-results/`, so look at them after visual changes). They don't depend on each other, so run them in parallel.
+- `npm run build`: a static folder in `dist/`.
+
+## Code
+- `src/engine`: the rules, in plain TypeScript with no React or DOM, unit tested. All point values, hint costs and tiers are in `tuning.ts`.
+- `src/user-interface`: React components (`name.component.tsx` with its `.css`) and helpers.
+- The conventions come from Jesse's other projects, mainly `../rogue-like-deck-builder` (Dawnward), then `../hart` and `../visual-novel`. Look there for a pattern before inventing one.
+- `layout.ts` works out where everything goes, and tiles are absolutely positioned from it, so any move (drop, undo, recall, hint) slides by itself. Move a tile by changing the game state, never by animating it directly.
+- Boards come from a tier and a seed. Pass the random source in; don't call `Math.random` in the generator.
+- Asset paths must be relative: the build may be served from any subfolder.
+- Nick may reuse this code and is new to software, so prefer clear, plain code over clever abstractions.
+
+## Interface
+- **Buttons:** every button is a `<GameButton>` (lint enforces it): `primary` for a screen's main action, `icon` for round ones (needs an `aria-label`), otherwise `standard`.
+- **Tooltips:** spread `tip(text, title?)` onto an element; never use `title`. `TooltipLayer` shows it on hover, keyboard focus or long press.
+- **Focus:** `focus-ring.css` draws the one ring. Don't write `:focus` or `outline` rules.
+- Never show a state by colour alone; change the shape or add a mark too.
+- Respect reduced motion (`reducedMotion()` in code, the media query in CSS).
+- Size things on a tile in `em`: percentages of padding are taken from the whole table.
+- localStorage keys start with `crosswood/`.
+
+## Working here
+- Keep `docs/DESIGN.md` current when a decision changes, including its status line.
+- Jesse has to judge sound and drag feel by playing; say plainly when those are untested.

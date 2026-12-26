@@ -1,0 +1,48 @@
+/* A block with a solid base that sinks when pressed, after hart's candy buttons. */
+.game-button {
+  --face: #f0d9ab;
+  --base: #a9793f;
+  --lip: 4px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(rgb(255 255 255 / 0.28), transparent 60%), var(--face);
+  box-shadow: 0 var(--lip) 0 var(--base), 0 calc(var(--lip) * 2) 10px rgb(0 0 0 / 0.28);
+  color: var(--ink);
+  font: 700 15px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+
+.game-button:hover:not(:disabled) { filter: brightness(1.07); }
+
+.game-button:active:not(:disabled),
+.game-button[aria-pressed='true'] {
+  --lip: 1px;
+  transform: translateY(3px);
+}
+
+.game-button:disabled {
+  filter: grayscale(0.7) brightness(0.68);
+  cursor: default;
+}
+
+.game-button--primary { --face: #f5c542; --base: #ac7a10; }
+
+.game-button--icon {
+  width: 42px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.game-button--small { min-height: 30px; padding: 0 10px; font-size: 13px; }
+
+.game-button svg { width: 20px; height: 20px; }

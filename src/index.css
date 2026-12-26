@@ -1,0 +1,56 @@
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+
+  --table: #17302f;
+  --table-light: #2a4d49;
+  --cream: #f6e8c9;
+  --ink: #35200e;
+  --wood: #8a5529;
+  --wood-dark: #56310f;
+  --well: #1f8f80;
+  --gold: #f5c542;
+  --red: #c8321f;
+
+  /* wood grain: stretched noise, laid over any wood colour */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .07 0 0 0 0 0 .9 .5 0 0 -.42'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --focus-ring-color: #ffe9a8;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--table-light), var(--table) 75%) fixed;
+  color: var(--cream);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  /* a drag must never scroll, refresh or select the page */
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.dev-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  background: rgb(0 0 0 / 0.35);
+  font-size: 13px;
+}

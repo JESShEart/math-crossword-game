@@ -1,0 +1,114 @@
+# Crosswood: design
+
+The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
+
+**Status (2026-12-26):** build steps 1 and 2 are done, plus hints and the clock from step 3. Waiting for Jesse to play it and judge the drag feel and sounds. Not built yet: pause, bonus squares, the wild tile, runs, XP, saving, and the title and home screens.
+
+## The game
+A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
+
+"Crosswood" (crossword + wood) is a working name. Keep it in one constant so it can change.
+
+## Origin
+A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/Hart-Math-Tools/math-crossword/), from [Hart-Math-Tools](https://github.com/nickhart31/Hart-Math-Tools). Nick is Jesse's brother, is new to software, and builds free math tools for the common good. Nick may link to this game or take any of the code, so keep it easy to read and easy to drop into another static site.
+
+- We port Nick's puzzle engine (`site/math-crossword/js/crossword.js`) and tests (`tests/math-crossword.test.js`), as of commit `8cc177b`.
+- What to keep from the original: the wood look, the board size, the tile rack, drag and drop, and the difficulty levels.
+- License: MIT, crediting Nick. Jesse is handling the licensing of the original with Nick.
+
+## Board
+- 7×7 squares. Numbers sit where row and column are both even (counting from 0), signs between them, and the rest are unused.
+- 8 lines: 4 rows and 4 columns, each with four numbers and three signs, one of them `=`. × and ÷ come before + and −.
+- 8 blanks and 8 rack tiles.
+- Powers and roots (², ³, √) belong to the **square**, not the tile. They apply to whatever tile is placed there, in both its row and its column, and must stay visible around the tile.
+
+## Rules
+- **Validation is live and judges equations, never tiles.** A line is judged only when all its numbers are filled, using plain math (fractions and negatives on the way are fine). A tile that isn't where the generator put it is not an error.
+- **Winning:** all 8 lines are true, by any solution. Never compare the board with the generator's answer.
+- **Generator:** guarantees at least one solution and may allow several. The original required exactly one; that requirement is dropped.
+- **Clean lines:** a line that has ever shown invalid loses its clean bonus for that board. Undo doesn't restore it. Guessing is allowed; this is its cost.
+- **Line studs** at the board's edge, differing in shape as well as color:
+  - dull: unfinished
+  - bright gold: solved clean
+  - plain wood: solved after a mistake
+  - red with ≠: invalid now
+- **Hints** (`src/engine/hint.ts`):
+  1. Find every solution. Boards nearly always have one, and sometimes two (at most two in 800 random boards), so there is no single "right place" to assume.
+  2. Head for the solution that keeps the most tiles already placed.
+  3. Slide the tiles that clash with it back to the rack, then place one of its missing tiles, on the line closest to finished.
+  - What's left can always be finished with the tiles in the rack.
+  - A hint's tile is pinned in place, so a later hint never contradicts an earlier one. A hint can't be undone.
+  - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button shows the cost, which flies to the clock; the clock turns red and visibly runs forward.
+- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board. Returning to the page shows the pause screen.
+
+## Scoring
+- Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
+- **Bonus squares:** a few colored squares multiply the points of the equations through them (×2, ×3), but only for lines kept clean.
+- Clearing a board opens an overlay that tallies the score, then offers Next board or Finish.
+- All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
+
+## Runs: why boards are chained
+There is one mode. Every board belongs to a run of up to 5, and a single board is simply a run stopped after one. Three things make continuing worthwhile:
+1. **Rising multiplier** on each board's score and XP, while hints run out:
+
+   | Board | Hints | Multiplier | Twist |
+   | --- | --- | --- | --- |
+   | 1 | 3 | ×1 | |
+   | 2 | 2 | ×1.25 | |
+   | 3 | 1 | ×1.5 | |
+   | 4 | 0 | ×1.75 | No help |
+   | 5 | 0 | ×2 | Wild tile and extra bonus squares |
+2. **A finale:** board 5 is the fun one, and the richest.
+3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record.
+
+- XP is awarded as each board is cleared and is never taken back. Stopping early costs only the chance at the rest.
+- The next run starts again at ×1.
+- If runs feel too easy, try more blanks on later boards next.
+- Leaving mid-run saves it, including the board in play, and home offers Resume. The run ends when the player chooses Finish or starts a new one.
+
+## The wild tile
+Only on board 5, so new players learn the normal rules first. It replaces one of the 8 number tiles.
+- It is one number, never two at once. It shows ★ until its row or column has every other number, then turns into the number that line needs, keeping a small ★ in the corner.
+- Once both its lines are full, one number must suit both. If none does, it shows ★ again and both studs turn red.
+- It can be moved like any tile, and works out its number again.
+
+## Tiers and unlocks
+Unlocked in this order with XP; only the first is open at the start.
+1. Numbers to 10
+2. Numbers to 10, with powers and roots
+3. Numbers to 25
+4. Numbers to 25, with powers and roots
+5. Numbers to 50
+6. Numbers to 50, with powers and roots
+7. Numbers to 99
+8. Numbers to 99, with powers and roots
+
+## Screens
+Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Board → Score tally → Next board or Home. All data is in localStorage.
+
+## Look and feel
+- Between a crossword and a physical Scrabble board, with some colorful squares.
+- **Four kinds of square, distinct at a glance:** givens are printed flat into the board, blanks are bright teal wells with a dashed tile outline ("a tile goes here"), unused squares are bare dark wood, and played tiles are raised, lighter wood with a shadow.
+- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Undo, Recall, Hint and Pause. Double-tap zooms on phones.
+- **Drag:** the tile lifts, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
+- **Signs** have a colour each. The signs of an invalid line turn red, which shows its direction.
+- **Sound:** satisfying wood clacks, synthesized with Web Audio, with a mute. Jesse judges them by ear; recorded samples may replace them.
+- Respect reduced motion.
+
+## Tech
+- TypeScript, React and Vite; Vitest for rules and Playwright for dragging.
+- The board is HTML/CSS, not WebGL: numbers stay sharp and keyboard access is easier.
+- Builds to a static folder with relative paths, so it works from any subfolder.
+- Hosting: a GitHub Action deploying to this repo's GitHub Pages, added later.
+
+## Developer panel
+Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier, load a puzzle by seed, fill all but one tile, reset the profile.
+
+## Build order
+1. Engine port, multi-solution rules, scoring, tests.
+2. Playable board: layout, dragging, studs, undo and recall, sound. **Stop for Jesse to play it.**
+3. Pause, bonus squares, an animated score tally, start of the developer panel. (Clock, hints and a plain score panel are done.)
+4. Title, home and profile, stats, tiers and unlocks, runs, the wild tile, saving.
+5. Phone and browser checks, double-tap zoom, reduced motion, final polish.
+
+**Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue) and the GitHub Pages deployment.

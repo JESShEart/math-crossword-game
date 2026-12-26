@@ -1,0 +1,20 @@
+import {defineConfig} from '@playwright/test';
+
+const PORT = 5199;
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  timeout: 15_000,
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // the installed Chrome, so there is no browser to download
+    channel: 'chrome',
+  },
+  webServer: {
+    // a built copy, since Vite allows only one dev server per project and one may already be running
+    command: `npx vite build --outDir test-results/site && npx vite preview --outDir test-results/site --port ${PORT} --strictPort`,
+    port: PORT,
+    reuseExistingServer: false,
+  },
+});

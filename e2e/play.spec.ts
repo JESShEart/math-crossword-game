@@ -1,0 +1,143 @@
+import {expect, Page, test} from '@playwright/test';
+import {emptyPlacement, linesOf} from '../src/engine/board';
+import {makePuzzle} from '../src/engine/generator';
+import {findSolutions} from '../src/engine/hint';
+
+const SEED = 7;
+const board = (tier: number) => {
+  const puzzle = makePuzzle(tier - 1, SEED);
+  return {puzzle, solution: findSolutions(puzzle, emptyPlacement(puzzle))[0]};
+};
+const open = (page: Page, tier = 1) => page.goto(`/?tier=${tier}&seed=${SEED}`);
+const tileAt = (page: Page, tile: number) => page.locator(`[data-tile="${tile}"]`);
+
+async function middle(page: Page, selector: string) {
+  const box = (await page.locator(selector).boundingBox())!;
+  return {x: box.x + box.width / 2, y: box.y + box.height / 2};
+}
+
+/** Waits for the tile to stop sliding, then drags it with real mouse events. */
+async function drag(page: Page, tile: number, to: {x: number; y: number}) {
+  await page.waitForTimeout(320);
+  const from = await middle(page, `[data-tile="${tile}"]`);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2);
+  await page.mouse.move(to.x, to.y);
+  await page.mouse.up();
+}
+const dragToBlank = async (page: Page, tile: number, blank: number) => drag(page, tile, await middle(page, `[data-blank="${blank}"]`));
+
+async function expectOnBlank(page: Page, tile: number, blank: number) {
+  const to = await middle(page, `[data-blank="${blank}"]`);
+  await expect.poll(async () => {
+    const at = await middle(page, `[data-tile="${tile}"]`);
+    return Math.hypot(at.x - to.x, at.y - to.y);
+  }).toBeLessThan(3);
+}
+
+test('solve a board by dragging, and see a clean score', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, 2);
+  const {solution} = board(2);
+  for (const [blank, tile] of solution.entries()) {
+    await dragToBlank(page, tile!, blank);
+    await expectOnBlank(page, tile!, blank);
+  }
+  await expect(page.locator('[data-look="clean"]')).toHaveCount(8);
+  await page.screenshot({path: 'test-results/solved.png'});
+  await expect(page.getByRole('dialog')).toContainText('8 solved clean');
+  await page.screenshot({path: 'test-results/score.png'});
+  await page.getByRole('button', {name: 'New board'}).click();
+  await expect(page.locator('[data-look="open"]')).toHaveCount(8);
+  expect(errors).toEqual([]);
+});
+
+test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
+  await open(page);
+  const home = await middle(page, '[data-tile="0"]');
+  await dragToBlank(page, 0, 0);
+  await dragToBlank(page, 1, 1);
+  await dragToBlank(page, 0, 1);
+  await expectOnBlank(page, 0, 1);
+  await expectOnBlank(page, 1, 0);
+  await drag(page, 0, {x: 5, y: 300}); // off the board: goes back to its square
+  await expectOnBlank(page, 0, 1);
+  await drag(page, 0, home);
+  await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
+  await page.getByRole('button', {name: 'Undo'}).click();
+  await expectOnBlank(page, 0, 1);
+  await page.getByRole('button', {name: 'Recall'}).click();
+  await expect(page.getByRole('button', {name: 'Recall'})).toBeDisabled();
+  await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
+});
+
+test('a line that does not add up is marked, and stays spoiled once mended', async ({page}) => {
+  await open(page);
+  const {puzzle, solution} = board(1);
+  // fill the board with two tiles traded, then trade them back
+  const wrong = [...solution] as number[];
+  [wrong[0], wrong[1]] = [wrong[1], wrong[0]];
+  for (const [blank, tile] of wrong.entries()) { await dragToBlank(page, tile, blank); }
+  const bad = page.locator('[data-look="bad"]');
+  await expect(bad.first()).toBeVisible();
+  await page.screenshot({path: 'test-results/invalid.png'});
+  const badLines = await bad.evaluateAll((all) => all.map((el) => Number((el as HTMLElement).dataset.line)));
+  const touched = [...linesOf(puzzle, 0), ...linesOf(puzzle, 1)];
+  expect(badLines.every((line) => touched.includes(line))).toBe(true);
+  await dragToBlank(page, wrong[0], 1);
+  await expect(page.locator('[data-look="mended"]')).toHaveCount(badLines.length);
+  await expect(page.locator('[data-look="clean"]')).toHaveCount(8 - badLines.length);
+});
+
+test('a hint sends back clashing tiles, places one, and adds time', async ({page}) => {
+  await open(page);
+  const {solution} = board(1);
+  const [a, b, c] = solution as number[];
+  await dragToBlank(page, a, 0);
+  await dragToBlank(page, b, 1);
+  await dragToBlank(page, c, 7); // clashes
+  await page.getByRole('button', {name: /^Hint/}).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Adds 0:30');
+  await page.getByRole('button', {name: /^Hint/}).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({path: 'test-results/hint-flying.png'});
+  await expect(page.locator('.clock--rushing')).toBeVisible();
+  await page.waitForTimeout(350);
+  await page.screenshot({path: 'test-results/hint-landing.png'});
+  await expect(page.locator('.tile--pinned')).toHaveCount(1);
+  await expectOnBlank(page, a, 0);
+  await expectOnBlank(page, b, 1);
+  await expect(page.getByRole('timer')).toHaveText(/0:3\d/);
+  await expect(page.getByRole('button', {name: 'Undo'})).toBeDisabled();
+});
+
+test('the clock stops while the page is hidden', async ({page}) => {
+  await open(page);
+  const setHidden = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hidden', {value, configurable: true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await expect(page.getByRole('timer')).toHaveText('0:01');
+  await setHidden(true);
+  const stopped = await page.getByRole('timer').textContent();
+  await page.waitForTimeout(2200);
+  await expect(page.getByRole('timer')).toHaveText(stopped!);
+  await setHidden(false);
+  await expect(page.getByRole('timer')).not.toHaveText(stopped!);
+});
+
+for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844], ['phone-side', 844, 390]] as const) {
+  test(`fits ${name}`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    await open(page, 8);
+    const {solution} = board(8);
+    for (const blank of [0, 1, 2]) { await dragToBlank(page, solution[blank]!, blank); }
+    await expect(tileAt(page, solution[2]!)).toBeInViewport({ratio: 1});
+    await expect(page.getByRole('button', {name: /^Hint/})).toBeInViewport({ratio: 1});
+    await page.mouse.move(1, 1);
+    await page.waitForTimeout(350);
+    await page.screenshot({path: `test-results/${name}.png`});
+  });
+}
