@@ -45,7 +45,8 @@
 }
 
 .clipboard-paper h2 { margin: 0 0 12px; font: 700 25px/1.1 var(--font-display); }
-.clipboard-paper p { margin: 0 0 20px; line-height: 1.45; }
+/* balanced, so no line is left with a single word */
+.clipboard-paper p { margin: 0 0 20px; line-height: 1.45; text-wrap: balance; }
 
 .clipboard-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .clipboard-cost { color: var(--red); font-weight: 800; white-space: nowrap; }

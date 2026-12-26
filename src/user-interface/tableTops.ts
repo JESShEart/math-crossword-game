@@ -14,6 +14,7 @@ export const TABLE_TOPS: readonly ITableTop[] = [
   {name: 'blue cloth', kind: 'cloth', color: '#fbfcfb', check: 'rgb(74 124 150 / 0.12)'},
   {name: 'sage cloth', kind: 'cloth', color: '#fbfcf9', check: 'rgb(92 130 80 / 0.13)'},
   {name: 'rose cloth', kind: 'cloth', color: '#fdfbfa', check: 'rgb(178 92 96 / 0.11)'},
+  {name: 'picnic cloth', kind: 'cloth', color: '#fdfaf6', check: 'rgb(176 58 50 / 0.24)'},
   {name: 'butter cloth', kind: 'cloth', color: '#fdfcf8', check: 'rgb(200 156 52 / 0.14)'},
   {name: 'mist linen', kind: 'linen', color: '#d9e3e4'},
   {name: 'sage linen', kind: 'linen', color: '#dce4d6'},

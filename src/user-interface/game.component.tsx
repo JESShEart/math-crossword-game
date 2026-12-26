@@ -432,7 +432,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
         <ConfirmPanel
           title='Recall your tiles?' confirm={`Recall ${loose} tiles`} onConfirm={onRecall} onCancel={() => setAsking(undefined)}
         >
-          <p>This clears the {loose} tiles you&apos;ve placed. If you change your mind, Undo puts them back.</p>
+          <p>This clears the {loose} tiles you&apos;ve placed. Undo can bring them back.</p>
         </ConfirmPanel>
       )}
       {score && <ScorePanel score={score} seconds={elapsed + penalty} penalty={penalty} onNewBoard={onNewBoard}/>}
