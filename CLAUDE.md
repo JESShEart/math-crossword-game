@@ -17,6 +17,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8`, `?board=1`–`5` (its place in a run) and `?seed=<n>` open a given board, which isn't saved and earns no XP; `?dev` shows the developer bar, whose runs do count.
 - `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e` (uses the installed Chrome; saves screenshots in `test-results/`, so look at them after visual changes). They don't depend on each other, so run them in parallel.
 - `npm run build`: a static folder in `dist/`.
+- Every push to `main` deploys to https://jessheart.github.io/math-crossword-game/ (`.github/workflows/deploy.yml`), so what is committed should be ready to play.
 
 - To look at something the tests don't cover, write a throwaway Playwright script in the repo root (so it finds the packages) that opens Jesse's running dev server, then delete it. Vite refuses a second dev server here, and Jesse's must not be stopped.
 

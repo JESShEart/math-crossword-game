@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   timeout: 15_000,
+  // GitHub's machines are slower, and some tests depend on timing
+  retries: process.env.CI ? 2 : 0,
   use: {
     baseURL: `http://localhost:${PORT}`,
     // the installed Chrome, so there is no browser to download

@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 6 are done, and Jesse has played them on desktop and on a real phone (Brave) and likes them. **Next: step 7, putting it online with GitHub Pages.** Step 8, the last checks and tuning, is on hold until after that.
+**Status (2026-12-26):** build steps 1 to 6 are done, and Jesse has played them on desktop and on a real phone (Brave) and likes them. Step 7, the GitHub Pages deployment, is written, and first runs when Jesse next pushes. **Next: check the game online, then step 8,** the last checks and tuning.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -147,7 +147,7 @@ Title → Home → Board → Score tally → Next board, or the run panel over H
 - TypeScript, React and Vite; Vitest for rules and Playwright for dragging.
 - The board is HTML/CSS, not WebGL: numbers stay sharp and keyboard access is easier.
 - Builds to a static folder with relative paths, so it works from any subfolder.
-- Hosting: a GitHub Action deploying to this repo's GitHub Pages (step 7).
+- Hosting: this repo's GitHub Pages, at https://jessheart.github.io/math-crossword-game/, deployed by a GitHub Action on every push to `main`.
 
 ## Developer panel
 Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier or board, load a puzzle by seed, fill all but one tile, change the table, reset the profile. Its runs are real: they're saved, replace the run in play, and earn XP. A board opened with `?tier`, `?board` or `?seed` isn't saved and earns nothing.
@@ -161,9 +161,8 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 6. Title, home, XP, tiers and unlocks, saving, the rest of the developer panel. The XP rules are in `profile.ts`, and saving is in `src/save.ts`.
    - A board is rebuilt from its tier, seed and place in the run, so only those and the player's moves are saved. If a change to the generator makes a seed a different board, that board starts again, but the results so far are kept.
 7. A GitHub Action that builds the game and deploys it to GitHub Pages, so Nick can be sent a link.
-   - The repo is public (`JESShEart/math-crossword-game`), and there are no workflows yet. The build already uses relative paths, so it should run from Pages' subfolder.
-   - Jesse has to push, and to set the Pages source to GitHub Actions in the repo's settings.
-   - The Playwright tests use the installed Chrome and take about a minute on Jesse's Mac. Some depend on timing, so they may need longer limits on a slower machine if the Action runs them.
-8. On hold: Safari and Firefox checks (every test so far runs in Chrome only), a full playthrough with reduced motion, tuning how fast levels come, the points and the medals, and final polish. The tuning needs Jesse to play some real runs.
+   - `.github/workflows/deploy.yml` runs on every push to `main`: lint, unit tests and build, then the deploy to https://jessheart.github.io/math-crossword-game/. If any of them fails, the game online stays as it was.
+   - The Playwright tests run beside it, and the deploy doesn't wait for them: some depend on timing, so a slow machine could fail them when nothing is wrong. They get two retries there, and a failure marks the run red and keeps its screenshots.
+8. Safari and Firefox checks (every test so far runs in Chrome only), a full playthrough with reduced motion, tuning how fast levels come, the points and the medals, and final polish. The tuning needs Jesse to play some real runs.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue).

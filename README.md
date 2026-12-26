@@ -2,7 +2,9 @@
 
 A single-player number puzzle: part Scrabble, part solitaire, part sudoku. Drag wooden number tiles onto the board so that every row and column is a true equation.
 
-**Status:** playable from start to finish: runs of 5 boards, levels that unlock harder tiers, and saving. Putting it online comes next. See [docs/DESIGN.md](docs/DESIGN.md).
+**Status:** playable from start to finish: runs of 5 boards, levels that unlock harder tiers, and saving. See [docs/DESIGN.md](docs/DESIGN.md).
+
+**Play it:** https://jessheart.github.io/math-crossword-game/
 
 ## Run it
 
@@ -14,6 +16,8 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm run build` makes a plain static site in `dist/`.
+
+Every push to `main` puts the game online, if its checks pass (`.github/workflows/deploy.yml`).
 
 ## Credit
 
