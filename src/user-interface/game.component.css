@@ -16,7 +16,8 @@
   min-width: 82px;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgb(0 0 0 / 0.35);
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 2px #d9bb8c;
   font: 700 21px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -46,15 +47,15 @@
 .rack {
   position: absolute;
   border-radius: 12px;
-  background: var(--grain), linear-gradient(#a56a37, #7b4a20);
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -6px 0 rgb(0 0 0 / 0.28), 0 8px 18px rgb(0 0 0 / 0.4);
+  background: var(--grain), linear-gradient(#d09a62, #b27a44);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -6px 0 rgb(80 40 5 / 0.3), 0 8px 18px rgb(80 45 10 / 0.35);
 }
 
 .rack-slot {
   position: absolute;
   translate: -50% -50%;
   border-radius: 14%;
-  background: rgb(40 18 2 / 0.4);
+  background: rgb(70 36 8 / 0.42);
   box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.45);
 }
 
@@ -103,8 +104,8 @@
 .tile--pinned::after {
   content: '';
   position: absolute;
-  right: 9%;
-  bottom: 18%;
+  top: 8%;
+  left: 9%;
   width: 0.24em;
   height: 0.24em;
   border-radius: 50%;
@@ -114,28 +115,22 @@
 
 .tile--solved { cursor: default; }
 
-.mark {
+/* A bonus square's sticker: large in the empty square, then small in the corner of the tile that covers it. */
+.sticker {
   position: absolute;
+  top: 0;
+  left: 0;
   z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: #5b2f86;
-  box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgb(0 0 0 / 0.5);
-  color: #fff;
-  font-weight: 800;
-  line-height: 1;
   pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 
-.mark--sq, .mark--cube { padding-top: 0.24em; }
-
-.mark--x2, .mark--x3 { border-radius: 0.35em; }
-.mark--x2 { background: #b75f0c; }
-.mark--x3 { background: #b8357a; }
-.mark--lost { background: #6b625a; text-decoration: line-through; }
+.sticker path { fill: #fff; stroke: var(--sticker); stroke-width: 5; stroke-linejoin: round; }
+.sticker text { fill: var(--sticker); font: 800 40px var(--font-ui); text-anchor: middle; }
+.sticker--x2 { --sticker: #b3590a; }
+.sticker--x3 { --sticker: #b02a70; }
+.sticker--lost { --sticker: #8b827a; }
+.sticker line { stroke: var(--sticker); stroke-width: 7; stroke-linecap: round; }
 
 .actions {
   position: absolute;
@@ -151,7 +146,7 @@
 .hint-cost { padding: 3px 6px; border-radius: 6px; background: var(--red); color: #fff; font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile { transition: none; }
+  .tile, .sticker { transition: none; }
 }
 
 @media (max-width: 380px) {

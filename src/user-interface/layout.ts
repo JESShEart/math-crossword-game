@@ -1,3 +1,5 @@
+import {Mod} from '../engine/equation';
+
 /**
  * Where everything on the table goes, for a table of a given size. Tiles are moved by these numbers,
  * so a tile slides between the rack and the board whatever sent it there.
@@ -33,6 +35,9 @@ const GAP = 12;
 const ACTIONS = 58;
 const MAX_CELL = 96;
 const SLOTS = 8;
+
+/** A tile's side, as a share of its square. */
+export const TILE = 0.88;
 
 export function layoutTable(width: number, height: number): ILayout {
   // a phone on its side: too short to stack, so the rack goes beside the board
@@ -75,6 +80,15 @@ export function layoutTable(width: number, height: number): ILayout {
 /** The middle of a square, by its row and column on the 7×7 board. */
 export function squareCentre({board, frame, cell}: ILayout, row: number, column: number): IPoint {
   return {x: board.x + frame + (column + 0.5) * cell, y: board.y + frame + (row + 0.5) * cell};
+}
+
+/**
+ * Where a tile sits in a blank, in squares from the middle, and its size. Beside a power or under a
+ * root it is smaller and moved over, leaving room for the ² or the √.
+ */
+export function tileSpot(mod: Mod): {readonly dx: number; readonly dy: number; readonly scale: number} {
+  if (mod === 'root') { return {dx: 0.1, dy: 0.08, scale: 0.77}; }
+  return mod ? {dx: -0.1, dy: 0.08, scale: 0.77} : {dx: 0, dy: 0, scale: 1};
 }
 
 /** The nearest of these points, if it's within reach. Generous, so a drop needn't be exact. */

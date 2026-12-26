@@ -1,11 +1,11 @@
 .board {
   position: absolute;
   border-radius: 14px;
-  background: var(--grain), linear-gradient(160deg, #6f4320, #5f3817 45%, #4d2c10);
+  background: var(--grain), linear-gradient(160deg, #d09a62, var(--wood) 45%, #b27a44);
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.22),
     inset 0 -4px 0 rgb(0 0 0 / 0.3),
-    0 14px 34px rgb(0 0 0 / 0.45);
+    0 12px 28px rgb(80 45 10 / 0.35);
   font-variant-numeric: tabular-nums;
 }
 
@@ -18,24 +18,17 @@
   line-height: 1;
 }
 
-/* Givens: printed flat on the board. */
-.given {
-  background: #efe0bd;
-  color: var(--ink);
-  font-weight: 700;
-}
-
+/* Givens and signs: plain ink on white, so the eye goes to the squares to fill. */
+.given, .op { background: #fffdf8; color: var(--ink); }
+.given { font-weight: 700; }
 .given sup { font-size: 0.6em; line-height: 0; vertical-align: 0.55em; }
 .under-root { padding: 0 1px; border-top: 0.07em solid; }
-
-/* Signs: flat and coloured, like the bonus squares of a word game. */
-.op { color: rgb(45 25 8 / 0.85); font-size: 0.95em; font-weight: 700; transition: background-color 0.2s, color 0.2s; }
-.op--plus { background: #e8c873; }
-.op--minus { background: #9cc3d3; }
-.op--times { background: #c5add6; }
-.op--divide { background: #e6a98a; }
-.op--equals { background: #dccaa0; }
+.op { color: #6d5a48; font-size: 0.95em; font-weight: 600; transition: background-color 0.2s, color 0.2s; }
 .op--bad { background: var(--red); color: #fff; }
+
+.unused { background: #211d1a; }
+/* the other look, from the dev bar */
+.unused-wood .unused { background: none; border-color: transparent; }
 
 /* Blanks: bright wells with the outline of a tile, so they can't be mistaken for the bare wood of unused squares. */
 .well {
@@ -43,32 +36,31 @@
   box-shadow: inset 0 4px 7px rgb(0 0 0 / 0.45);
 }
 
-.well::before {
-  content: '';
+.well-slot {
   position: absolute;
-  inset: 9%;
-  border: max(1.5px, 0.05em) dashed rgb(255 255 255 / 0.75);
+  translate: -50% -50%;
+  border: max(1.5px, 0.05em) dashed rgb(255 255 255 / 0.8);
   border-radius: 14%;
 }
 
-/* Bonus squares keep the dashed outline: they are blanks to fill like any other. */
-.well--x2 { background: #d9791a; }
+.mod-mark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mod-mark path { fill: none; stroke: #fff; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.mod-mark text { fill: #fff; font: 800 42px var(--font-ui); }
+
+.well--x2 { background: #d06c0e; }
 .well--x3 { background: #b8357a; }
-/* it says "points" so ×2 isn't read as part of the equation */
-.well-bonus { color: #fff; font-size: 0.72em; font-weight: 800; text-align: center; }
-.well-bonus small { display: block; margin-top: 0.1em; font-size: 0.58em; font-weight: 700; }
 
 .well--target {
   background: #35b39f;
   box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 14px rgb(245 197 66 / 0.7);
 }
 
-.well--target::before { border-color: var(--gold); }
+.well--target .well-slot { border-color: var(--gold); }
 
 .stud { position: absolute; }
 .stud svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .stud-face { animation: stud-in 0.3s ease-out; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
-.stud-face--open .stud-body { fill: #6d4720; stroke: #3f2409; stroke-width: 1.5; }
+.stud-face--open .stud-body { fill: #5d3a18; stroke: #e0b57c; stroke-width: 1.5; }
 .stud-face--clean .stud-body { fill: var(--gold); stroke: #8d6208; stroke-width: 1; }
 .stud-face--mended .stud-body { fill: #dcb67c; stroke: #6a4115; stroke-width: 1; }
 .stud-face--bad .stud-body { fill: var(--red); stroke: #fff; stroke-width: 1.4; }

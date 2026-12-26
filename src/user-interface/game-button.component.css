@@ -1,7 +1,7 @@
 /* A block with a solid base that sinks when pressed, after hart's candy buttons. */
 .game-button {
-  --face: #f0d9ab;
-  --base: #a9793f;
+  --face: #fffaf0;
+  --base: #c49a64;
   --lip: 4px;
   position: relative;
   display: inline-flex;
@@ -13,7 +13,7 @@
   border: 0;
   border-radius: 11px;
   background: linear-gradient(rgb(255 255 255 / 0.28), transparent 60%), var(--face);
-  box-shadow: 0 var(--lip) 0 var(--base), 0 calc(var(--lip) * 2) 10px rgb(0 0 0 / 0.28);
+  box-shadow: 0 var(--lip) 0 var(--base), 0 calc(var(--lip) * 2) 10px rgb(80 45 10 / 0.25);
   color: var(--ink);
   font: 700 15px/1 var(--font-ui);
   white-space: nowrap;
@@ -31,7 +31,7 @@
 }
 
 .game-button:disabled {
-  filter: grayscale(0.7) brightness(0.68);
+  opacity: 0.5;
   cursor: default;
 }
 

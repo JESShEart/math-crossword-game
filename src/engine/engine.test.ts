@@ -106,7 +106,7 @@ describe('hints', () => {
 });
 
 describe('bonus squares', () => {
-  test('sit on plain blanks that share no line, the same for a seed', () => {
+  test('sit on blanks that share no line, the same for a seed', () => {
     let full = 0;
     for (let seed = 0; seed < 200; seed++) {
       const puzzle = makePuzzle(seed % TIERS.length, seed);
@@ -114,7 +114,6 @@ describe('bonus squares', () => {
       const blanks = bonuses.flatMap((multiplier, blank) => (multiplier > 1 ? [blank] : []));
       const lines = blanks.flatMap((blank) => linesOf(puzzle, blank));
       expect(new Set(lines).size).toBe(lines.length);
-      expect(blanks.every((blank) => !puzzle.mods[puzzle.blanks[blank][0]][puzzle.blanks[blank][1]])).toBe(true);
       expect(blanks.length).toBeGreaterThan(0);
       expect(pickBonuses(puzzle, BONUS_SQUARES)).toEqual(bonuses);
       if (blanks.length === BONUS_SQUARES.length) { full++; }

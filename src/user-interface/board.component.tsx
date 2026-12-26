@@ -3,11 +3,10 @@ import {Mod, MODS, SYMBOLS} from '../engine/equation';
 import {Bonuses} from '../engine/bonus';
 import {IPuzzle} from '../engine/generator';
 import './board.component.css';
-import {ILayout} from './layout';
+import {ILayout, TILE, tileSpot} from './layout';
 import {bonusTip, STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
-const OP_CLASS = {'+': 'plus', '-': 'minus', '*': 'times', '/': 'divide', '=': 'equals'};
 const MOD_NAME = {sq: 'squared', cube: 'cubed', root: 'square root'};
 const MOD_TIP = {
   sq: 'The tile here is squared: 3² = 3 × 3 = 9.',
@@ -18,6 +17,17 @@ const MOD_TIP = {
 function Printed({value, mod}: {value: number; mod: Mod}) {
   if (mod === 'root') { return <span>√<span className='under-root'>{value}</span></span>; }
   return <span>{value}{mod && <sup>{MODS[mod].text}</sup>}</span>;
+}
+
+/** The √ or the small ² beside the tile. Drawn in the square, so it reads as √49 or 7² once a tile is there. */
+function ModMark({mod}: {mod: NonNullable<Mod>}) {
+  return (
+    <svg className='mod-mark' viewBox='0 0 100 100'>
+      {mod === 'root'
+        ? <path d='M3 62 10 57 17 90 23 15H96'/>
+        : <text x='86' y='37' textAnchor='middle'>{mod === 'sq' ? 2 : 3}</text>}
+    </svg>
+  );
 }
 
 const STAR = 'M0-11 3-6.2 8.6-6.9 6.9-1.5 10.7 2.6 5.4 4.3 4.6 9.8 0 6.8-4.6 9.8-5.4 4.3'
@@ -57,12 +67,12 @@ function Board({puzzle, bonuses, layout, looks, target}: IProps) {
     const column = k % 7;
     const [i, j] = [row >> 1, column >> 1];
     const style = place(row, column);
-    if (row % 2 && column % 2) { return null; }
+    if (row % 2 && column % 2) { return <div key={k} className='square unused' style={style}/>; }
     if (row % 2 || column % 2) {
       const line = row % 2 ? 4 + j : i;
       const op = row % 2 ? puzzle.colOps[j][i] : puzzle.rowOps[i][j];
       return (
-        <div key={k} className={`square op op--${OP_CLASS[op]} ${looks[line] === 'bad' ? 'op--bad' : ''}`} style={style}>
+        <div key={k} className={`square op ${looks[line] === 'bad' ? 'op--bad' : ''}`} style={style}>
           {SYMBOLS[op]}
         </div>
       );
@@ -74,14 +84,20 @@ function Board({puzzle, bonuses, layout, looks, target}: IProps) {
     }
     const blank = puzzle.blanks.findIndex(([a, b]) => a === i && b === j);
     const bonus = bonuses[blank];
-    const name = mod ? `, ${MOD_NAME[mod]}` : bonus > 1 ? `, times ${bonus} bonus` : '';
-    const about = mod ? tip(MOD_TIP[mod]) : bonus > 1 ? tip(bonusTip(bonus)) : {};
+    const name = `Blank${mod ? `, ${MOD_NAME[mod]}` : ''}${bonus > 1 ? `, times ${bonus} bonus` : ''}`;
+    const about = [mod && MOD_TIP[mod], bonus > 1 && bonusTip(bonus)].filter(Boolean).join(' ');
+    const spot = tileSpot(mod);
+    const side = cell * TILE * spot.scale;
     return (
       <div
         key={k} className={`square well ${bonus > 1 ? `well--x${bonus}` : ''} ${target === blank ? 'well--target' : ''}`}
-        style={style} data-blank={blank} role='img' aria-label={`Blank${name}`} {...about}
+        style={style} role='img' aria-label={name} {...(about ? tip(about) : {})}
       >
-        {bonus > 1 && <span className='well-bonus'>×{bonus}<small>points</small></span>}
+        {mod && <ModMark mod={mod}/>}
+        <div
+          className='well-slot' data-blank={blank}
+          style={{left: `${50 + spot.dx * 100}%`, top: `${50 + spot.dy * 100}%`, width: side, height: side}}
+        />
       </div>
     );
   });

@@ -18,11 +18,13 @@ function firstBoard() {
 
 export default function App() {
   const [puzzle, setPuzzle] = useState(firstBoard);
+  // for comparing looks: unused squares as bare wood instead of black
+  const [unusedWood, setUnusedWood] = useState(params.get('unused') === 'wood');
   const bonuses = useMemo(() => pickBonuses(puzzle, BONUS_SQUARES), [puzzle]);
   const open = (tier: number) => setPuzzle(makePuzzle(tier, newSeed()));
 
   return (
-    <div className='app'>
+    <div className={`app ${unusedWood ? 'unused-wood' : ''}`}>
       <Game
         key={`${puzzle.tier}-${puzzle.seed}`}
         puzzle={puzzle}
@@ -40,6 +42,7 @@ export default function App() {
               {index + 1}
             </GameButton>
           ))}
+          <GameButton size='small' onClick={() => setUnusedWood(!unusedWood)}>Unused: {unusedWood ? 'wood' : 'black'}</GameButton>
           <span>seed {puzzle.seed}</span>
         </div>
       )}

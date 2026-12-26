@@ -43,7 +43,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 
 ## Scoring
 - Board score = equations + clean bonuses + bonus squares + time bonus. The time bonus shrinks as time passes but never reaches 0, so time never subtracts points and a hint always costs something. There are no points for unused hints.
-- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, but only for lines kept clean. No two share a line, and none sits on a power or root. They keep the blanks' dashed outline and say "points", so ×2 isn't read as part of the equation. Under a tile, a small badge remains, crossed out once neither line can pay.
+- **Bonus squares** (`src/engine/bonus.ts`): two blanks on each board, a ×2 and a ×3, multiply all the points of the two equations through them, but only for lines kept clean. No two share a line. They can sit on a power or root. Each has its own color and a jagged white sticker saying ×2 or ×3, so it isn't read as part of the equation. When a tile lands, the sticker shrinks into the corner; it is crossed out once neither line can pay.
 - Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
@@ -88,10 +88,12 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
-- **Four kinds of square, distinct at a glance:** givens are printed flat into the board, blanks are bright teal wells with a dashed tile outline ("a tile goes here"), unused squares are bare dark wood, and played tiles are raised, lighter wood with a shadow.
+- **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are bright teal wells with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's (`?dev` can switch them to bare wood; Jesse is deciding), and played tiles are raised, lighter wood with a shadow.
 - **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Undo, Recall, Hint and Pause. Double-tap zooms on phones.
 - **Drag:** the tile lifts, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
-- **Signs** have a colour each. The signs of an invalid line turn red, which shows its direction.
+- **Color** is saved for what matters: the page is warm cream, the wood mid-brown, and the signs of an invalid line turn red, which shows its direction.
+- **Powers and roots** are drawn into the square, with a smaller tile beside or under them, so a filled square reads as √49 or 7².
+- **Rack:** tiles can be dragged into any order, and the others make room.
 - **Sound:** satisfying wood clacks, synthesized with Web Audio, with a mute. Jesse judges them by ear; recorded samples may replace them.
 - Respect reduced motion.
 

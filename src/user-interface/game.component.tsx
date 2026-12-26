@@ -1,7 +1,6 @@
 import {PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {isSolved, linesOf, lineStates} from '../engine/board';
 import {Bonuses} from '../engine/bonus';
-import {MODS} from '../engine/equation';
 import {GameAction, gameReducer, IGame, newGame, scoreGame} from '../engine/game';
 import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
@@ -11,16 +10,16 @@ import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
 import GameButton from './game-button.component';
 import './game.component.css';
-import {inside, IPoint, layoutTable, nearest, squareCentre} from './layout';
+import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
 import {reducedMotion} from './motion';
+import {fullRack, moveToSlot, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
 import ScorePanel from './score-panel.component';
 import {isMuted, setMuted, sounds} from './sound';
 import {studLook} from './studs';
+import Sticker from './sticker.component';
 import {tip} from './tooltip';
 
-/** A tile's side, as a share of its square. */
-const TILE = 0.88;
 /** How close to a blank a tile must be let go, in squares. */
 const REACH = 0.8;
 /** How long a hint's cost flies to the clock. Clashing tiles are back in the rack by then too. */
@@ -71,6 +70,7 @@ interface IProps {
 /** One board, from first tile to score. Give it a new key for each board. */
 export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps) {
   const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed, bonuses));
+  const [rack, setRack] = useState(() => fullRack(puzzle.tiles.length));
   const [drag, setDrag] = useState<IDrag>();
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -118,7 +118,12 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   }, []);
 
   const layout = useMemo(() => layoutTable(size.width, size.height), [size]);
-  const blanks = useMemo(() => puzzle.blanks.map(([i, j]) => squareCentre(layout, i * 2, j * 2)), [layout, puzzle]);
+  /** The middle and size of a tile on each blank. */
+  const blanks = useMemo(() => puzzle.blanks.map(([i, j]) => {
+    const {dx, dy, scale} = tileSpot(puzzle.mods[i][j]);
+    const centre = squareCentre(layout, i * 2, j * 2);
+    return {x: centre.x + dx * layout.cell, y: centre.y + dy * layout.cell, scale};
+  }), [layout, puzzle]);
   const later = (run: () => void, ms: number) => { timers.current.push(window.setTimeout(run, ms)); };
 
   /** Moves the game on, with the sounds that go with the change. */
@@ -126,6 +131,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     const next = gameReducer(from, action);
     if (next === from) { return from; }
     setGame(next);
+    setRack((before) => syncRack(before, next.placement));
     const before = lineStates(puzzle, from.placement);
     const after = lineStates(puzzle, next.placement);
     const became = (state: string) => after.some((s, line) => s === state && before[line] !== state);
@@ -146,6 +152,10 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
     return blank !== undefined && !game.pinned.includes(blank) ? blank : undefined;
   };
   const target = drag && targetFor(drag.at);
+  const slotFor = (at: IPoint) => (inside(layout.rack, at) ? nearest(layout.slots, at, Infinity) : undefined);
+  // over the rack, the other tiles make room to show where this one would go
+  const slot = drag && target === undefined ? slotFor(drag.at) : undefined;
+  const shownRack = drag && slot !== undefined ? moveToSlot(rack, drag.tile, slot) : rack;
 
   const pointerSpot = (e: PointerEvent): IPoint => {
     const rect = tableRef.current!.getBoundingClientRect();
@@ -153,7 +163,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
   };
   const homeOf = (tile: number): IPoint => {
     const blank = game.placement.indexOf(tile);
-    return blank < 0 ? layout.slots[tile] : blanks[blank];
+    return blank < 0 ? layout.slots[shownRack.slots.indexOf(tile)] : blanks[blank];
   };
 
   const onDown = (e: PointerEvent<HTMLElement>, tile: number) => {
@@ -185,8 +195,12 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
       act({type: 'place', tile, blank});
     } else {
       sounds.rack();
+      const to = slotFor(at) ?? slotFor(pointer);
       // anywhere else, the tile just goes back where it came from
-      if (inside(layout.rack, at) || inside(layout.rack, pointer)) { act({type: 'return', tile}); }
+      if (to !== undefined && !hinting) {
+        act({type: 'return', tile});
+        setRack((before) => moveToSlot(before, tile, to));
+      }
     }
   };
 
@@ -265,7 +279,7 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
               const held = drag?.tile === tile;
               const blank = game.placement.indexOf(tile);
               const at = held ? drag.at : homeOf(tile);
-              const scale = held ? 1.14 : blank < 0 ? layout.slotSize / layout.cell : 1;
+              const scale = held ? 1.14 : blank < 0 ? layout.slotSize / layout.cell : blanks[blank].scale;
               const pinned = blank >= 0 && game.pinned.includes(blank);
               return (
                 <div
@@ -283,37 +297,14 @@ export default function Game({puzzle, hintsAllowed, bonuses, onNewBoard}: IProps
                 </div>
               );
             })}
-            {puzzle.blanks.map(([i, j], blank) => {
-              const mod = puzzle.mods[i][j];
-              // over the tiles, so the mark still shows on a filled square
-              return mod && (
-                <div
-                  key={blank} className={`mark mark--${mod}`}
-                  style={{
-                    left: blanks[blank].x + layout.cell * (mod === 'root' ? -0.33 : 0.33), top: blanks[blank].y - layout.cell * 0.31,
-                    width: layout.cell * 0.36, height: layout.cell * 0.36, fontSize: layout.cell * (mod === 'root' ? 0.26 : 0.36),
-                  }}
-                >
-                  {MODS[mod].text}
-                </div>
-              );
-            })}
-            {bonuses.map((bonus, blank) => {
-              if (bonus === 1 || game.placement[blank] === null) { return null; }
-              // once a tile covers the square, a small badge keeps showing it, crossed out when it can't pay any more
-              const lost = linesOf(puzzle, blank).every((line) => game.spoiled[line]);
-              return (
-                <div
-                  key={blank} className={`mark mark--x${bonus} ${lost ? 'mark--lost' : ''}`}
-                  style={{
-                    left: blanks[blank].x - layout.cell * 0.31, top: blanks[blank].y + layout.cell * 0.32,
-                    width: layout.cell * 0.38, height: layout.cell * 0.3, fontSize: layout.cell * 0.23,
-                  }}
-                >
-                  ×{bonus}
-                </div>
-              );
-            })}
+            {bonuses.map((bonus, blank) => bonus > 1 && (
+              <Sticker
+                key={blank} bonus={bonus} covered={game.placement[blank] !== null}
+                lost={linesOf(puzzle, blank).every((line) => game.spoiled[line])}
+                slot={blanks[blank]} corner={squareCentre(layout, puzzle.blanks[blank][0] * 2, puzzle.blanks[blank][1] * 2)}
+                cell={layout.cell}
+              />
+            ))}
             <div className='actions' style={box(layout.actions)}>
               <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
               <GameButton onClick={onRecall} disabled={hinting || solved || !loose}>Recall</GameButton>

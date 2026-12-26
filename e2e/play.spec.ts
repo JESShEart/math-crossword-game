@@ -46,6 +46,7 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
     await expectOnBlank(page, tile!, blank);
   }
   await expect(page.locator('[data-look="clean"]')).toHaveCount(8);
+  await page.waitForTimeout(400);
   await page.screenshot({path: 'test-results/solved.png'});
   await expect(page.getByRole('dialog')).toContainText('8 solved clean');
   await page.screenshot({path: 'test-results/tallying.png'});
@@ -74,6 +75,22 @@ test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
   await page.getByRole('button', {name: 'Recall'}).click();
   await expect(page.getByRole('button', {name: 'Recall'})).toBeDisabled();
   await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
+});
+
+test('tiles can be rearranged on the rack', async ({page}) => {
+  await open(page);
+  const x = async (tile: number) => (await middle(page, `[data-tile="${tile}"]`)).x;
+  const spots = [await x(0), await x(1), await x(2), await x(3)];
+  await drag(page, 0, await middle(page, '[data-tile="3"]'));
+  for (const [tile, spot] of [[1, 0], [2, 1], [3, 2], [0, 3]]) {
+    await expect.poll(async () => Math.abs(await x(tile) - spots[spot])).toBeLessThan(2);
+  }
+  // a tile from the board can go to any place on the rack too
+  await dragToBlank(page, 5, 0);
+  await drag(page, 5, {x: spots[0], y: (await middle(page, '[data-tile="1"]')).y});
+  for (const [tile, spot] of [[5, 0], [1, 1], [2, 2], [3, 3]]) {
+    await expect.poll(async () => Math.abs(await x(tile) - spots[spot])).toBeLessThan(2);
+  }
 });
 
 test('a line that does not add up is marked, and stays spoiled once mended', async ({page}) => {
@@ -153,5 +170,8 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
     await page.mouse.move(1, 1);
     await page.waitForTimeout(350);
     await page.screenshot({path: `test-results/${name}.png`});
+    await page.goto(`/?tier=8&seed=${SEED}&unused=wood`);
+    await expect(tileAt(page, 0)).toBeVisible();
+    await page.screenshot({path: `test-results/${name}-wood.png`});
   });
 }
