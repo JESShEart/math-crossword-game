@@ -1,4 +1,4 @@
-import {ReactNode, useEffect, useRef} from 'react';
+import {ReactNode, RefObject, useEffect, useRef} from 'react';
 import './clipboard.component.css';
 import {sounds} from './sound';
 import {useModal} from './useModal';
@@ -12,15 +12,34 @@ interface IProps {
   readonly onPointerDown?: () => void;
   /** Drawn above the text. Decoration only: the text has to say it all. Left out where there's no room. */
   readonly picture?: ReactNode;
+  /** The button focus starts on. Defaults to the first. */
+  readonly initialFocus?: RefObject<HTMLElement | null>;
   /** Always at the foot of the sheet. */
   readonly buttons: ReactNode;
   readonly children: ReactNode;
 }
 
+/** The metal clip at the top. */
+export function Clip() {
+  return (
+    <svg className='clipboard-clip' viewBox='0 0 140 52' aria-hidden>
+      <defs>
+        <linearGradient id='clip-metal' x2='0' y2='1'>
+          <stop stopColor='#f4f5f6'/><stop offset='.45' stopColor='#b9bec3'/><stop offset='1' stopColor='#858b91'/>
+        </linearGradient>
+      </defs>
+      <path d='M48 24C48 8 58 2 70 2S92 8 92 24Z' fill='url(#clip-metal)' stroke='#6b7177'/>
+      <circle cx='70' cy='14' r='5' fill='#8a5a2c' stroke='#6b7177'/>
+      <rect x='6' y='21' width='128' height='28' rx='6' fill='url(#clip-metal)' stroke='#6b7177'/>
+      <path d='M12 27H128' stroke='#fff' strokeOpacity='.8' strokeWidth='2'/>
+    </svg>
+  );
+}
+
 /** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it, at the same size. */
-export default function Clipboard({title, label, onClose, onPointerDown, picture, buttons, children}: IProps) {
+export default function Clipboard({title, label, onClose, onPointerDown, picture, initialFocus, buttons, children}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
-  useModal(ref, {onClose, quiet: true});
+  useModal(ref, {onClose, initialFocus, quiet: true});
   useEffect(() => {
     // leaving the page pauses the game, and that should be silent
     if (!document.hidden) { sounds.paper(); }
@@ -28,17 +47,7 @@ export default function Clipboard({title, label, onClose, onPointerDown, picture
   return (
     <div ref={ref} className='clipboard-backdrop'>
       <section className='clipboard' role='dialog' aria-modal aria-label={label} onPointerDown={onPointerDown}>
-        <svg className='clipboard-clip' viewBox='0 0 140 52' aria-hidden>
-          <defs>
-            <linearGradient id='clip-metal' x2='0' y2='1'>
-              <stop stopColor='#f4f5f6'/><stop offset='.45' stopColor='#b9bec3'/><stop offset='1' stopColor='#858b91'/>
-            </linearGradient>
-          </defs>
-          <path d='M48 24C48 8 58 2 70 2S92 8 92 24Z' fill='url(#clip-metal)' stroke='#6b7177'/>
-          <circle cx='70' cy='14' r='5' fill='#8a5a2c' stroke='#6b7177'/>
-          <rect x='6' y='21' width='128' height='28' rx='6' fill='url(#clip-metal)' stroke='#6b7177'/>
-          <path d='M12 27H128' stroke='#fff' strokeOpacity='.8' strokeWidth='2'/>
-        </svg>
+        <Clip/>
         <div className='clipboard-paper'>
           <h2>{title}</h2>
           <div className='clipboard-body'>

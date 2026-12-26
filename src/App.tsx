@@ -1,78 +1,157 @@
-import {CSSProperties, useState} from 'react';
+import {CSSProperties, useCallback, useState} from 'react';
+import {emptyPlacement} from './engine/board';
+import {newGame} from './engine/game';
+import {findSolutions} from './engine/hint';
+import {cashIn, IProfile, newProfile} from './engine/profile';
 import {newSeed} from './engine/random';
-import {clearBoard, nextBoard, runTotal, startRun} from './engine/run';
+import {clearBoard, isCleared, nextBoard, runTotal, startRun} from './engine/run';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
-import GameButton from './user-interface/game-button.component';
+import {IProgress, ISession, loadProfile, loadRun, saveProfile, saveRun} from './save';
+import DevBar from './user-interface/dev-bar.component';
 import Game from './user-interface/game.component';
-import RunPanel from './user-interface/run-panel.component';
+import HomeScreen from './user-interface/home-screen.component';
+import {fullRack, syncRack} from './user-interface/rack';
 import {nextTableTop, TABLE_TOPS} from './user-interface/tableTops';
+import TitleScreen from './user-interface/title-screen.component';
 import TooltipLayer from './user-interface/tooltip.component';
 
-/** ?tier=1 to 8, ?board=1 to 5 and ?seed=<number> open a given board; ?dev shows pickers for the tier and board. */
+/**
+ * ?tier=1 to 8, ?board=1 to 5 and ?seed=<number> open a given board, for a look or a test: it isn't
+ * saved and earns nothing, so it can't disturb the player's own run. ?dev shows the developer bar.
+ */
 const params = new URLSearchParams(window.location.search);
+const LINKED = ['tier', 'board', 'seed'].some((name) => params.has(name));
 
 /** A number counted from 1 in the address, as an index into a list of this length. */
 const indexParam = (name: string, length: number) => Math.min(Math.max(Math.trunc(Number(params.get(name))) || 1, 1), length) - 1;
 
-function firstRun() {
+function linkedRun(): ISession {
   const seed = params.get('seed');
-  return startRun(
+  const run = startRun(
     indexParam('tier', TIERS.length), seed !== null && Number.isFinite(Number(seed)) ? Number(seed) : newSeed(),
     indexParam('board', RUN_BOARDS.length),
   );
+  return {run, table: nextTableTop()};
 }
 
+type Screen = 'title' | 'home' | 'game';
+
 export default function App() {
-  const [run, setRun] = useState(firstRun);
-  /** Whether the run is finished, and its panel is showing. */
-  const [over, setOver] = useState(false);
-  const [table, setTable] = useState(() => nextTableTop());
+  const [profile, setProfile] = useState(loadProfile);
+  /** The run in play, or waiting to be resumed or collected. */
+  const [session, setSession] = useState(() => (LINKED ? linkedRun() : loadRun()));
+  /** Whether the run is the player's own, and so is saved and earns XP. */
+  const [counts, setCounts] = useState(!LINKED);
+  const [screen, setScreen] = useState<Screen>(LINKED ? 'game' : 'title');
+  /** Whether the player chose to finish the run. */
+  const [ended, setEnded] = useState(false);
+  const [table, setTable] = useState(() => (session && session.table in TABLE_TOPS ? session.table : nextTableTop()));
+  /** Changes to start a screen afresh. */
+  const [visit, setVisit] = useState(0);
   const top = TABLE_TOPS[table];
-  const {puzzle, board} = run;
-  const start = (tier: number, first = 0) => {
-    setRun(startRun(tier, newSeed(), first));
-    setOver(false);
-    setTable(nextTableTop(table));
+  const run = session?.run;
+
+  const keep = (next: ISession | undefined, own = counts) => {
+    setSession(next);
+    if (own) { saveRun(next); }
+  };
+  const play = (next: ISession, own = counts) => {
+    keep(next, own);
+    setCounts(own);
+    setTable(next.table);
+    setEnded(false);
+    setVisit(visit + 1);
+    setScreen('game');
+  };
+  const start = (tier: number, board = 0, seed = newSeed()) => play({run: startRun(tier, seed, board), table: nextTableTop(table)}, true);
+  const save = useCallback((progress: IProgress) => {
+    if (counts && run) { saveRun({run, table, progress}); }
+  }, [counts, run, table]);
+
+  /** From a board opened by the address, back to the player's own run, if there is one. */
+  const leaveLinked = () => {
+    setSession(loadRun());
+    setCounts(true);
+  };
+  const goHome = (progress?: IProgress, finished = false) => {
+    if (!counts && !finished) {
+      leaveLinked();
+    } else if (run) { keep({run, table, progress}); }
+    setEnded(finished);
+    setVisit(visit + 1);
+    setScreen('home');
+  };
+  const resume = () => {
+    if (!session) { return; }
+    // closed on its scorecard, so on to the next one
+    play(isCleared(session.run) ? {run: nextBoard(session.run), table} : session);
+  };
+  const changeProfile = (next: IProfile) => {
+    setProfile(next);
+    saveProfile(next);
+  };
+  const collect = () => {
+    if (counts && run) {
+      changeProfile(cashIn(profile, run.puzzle.tier, run.results));
+      keep(undefined);
+    } else { leaveLinked(); }
+    setEnded(false);
+  };
+
+  /** Fills all but the last square, for testing. */
+  const fillBoard = () => {
+    if (!run) { return; }
+    const {puzzle, bonuses, board} = run;
+    const placement = findSolutions(puzzle, emptyPlacement(puzzle))[0].map((tile, blank, all) => (blank < all.length - 1 ? tile : null));
+    const {history, pinned, spoiled, hintsUsed} = newGame(puzzle, RUN_BOARDS[board].hints, bonuses);
+    const rack = syncRack(fullRack(puzzle.tiles.length), placement);
+    // without this board's result, in case it was already solved
+    const results = run.results.filter((result) => result.board < board);
+    play({run: {...run, results}, table, progress: {placement, history, pinned, spoiled, hintsUsed, rack, seconds: 0}});
   };
 
   return (
     <div className={`app table--${top.kind}`} style={{'--table': top.color, '--check': top.check} as CSSProperties}>
-      {over ? <RunPanel results={run.results} onNewRun={() => start(puzzle.tier)}/> : (
+      {screen === 'title' && <TitleScreen onPlay={() => setScreen('home')}/>}
+      {screen === 'home' && (
+        <HomeScreen
+          key={`home ${visit}`} profile={profile} run={run} ended={ended} counts={counts}
+          onPlay={start} onResume={resume} onCollect={collect}
+        />
+      )}
+      {screen === 'game' && session && run && (
         <Game
-          key={`${puzzle.tier}-${puzzle.seed}-${board}`}
-          puzzle={puzzle}
-          board={board}
+          key={`${run.puzzle.tier}-${run.puzzle.seed}-${run.board}-${visit}`}
+          puzzle={run.puzzle}
+          board={run.board}
           bonuses={run.bonuses}
-          earlier={runTotal(run.results)}
-          onNext={(score) => setRun(nextBoard(clearBoard(run, score)))}
-          onFinish={(score) => {
-            setRun(clearBoard(run, score));
-            setOver(true);
-          }}
+          earlier={runTotal(run.results.filter(({board}) => board < run.board))}
+          progress={session.progress}
+          onSave={save}
+          onSolved={(score) => keep({run: clearBoard(run, score), table})}
+          onNext={() => keep({run: nextBoard(run), table})}
+          onFinish={() => goHome(undefined, true)}
+          onHome={goHome}
         />
       )}
       {params.has('dev') && (
-        <div className='dev-bar'>
-          <span>Tier</span>
-          {TIERS.map((tier, index) => (
-            <GameButton
-              key={tier.name} size='small' aria-pressed={index === puzzle.tier} aria-label={tier.name} onClick={() => start(index)}
-            >
-              {index + 1}
-            </GameButton>
-          ))}
-          <span>Board</span>
-          {RUN_BOARDS.map((_, index) => (
-            <GameButton
-              key={index} size='small' aria-pressed={index === board} aria-label={`Board ${index + 1}`}
-              onClick={() => start(puzzle.tier, index)}
-            >
-              {index + 1}
-            </GameButton>
-          ))}
-          <GameButton size='small' onClick={() => setTable((table + 1) % TABLE_TOPS.length)}>Table: {top.name}</GameButton>
-          <span>seed {puzzle.seed}</span>
-        </div>
+        <DevBar
+          xp={profile.xp} run={screen === 'game' ? run : undefined} table={table}
+          onStart={start} onFill={fillBoard} onTable={() => setTable((table + 1) % TABLE_TOPS.length)}
+          onXp={(xp) => {
+            changeProfile({...profile, xp});
+            // home starts afresh, but a board in play is left alone
+            if (screen === 'home') { setVisit(visit + 1); }
+          }}
+          onReset={() => {
+            changeProfile(newProfile());
+            setSession(undefined);
+            saveRun(undefined);
+            setCounts(true);
+            setVisit(visit + 1);
+            setScreen('title');
+          }}
+        />
       )}
       <TooltipLayer />
     </div>

@@ -14,7 +14,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - XP already earned is never taken away.
 
 ## Commands
-- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8`, `?board=1`–`5` (its place in a run) and `?seed=<n>` open a given board; `?dev` shows pickers for the tier and board.
+- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8`, `?board=1`–`5` (its place in a run) and `?seed=<n>` open a given board, which isn't saved and earns no XP; `?dev` shows the developer bar, whose runs do count.
 - `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e` (uses the installed Chrome; saves screenshots in `test-results/`, so look at them after visual changes). They don't depend on each other, so run them in parallel.
 - `npm run build`: a static folder in `dist/`.
 
@@ -22,6 +22,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 
 ## Code
 - `src/engine`: the rules, in plain TypeScript with no React or DOM, unit tested. All point values, hint costs and tiers are in `tuning.ts`.
+- `src/save.ts`: what goes in localStorage. `App.tsx` decides which screen shows, and holds the profile and the run.
 - `src/user-interface`: React components (`name.component.tsx` with its `.css`) and helpers.
 - The conventions come from Jesse's other projects, mainly `../rogue-like-deck-builder` (Dawnward), then `../hart` and `../visual-novel`. Look there for a pattern before inventing one.
 - `layout.ts` works out where everything goes, and tiles are absolutely positioned from it, so any move (drop, undo, recall, hint) slides by itself. Move a tile by changing the game state, never by animating it directly.

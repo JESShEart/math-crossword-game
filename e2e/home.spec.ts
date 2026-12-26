@@ -1,0 +1,195 @@
+import {expect, Page, test} from '@playwright/test';
+import {emptyPlacement} from '../src/engine/board';
+import {findSolutions} from '../src/engine/hint';
+import {IProfile, newProfile} from '../src/engine/profile';
+import {clearBoard, IRun, nextBoard, startRun} from '../src/engine/run';
+import {IProgress, packRun} from '../src/save';
+import {fullRack, syncRack} from '../src/user-interface/rack';
+
+const SCORE = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, time: 250, total: 1000};
+const SIZES = [['desktop', 1280, 800], ['phone', 390, 844], ['small-phone', 360, 640], ['sideways', 844, 390]] as const;
+
+/** Puts a profile and a run in storage, once, as if left from an earlier visit. */
+async function visit(page: Page, {profile, run, progress}: {profile?: IProfile; run?: IRun; progress?: IProgress}) {
+  await page.goto('/');
+  await page.evaluate(([savedProfile, savedRun]) => {
+    if (savedProfile) { localStorage.setItem('cross-my-math/profile', savedProfile); }
+    if (savedRun) { localStorage.setItem('cross-my-math/run', savedRun); }
+  }, [profile && JSON.stringify(profile), run && packRun({run, table: 5, progress})]);
+  await page.reload();
+}
+/** A board with all but its last square filled. */
+function almost(run: IRun) {
+  const solution = findSolutions(run.puzzle, emptyPlacement(run.puzzle))[0] as number[];
+  const placement = solution.map((tile, blank) => (blank < 7 ? tile : null));
+  const progress: IProgress = {
+    placement, history: [], pinned: [], spoiled: placement.map(() => false), hintsUsed: 0,
+    rack: syncRack(fullRack(8), placement), seconds: 75,
+  };
+  return {progress, last: solution[7]};
+}
+async function middle(page: Page, selector: string) {
+  const box = (await page.locator(selector).boundingBox())!;
+  return [box.x + box.width / 2, box.y + box.height / 2] as const;
+}
+async function drag(page: Page, tile: number, blank: number) {
+  await page.waitForTimeout(350);
+  await page.mouse.move(...await middle(page, `[data-tile="${tile}"]`));
+  await page.mouse.down();
+  await page.mouse.move(...await middle(page, `[data-blank="${blank}"]`), {steps: 3});
+  await page.mouse.up();
+}
+const press = (page: Page, name: string) => page.getByRole('button', {name, exact: true}).click();
+const saved = (page: Page, key: string) => page.evaluate((name) => (
+  JSON.parse(localStorage.getItem(`cross-my-math/${name}`) ?? 'null')
+), key);
+
+test('a new player: title, home with one tier open, and a run that waits for them', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', {name: 'Cross My Math'})).toBeVisible();
+  await press(page, 'Play');
+  await expect(page.locator('.tier--locked')).toHaveCount(7);
+  await press(page, 'Play Numbers to 10');
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await drag(page, 2, 3);
+  await page.waitForTimeout(350);
+  const at = await middle(page, '[data-tile="2"]');
+  const table = await page.locator('.app').getAttribute('style');
+  await page.reload();
+  await press(page, 'Play');
+  const offer = page.getByRole('dialog', {name: 'Run in progress'});
+  await expect(offer).toContainText('Board 1 of 5');
+  await expect(offer).toContainText('earns no XP');
+  await page.keyboard.press('Escape'); // it has to be answered
+  await expect(offer).toBeVisible();
+  await press(page, 'Resume');
+  await expect(page.locator('.tile--placed')).toHaveCount(1);
+  expect(await middle(page, '[data-tile="2"]')).toEqual(at);
+  expect(await page.locator('.app').getAttribute('style')).toBe(table);
+  // home from the pause panel, then end the run
+  await press(page, 'Pause');
+  await press(page, 'Home');
+  await press(page, 'End run');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await saved(page, 'run')).toBeNull();
+  expect((await saved(page, 'profile')).xp).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('a board closed on its scorecard is kept, and the run goes on from the next', async ({page}) => {
+  const run = startRun(0, 7);
+  const {progress, last} = almost(run);
+  await visit(page, {run, progress});
+  await press(page, 'Play');
+  await press(page, 'Resume');
+  await expect(page.getByRole('timer')).toHaveText(/^1:1\d$/); // the clock goes on from where it was
+  await drag(page, last, 7);
+  await expect.poll(async () => (await saved(page, 'run')).results.length).toBe(1); // at once, before the scorecard
+  const {points} = (await saved(page, 'run')).results[0];
+  await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
+  await expect(page.locator('.score-total dd')).toHaveText(String(points));
+  await page.reload();
+  await press(page, 'Play');
+  await expect(page.getByRole('dialog')).toContainText('Board 2 of 5');
+  await page.waitForTimeout(450);
+  await page.screenshot({path: 'test-results/home-resume.png'});
+  await press(page, 'Resume');
+  await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', /^Board 2 of 5/);
+  await expect(page.locator('.tile--placed')).toHaveCount(0);
+});
+
+test('finishing a run collects its XP, goes up two levels, and opens two tiers', async ({page}) => {
+  test.setTimeout(40_000);
+  let run = startRun(0, 7);
+  // 230 XP or so: enough to pass level 3
+  for (let k = 0; k < 4; k++) { run = nextBoard(clearBoard(run, {...SCORE, total: 3500})); }
+  const {progress, last} = almost(run);
+  await visit(page, {profile: {...newProfile(), xp: 70}, run, progress});
+  await press(page, 'Play');
+  await press(page, 'Resume');
+  await drag(page, last, 7);
+  await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
+  await press(page, 'See your run');
+  await expect(page.getByRole('dialog', {name: 'Run finished'})).toContainText('Gold medal');
+  await page.waitForTimeout(700);
+  await page.screenshot({path: 'test-results/home-run-panel.png'});
+  await press(page, 'Collect XP');
+  for (const [level, tier] of [[2, 'Numbers to 10, powers and roots'], [3, 'Numbers to 25']] as const) {
+    const panel = page.getByRole('dialog', {name: `Level ${level}`});
+    await expect(panel).toContainText(tier);
+    await expect(page.locator('.tier--new')).toHaveCount(level - 2);
+    await page.waitForTimeout(1200);
+    await page.screenshot({path: `test-results/level-${level}.png`});
+    await press(page, 'Got it');
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.tier--new')).toHaveCount(2);
+  await expect(page.locator('.tier--locked')).toHaveCount(5);
+  await expect(page.locator('.tier-best')).toHaveCount(1);
+  await page.waitForTimeout(1600);
+  await page.screenshot({path: 'test-results/home-unlocked.png'});
+  // collected once only
+  const {xp} = await saved(page, 'profile');
+  await page.reload();
+  await press(page, 'Play');
+  await expect(page.getByRole('heading', {name: 'Level 3'})).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect((await saved(page, 'profile')).xp).toBe(xp);
+});
+
+test('a finished run closed before its XP was collected still pays', async ({page}) => {
+  let run = clearBoard(startRun(0, 7), SCORE);
+  for (let k = 0; k < 4; k++) { run = clearBoard(nextBoard(run), SCORE); }
+  await visit(page, {run});
+  await press(page, 'Play');
+  await press(page, 'Collect XP');
+  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(75);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '94');
+});
+
+test('an address with a board in it leaves the saved run alone', async ({page}) => {
+  const run = nextBoard(clearBoard(startRun(0, 7), SCORE));
+  await visit(page, {run});
+  const before = await saved(page, 'run');
+  await page.goto('/?tier=3&seed=5');
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await press(page, 'Pause');
+  await press(page, 'Home');
+  await expect(page.getByRole('dialog')).toContainText('Board 2 of 5');
+  expect(await saved(page, 'run')).toEqual(before);
+});
+
+test('the developer bar fills a board and sets XP', async ({page}) => {
+  await page.goto('/?dev');
+  await press(page, 'Play');
+  await press(page, 'Unlock all');
+  await expect(page.locator('.tier--locked')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Numbers to 50', exact: true}).click();
+  await press(page, 'Fill all but one');
+  await expect(page.locator('.tile--placed')).toHaveCount(7);
+});
+
+const best = (['gold', 'silver', 'bronze', 'gold', null, null, null, null] as const).map((medal, k) => (
+  medal && {score: 11234 - k * 1000, medal}
+));
+for (const [name, width, height] of SIZES) {
+  test(`title and home fit ${name}`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    await visit(page, {profile: {xp: 1300, best}});
+    await expect(page.getByRole('button', {name: 'Play', exact: true})).toBeInViewport({ratio: 1});
+    await expect(page.locator('.title-board')).toBeInViewport({ratio: 1});
+    await page.waitForTimeout(1200);
+    await page.screenshot({path: `test-results/title-${name}.png`});
+    await press(page, 'Play');
+    await expect(page.locator('.badge')).toBeInViewport({ratio: 1});
+    const paper = page.locator('.home-paper');
+    expect(await paper.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    if (name === 'desktop' || name === 'phone') { expect(await paper.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0); }
+    await page.waitForTimeout(300);
+    await page.screenshot({path: `test-results/home-${name}.png`});
+    await page.locator('.tier').last().scrollIntoViewIfNeeded();
+    await expect(page.locator('.tier').last()).toBeInViewport({ratio: 0.95});
+  });
+}

@@ -59,4 +59,6 @@
 .game-button--small { --lip: 3px; min-height: 30px; padding: 0 10px; font-size: 13px; }
 .game-button--small:active:not(:disabled), .game-button--small[aria-pressed='true'] { --lip: 0px; transform: translateY(2px); }
 
+.game-button--large { --lip: 6px; min-height: 60px; padding: 0 44px; border-radius: 15px; font-size: 24px; }
+
 .game-button svg { width: 20px; height: 20px; }

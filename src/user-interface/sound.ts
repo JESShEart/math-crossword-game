@@ -134,6 +134,45 @@ function stampThump(): void {
   snap(context, at, 0.07, 'lowpass', 520, 0.9);
 }
 
+/**
+ * Going up a level: a deep gong, a warm chord that swells and opens up like brass, then a
+ * shower of small bells left ringing.
+ */
+function levelFanfare(): void {
+  if (!context || !master) { return; }
+  const ctx = context;
+  const at = ctx.currentTime + 0.05;
+  const tone = (type: OscillatorType, pitch: number, start: number, length: number, out: AudioNode) => {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.value = pitch;
+    osc.connect(out);
+    osc.start(start);
+    osc.stop(start + length);
+  };
+  // the tones of a gong clash a little, which is what makes it shimmer
+  [[98, 0.5], [147.5, 0.25], [233, 0.16], [371, 0.09]].forEach(([pitch, volume]) => {
+    tone('sine', pitch, at, 2.6, fade(ctx, at, 2.6, volume));
+  });
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(250, at);
+  filter.frequency.exponentialRampToValueAtTime(2600, at + 0.55);
+  filter.frequency.exponentialRampToValueAtTime(400, at + 2.2);
+  const swell = ctx.createGain();
+  swell.gain.setValueAtTime(0.0001, at);
+  swell.gain.exponentialRampToValueAtTime(0.11, at + 0.5);
+  swell.gain.exponentialRampToValueAtTime(0.0001, at + 2.2);
+  filter.connect(swell).connect(master);
+  // G major, each note doubled slightly out of tune, so it sounds like more than one player
+  [196, 247, 294, 392].forEach((pitch) => [0.997, 1.003].forEach((off) => tone('sawtooth', pitch * off, at, 2.2, filter)));
+  [784, 988, 1175, 1568, 1976, 2349].forEach((pitch, k) => {
+    const start = at + 0.42 + k * 0.075;
+    tone('sine', pitch, start, 1.5, fade(ctx, start, 1.5, 0.13));
+    tone('sine', pitch * 2.76, start, 0.4, fade(ctx, start, 0.4, 0.03));
+  });
+}
+
 export const sounds = {
   lift: () => knock(0, 720, 0.12, 0.05, 0.6),
   /** A solid clack, with a tiny second bounce. */
@@ -174,6 +213,11 @@ export const sounds = {
     knock(0, 392, 0.35, 0.6, 0.4);
     knock(0.08, 784, 0.35, 0.7, 0.2);
   },
+  /** The level bar filling, over this many seconds: soft taps that climb. */
+  fill: (seconds: number) => {
+    for (let k = 0; k < 12; k++) { knock(seconds * (k / 12) ** 1.4, 392 * 2 ** (k / 12), 0.16, 0.12, 0.3); }
+  },
+  levelUp: levelFanfare,
   solved: () => {
     [523, 659, 784, 1047, 1319].forEach((pitch, k) => knock(0.25 + k * 0.11, pitch, 0.32, 0.6, 0.2));
   },

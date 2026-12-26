@@ -2,7 +2,7 @@
 
 A single-player number puzzle: part Scrabble, part solitaire, part sudoku. Drag wooden number tiles onto the board so that every row and column is a true equation.
 
-**Status:** runs of 5 boards are playable. Levels and the home screen come next. See [docs/DESIGN.md](docs/DESIGN.md).
+**Status:** playable from start to finish: runs of 5 boards, levels that unlock harder tiers, and saving. Phone and browser checks come next. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Run it
 

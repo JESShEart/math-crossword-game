@@ -49,6 +49,9 @@ export function clearBoard(run: IRun, score: IScore): IRun {
   return {...run, results: [...run.results, result]};
 }
 
+/** Whether the board in play has been cleared, so its result is in. */
+export const isCleared = (run: IRun): boolean => run.results.some(({board}) => board === run.board);
+
 export const isLastBoard = (board: number): boolean => board === RUN_BOARDS.length - 1;
 
 /** The seed follows from the last one, so a run's first seed decides all its boards. */

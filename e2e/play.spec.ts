@@ -93,7 +93,12 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
     const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
     if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
   }
-  await page.getByRole('button', {name: 'New run'}).click();
+  // a board opened from the address earns nothing
+  await page.getByRole('button', {name: 'Home', exact: true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', {name: 'Level 1'})).toBeVisible();
+  await expect(page.locator('.tier-best')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Play Numbers to 10', exact: true}).click();
   await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', /^Board 1 of 5/);
   expect(await page.locator('.app').getAttribute('style')).not.toBe(table);
 });

@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-26):** build steps 1 to 5 are done. Single boards have had a long round of polish that Jesse is happy with; Jesse likes how runs of 5 ramp up, with the numbers to be tuned later. Jesse has played the mystery tile and likes it. **Next: step 6, the title and home screens.** Not built yet: XP, saving, the title and home screens, and most of the developer panel (`?dev` has only the tier, board and table pickers and the seed). Jesse has checked dragging on a real phone, and it's good.
+**Status (2026-12-26):** build steps 1 to 6 are done. Jesse is happy with single boards, how runs ramp up (numbers to be tuned later), the mystery tile, and dragging on a real phone. **Next: Jesse to play step 6** (the title and home screens, saving, and how fast levels come) and judge its new sounds: the bar filling and the level-up. Then step 7.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -62,14 +62,15 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
    | 5 | 0 | ×2 | ×2 ×2 ×3 ×3 | Mystery tile, and every equation multiplied |
 2. **A finale:** board 5 is the fun one, and the richest.
 3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 28, gold for 36. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
-- **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. Until there is a home screen, it leads to a new run on the same tier.
+- **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen, and its button collects the run's XP.
 - Dots under the title show how far into the run this board is, beside its multiplier.
 - One seed decides a whole run: each board's seed follows from the last.
 
-- XP is awarded as each board is cleared and is never taken back. Stopping early costs only the chance at the rest.
+- A board's result is saved the moment it is solved, and its XP can't be lost. The XP is collected at home when the run ends, all at once, so the bar's movement is one big moment. Stopping early costs only the chance at the rest.
 - The next run starts again at ×1.
 - If runs feel too easy, try more blanks on later boards next.
-- Leaving mid-run saves it, including the board in play, and home offers Resume. The run ends when the player chooses Finish or starts a new one.
+- Leaving mid-run (Home on the pause panel, or closing the page) saves it, including the board in play. Home then opens with a question that has to be answered: Resume, or End run, which shows the run panel and collects the XP. So there is never more than one run, and none is replaced by accident.
+- Resume goes straight back to the board, with no pause panel, since the player has just pressed a button. A run closed on a scorecard resumes at the next board.
 
 ## The mystery tile
 Only on board 5, so new players learn the normal rules first. It is one of the 8 number tiles with its number hidden, picked at random by the seed.
@@ -107,14 +108,19 @@ Grinding easy runs always gets there, and harder runs get there faster. A player
   | 7 | 960 | 4 | 12 |
   | 8 | 1120 | 4 | 14 |
 - After level 8, levels carry on at a steady cost, just for the number.
-- Players see their level and a bar, never XP figures. Every cleared board should visibly move the bar.
+- Players see their level and a bar, never XP figures. Every collected run should visibly move the bar.
+- **Going up a level:** the bar fills to the end, then a clipboard shows the new badge and what it unlocked, with a big swelling level-up sound. The rest of the XP then fills the next level. The new tier is marked New for that visit. Levels past 8 still get the clipboard, with nothing unlocked.
+- **The badge** (`level-badge.component.tsx`) is one drawing that grows. Each of the first 8 levels sets a math sign in its rim (+ − × ÷ = √ x² π), and the rim goes from wood to bronze at 4, silver at 6 and gold at 8, when rays appear. After that only the number changes.
 - All of these are first guesses, and belong in `tuning.ts`.
 
 ### Best runs
 One best score and best medal for each tier, shown on that tier in the picker. Scores don't compare across tiers, so there is no high score table and no overall best; the level is the one measure across tiers. Only finished runs of 5 count.
 
 ## Screens
-Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Board → Score tally → Next board or Home. All data is in localStorage.
+Title → Home → Board → Score tally → Next board, or the run panel over Home. All data is in localStorage (`src/save.ts`).
+- **Title:** the name as a small crossword on a wooden board, CROSS and MY across and MATH down from their shared M, with loose number tiles lying on it, and Play.
+- **Home:** a large clipboard with the badge, the level bar, and the 8 tiers in a list, each with its best score and medal and a Play button, or a lock and the level that opens it.
+- **No stats across tiers.** Jesse found them uninformative, so home shows only the level and each tier's best run.
 
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
@@ -142,7 +148,7 @@ Title → Home (profile, level and XP, basic stats, tier picker, Resume) → Boa
 - Hosting: a GitHub Action deploying to this repo's GitHub Pages, added later.
 
 ## Developer panel
-Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier, load a puzzle by seed, fill all but one tile, reset the profile.
+Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier or board, load a puzzle by seed, fill all but one tile, change the table, reset the profile. Its runs are real: they're saved, replace the run in play, and earn XP. A board opened with `?tier`, `?board` or `?seed` isn't saved and earns nothing.
 
 ## Build order
 1. Engine port, multi-solution rules, scoring, tests.
@@ -150,13 +156,8 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 3. Clock, pause, hints, bonus squares, score tally.
 4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals. The rules are in `run.ts`, and the boards and medal marks in `tuning.ts`.
 5. The mystery tile on board 5 (`mystery.ts`, and `judgeBoard` in `board.ts`).
-6. Title, home and profile, stats, XP, tiers and unlocks, saving, the rest of the developer panel. Suggested order: XP rules, then saving and Resume, then the screens.
-   - `App.tsx` holds the run (`IRun` in `run.ts`), but the board in play lives inside `game.component.tsx`: the game, the rack order and the clock. Saving it means getting those out, and starting `useClock` from a saved time.
-   - A board's result is recorded only when Next board, Finish or See your run is pressed. XP has to be awarded, once, as soon as the board is solved, so closing the page on the scorecard loses nothing.
-   - A board can be rebuilt from its tier, seed and place in the run, so only those need saving, not the puzzle.
-   - Resuming should open on the pause panel, as coming back to the page does.
-   - The run panel's New run button should then lead home.
-   - Not settled: which stats to show, how the title and home screens look, how a level-up and a newly unlocked tier are celebrated, and what happens to a saved run when the player starts another (asking first seems right).
+6. Title, home, XP, tiers and unlocks, saving, the rest of the developer panel. The XP rules are in `profile.ts`, and saving is in `src/save.ts`.
+   - A board is rebuilt from its tier, seed and place in the run, so only those and the player's moves are saved. If a change to the generator makes a seed a different board, that board starts again, but the results so far are kept.
 7. Phone and browser checks, double-tap zoom, reduced motion, final polish.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue) and the GitHub Pages deployment.

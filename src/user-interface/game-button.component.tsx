@@ -3,7 +3,7 @@ import './game-button.component.css';
 
 interface IProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'standard' | 'primary' | 'plain' | 'icon';
-  size?: 'small' | 'medium';
+  size?: 'small' | 'medium' | 'large';
   ref?: Ref<HTMLButtonElement>;
 }
 

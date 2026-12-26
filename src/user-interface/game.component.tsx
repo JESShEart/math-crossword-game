@@ -6,6 +6,7 @@ import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
 import {MYSTERY} from '../engine/mystery';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
+import {IProgress} from '../save';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
 import ConfirmPanel from './confirm-panel.component';
@@ -18,7 +19,8 @@ import {fullRack, moveToSlot, shuffleRack, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
 import RunMark from './run-mark.component';
 import ScorePanel from './score-panel.component';
-import {isMuted, setMuted, sounds} from './sound';
+import SoundButton from './sound-button.component';
+import {sounds} from './sound';
 import {studLook} from './studs';
 import Sticker from './sticker.component';
 import Title from './title.component';
@@ -93,25 +95,46 @@ interface IProps {
   readonly bonuses: Bonuses;
   /** The points from the run's earlier boards. */
   readonly earlier: number;
+  /** Where a saved board had got to. Only read at the start. */
+  readonly progress?: IProgress;
+  /** Called after every move, and every second. */
+  readonly onSave: (progress: IProgress) => void;
+  /** Called once, as soon as the board is solved. */
+  readonly onSolved: (score: IScore) => void;
   /** On to the run's next board. */
-  readonly onNext: (score: IScore) => void;
+  readonly onNext: () => void;
   /** Ends the run with this board. */
-  readonly onFinish: (score: IScore) => void;
+  readonly onFinish: () => void;
+  /** Leaves the board for later. */
+  readonly onHome: (progress: IProgress) => void;
+}
+
+/** A solved board's score, and the time it was solved in, without what hints added. */
+interface IFinal {
+  readonly score: IScore;
+  readonly seconds: number;
 }
 
 /** One board, from first tile to score. Give it a new key for each board. */
-export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}: IProps) {
+export default function Game({
+  puzzle, board, bonuses, earlier, progress, onSave, onSolved, onNext, onFinish, onHome,
+}: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
-  const [game, setGame] = useState(() => newGame(puzzle, hintsAllowed, bonuses));
-  const [rack, setRack] = useState(() => fullRack(puzzle.tiles.length));
+  const [game, setGame] = useState<IGame>(() => {
+    const fresh = newGame(puzzle, hintsAllowed, bonuses);
+    if (!progress) { return fresh; }
+    const {placement, history, pinned, spoiled, hintsUsed} = progress;
+    return {...fresh, placement, history, pinned, spoiled, hintsUsed};
+  });
+  const [rack, setRack] = useState(() => progress?.rack ?? fullRack(puzzle.tiles.length));
   const [drag, setDrag] = useState<IDrag>();
-  const [dealt, setDealt] = useState(() => (reducedMotion() ? puzzle.tiles.length : 0));
+  const [dealt, setDealt] = useState(() => (progress || reducedMotion() ? puzzle.tiles.length : 0));
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
   /** Waiting for a yes or no. The clock stops and the board is hidden, as when paused. */
   const [asking, setAsking] = useState<'hint' | 'recall'>();
   const [showScore, setShowScore] = useState(false);
-  const [mute, setMute] = useState(isMuted);
+  const [final, setFinal] = useState<IFinal>();
   const [size, setSize] = useState({width: 0, height: 0});
   const tableRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef<HTMLDivElement>(null);
@@ -126,10 +149,20 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
   const solved = isSolved(puzzle, game.placement);
   const allDealt = dealt === puzzle.tiles.length;
   const {hintSeconds} = TIERS[puzzle.tier];
-  const elapsed = useClock(!solved && !paused && !asking && allDealt);
+  const running = useClock(!solved && !paused && !asking && allDealt, progress?.seconds);
+  const elapsed = final?.seconds ?? running;
   const penalty = game.hintsUsed * hintSeconds;
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
+
+  const {placement, history, pinned, spoiled, hintsUsed} = game;
+  const wholeSeconds = Math.floor(elapsed);
+  const now = useMemo<IProgress>(
+    () => ({placement, history, pinned, spoiled, hintsUsed, rack, seconds: wholeSeconds}),
+    [placement, history, pinned, spoiled, hintsUsed, rack, wholeSeconds],
+  );
+  // a solved board is saved as a result instead
+  useEffect(() => { if (!solved) { onSave(now); } }, [now, solved, onSave]);
 
   useLayoutEffect(() => {
     const table = tableRef.current!;
@@ -202,6 +235,9 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
     const became = (state: string) => after.some((s, line) => s === state && before[line] !== state);
     if (isSolved(puzzle, next.placement)) {
       sounds.solved();
+      const score = scoreGame(next, elapsed + next.hintsUsed * hintSeconds);
+      setFinal({score, seconds: elapsed});
+      onSolved(score);
       later(() => setShowScore(true), SCORE_DELAY_MS);
     } else if (became('bad')) {
       sounds.lineFalse();
@@ -315,7 +351,6 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
     () => puzzle.blanks.map((_, blank) => blank).filter((blank) => !game.pinned.includes(blank)), [puzzle, game.pinned],
   );
   const box = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => ({left: x, top: y, width, height});
-  const score = showScore ? scoreGame(game, elapsed + penalty) : undefined;
 
   return (
     <>
@@ -333,15 +368,7 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
             >
               <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
             </GameButton>
-            <GameButton
-              variant='icon' aria-label={mute ? 'Turn sound on' : 'Turn sound off'} {...tip(mute ? 'Sound is off' : 'Sound is on')}
-              onClick={() => { setMuted(!mute); setMute(!mute); }}
-            >
-              <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.2' strokeLinecap='round' strokeLinejoin='round'>
-                <path d='M4 9.5v5h3.5L12 19V5L7.5 9.5Z' fill='currentColor'/>
-                <path d={mute ? 'm16 9.5 5 5m0-5-5 5' : 'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'}/>
-              </svg>
-            </GameButton>
+            <SoundButton/>
           </div>
         </header>
         {size.width > 0 && (
@@ -448,7 +475,7 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
         )}
       </main>
 
-      {paused && <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)}/>}
+      {paused && <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)} onHome={() => onHome(now)}/>}
       {asking === 'hint' && (
         <ConfirmPanel
           title='Use a hint?' confirm='Use a hint' onConfirm={onHint} onCancel={() => setAsking(undefined)}
@@ -480,10 +507,10 @@ export default function Game({puzzle, board, bonuses, earlier, onNext, onFinish}
           <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>
         </ConfirmPanel>
       )}
-      {score && (
+      {showScore && final && (
         <ScorePanel
-          score={score} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
-          onNext={() => onNext(score)} onFinish={() => onFinish(score)}
+          score={final.score} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
+          onNext={onNext} onFinish={onFinish}
         />
       )}
     </>

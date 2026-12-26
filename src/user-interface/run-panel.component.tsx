@@ -14,14 +14,21 @@ const NEXT_MEDAL = {
   bronze: `Silver takes ${MEDAL_CLEAN.silver}.`,
 };
 
+interface IProps {
+  readonly results: readonly IResult[];
+  /** Whether it earns XP. A board opened from the address doesn't. */
+  readonly counts: boolean;
+  readonly onClose: () => void;
+}
+
 /** The end of a run: what each board scored, the total, and a medal if all the boards were cleared. */
-export default function RunPanel({results, onNewRun}: {results: readonly IResult[]; onNewRun: () => void}) {
+export default function RunPanel({results, counts, onClose}: IProps) {
   const medal = runMedal(results);
   useEffect(() => { if (medal) { sounds.solved(); } }, [medal]);
   return (
     <Clipboard
       title={medal ? 'Run complete!' : 'Run finished'} label='Run finished'
-      buttons={<GameButton variant='primary' onClick={onNewRun}>New run</GameButton>}
+      buttons={<GameButton variant='primary' onClick={onClose}>{counts ? 'Collect XP' : 'Home'}</GameButton>}
     >
       <dl className='run-lines'>
         {results.map(({board, points}) => (
