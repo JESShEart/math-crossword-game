@@ -8,6 +8,7 @@
   gap: min(48px, 6dvh);
   min-height: 0;
 }
+.title-about { position: absolute; right: 12px; bottom: 14px; }
 
 /* The same wooden board as the game's. Everything on it is sized in em, from the size of one square. */
 .title-board {

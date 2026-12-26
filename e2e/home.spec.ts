@@ -257,3 +257,27 @@ for (const [name, width, height] of [['upright', 390, 844], ['sideways', 844, 39
     await context.close();
   });
 }
+
+for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as const) {
+  test(`the title's About panel has the version and credits: ${name}`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    await page.goto('/');
+    const button = page.getByRole('button', {name: /^About · v\d+\.\d+\.\d+$/});
+    await expect(button).toBeInViewport({ratio: 1});
+    // clear of Play
+    const [about, play] = [(await button.boundingBox())!, (await page.getByRole('button', {name: 'Play', exact: true}).boundingBox())!];
+    expect(about.y >= play.y + play.height || about.x >= play.x + play.width).toBe(true);
+    await page.waitForTimeout(1100);
+    await page.screenshot({path: `test-results/title-about-${name}.png`});
+    await button.click();
+    const panel = page.getByRole('dialog', {name: 'About Cross My Math'});
+    await expect(panel).toContainText('Nick Hart');
+    await expect(panel).toContainText(/Version \d+\.\d+\.\d+/);
+    await expect(panel.getByRole('link', {name: 'Math Crossword'})).toHaveAttribute('href', /nickhart31\.github\.io/);
+    await page.waitForTimeout(450);
+    await expect(panel.getByRole('button', {name: 'Close'})).toBeInViewport({ratio: 1});
+    await page.screenshot({path: `test-results/about-${name}.png`});
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+  });
+}

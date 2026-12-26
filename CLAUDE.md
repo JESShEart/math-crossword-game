@@ -23,6 +23,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 
 ## Code
 - `src/engine`: the rules, in plain TypeScript with no React or DOM, unit tested. All point values, hint costs and tiers are in `tuning.ts`.
+- The version on the title screen is package.json's: raise it with `npm version --no-git-tag-version <patch|minor|major>` when Jesse asks.
 - `src/save.ts`: what goes in localStorage. `App.tsx` decides which screen shows, and holds the profile and the run.
 - `src/user-interface`: React components (`name.component.tsx` with its `.css`) and helpers.
 - The conventions come from Jesse's other projects, mainly `../rogue-like-deck-builder` (Dawnward), then `../hart` and `../visual-novel`. Look there for a pattern before inventing one.

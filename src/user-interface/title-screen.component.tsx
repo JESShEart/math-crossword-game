@@ -1,5 +1,7 @@
-import {CSSProperties, useEffect, useRef} from 'react';
+import {CSSProperties, useEffect, useRef, useState} from 'react';
+import {VERSION} from '../build';
 import {GAME_NAME} from '../name';
+import AboutPanel from './about-panel.component';
 import GameButton from './game-button.component';
 import './title-screen.component.css';
 
@@ -17,6 +19,7 @@ const LOOSE = [
 
 /** The first screen. */
 export default function TitleScreen({onPlay}: {onPlay: () => void}) {
+  const [about, setAbout] = useState(false);
   const playRef = useRef<HTMLButtonElement>(null);
   // so Enter plays. The ring stays off until the keyboard is used, as with all focus the game moves itself
   useEffect(() => { playRef.current?.focus({focusVisible: false}); }, []);
@@ -40,6 +43,8 @@ export default function TitleScreen({onPlay}: {onPlay: () => void}) {
         ))}
       </h1>
       <GameButton ref={playRef} variant='primary' size='large' onClick={onPlay}>Play</GameButton>
+      <GameButton variant='plain' size='small' className='title-about' onClick={() => setAbout(true)}>About · v{VERSION}</GameButton>
+      {about && <AboutPanel onClose={() => setAbout(false)}/>}
     </main>
   );
 }
