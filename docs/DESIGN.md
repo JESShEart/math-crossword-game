@@ -127,7 +127,7 @@ Title → Home → Board → Score tally → Next board, or the run panel over H
 ## Look and feel
 - Between a crossword and a physical Scrabble board, with some colorful squares.
 - **Four kinds of square, distinct at a glance:** givens and signs are plain ink on white, so they don't compete with the squares to fill, blanks are warm gray wells (blue for ×2, magenta for ×3) with a dashed tile outline ("a tile goes here"), unused squares are flat black like a crossword's, and played tiles are raised, lighter wood with a shadow.
-- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in one row, two on the narrowest phones). On a phone on its side, the board takes the full height, and the clock, rack and buttons go in a column to its right; the title shrinks to its icon, a + tile. Double-tap zooms on phones.
+- **Layout:** full-screen feel. The board fits both the width and height of the window. Below it are the rack, then Shuffle, Undo, Recall and Hint (in one row, two on the narrowest phones). On a phone on its side, the board takes the full height, and the clock, rack and buttons go in a column to its right; the title shrinks to its icon, a + tile. Phones zoom with the browser's own pinch; a double-tap zoom was considered and dropped, since it would fight with that.
 - **Table:** a random checked cloth (one a muted red picnic check), linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each run. `?dev` steps through them. Jesse disliked the dark green and the cream.
 - **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
 - **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.
@@ -160,6 +160,6 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 5. The mystery tile on board 5 (`mystery.ts`, and `judgeBoard` in `board.ts`).
 6. Title, home, XP, tiers and unlocks, saving, the rest of the developer panel. The XP rules are in `profile.ts`, and saving is in `src/save.ts`.
    - A board is rebuilt from its tier, seed and place in the run, so only those and the player's moves are saved. If a change to the generator makes a seed a different board, that board starts again, but the results so far are kept.
-7. Phone and browser checks, double-tap zoom, reduced motion, final polish.
+7. Safari and Firefox checks, a reduced-motion playthrough, tuning, final polish. Jesse has checked the screens and their movement on a real phone (Brave), and they're good.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue) and the GitHub Pages deployment.
