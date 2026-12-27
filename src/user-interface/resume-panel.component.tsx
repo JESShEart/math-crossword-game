@@ -3,6 +3,7 @@ import {IRun, isCleared, runTotal} from '../engine/run';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import GameButton from './game-button.component';
+import {pointsText} from './points';
 import RunMark from './run-mark.component';
 
 interface IProps {
@@ -31,7 +32,7 @@ export default function ResumePanel({run, onResume, onEnd}: IProps) {
     >
       <p>
         <b>{TIERS[puzzle.tier].name}</b><br/>
-        Board {next + 1} of {RUN_BOARDS.length}{cleared > 0 && ` · ${runTotal(results)} points`}
+        Board {next + 1} of {RUN_BOARDS.length}{cleared > 0 && ` · ${pointsText(runTotal(results))} points`}
       </p>
       <p>Pick up where you left off, or end it {cleared > 0 ? 'and collect your XP' : 'to start another'}.</p>
     </Clipboard>

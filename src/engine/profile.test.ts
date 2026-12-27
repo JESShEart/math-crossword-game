@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {cashIn, IProfile, levelAt, levelCost, levelStart, newProfile, openTiers, runXp} from './profile';
+import {cashIn, IProfile, isNewBest, levelAt, levelCost, levelStart, newProfile, openTiers, runXp} from './profile';
 import {IResult} from './run';
 import {LATER_LEVEL_XP, LEVEL_XP, RUN_BOARDS, TIERS} from './tuning';
 
@@ -38,4 +38,13 @@ test('a tier keeps its best score and its best medal, even from different runs',
   expect(profile.best[2]).toEqual({score: 7500, medal: 'gold'});
   expect(play(play(newProfile(), 1500, 4), 1000, 8)).toEqual(profile);
   expect(profile.best.filter(Boolean)).toHaveLength(1);
+});
+
+test('only a finished run that beats the tier\'s best score is a new best', () => {
+  expect(isNewBest(newProfile(), 2, results(1000))).toBe(true);
+  expect(isNewBest(newProfile(), 2, results(1000, 8, 4))).toBe(false);
+  const profile = cashIn(newProfile(), 2, results(1000));
+  expect(isNewBest(profile, 2, results(1000))).toBe(false); // the same again
+  expect(isNewBest(profile, 2, results(1001, 0))).toBe(true); // whatever its medal
+  expect(isNewBest(profile, 3, results(500))).toBe(true); // another tier
 });

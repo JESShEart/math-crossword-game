@@ -6,8 +6,10 @@ import Clipboard from './clipboard.component';
 import {clockText} from './clock';
 import GameButton from './game-button.component';
 import {reducedMotion} from './motion';
+import {pointsText} from './points';
 import './score-panel.component.css';
 import {sounds} from './sound';
+import Stamp from './stamp.component';
 
 const FIRST_MS = 350;
 /** From one line starting to the next. */
@@ -86,19 +88,23 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
         <dl className='score-lines'>
           {lines.map(({name}, k) => (
             <div key={name} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
-              <dt>{name}</dt><dd>{shown[k]}</dd>
+              <dt>{name}</dt><dd>{pointsText(shown[k])}</dd>
             </div>
           ))}
           <div className='score-total' data-done={done}>
-            <dt>Total</dt><dd>{shown.reduce((a, b) => a + b, 0)}</dd>
+            <dt>Total</dt><dd>{pointsText(shown.reduce((a, b) => a + b, 0))}</dd>
           </div>
         </dl>
-        {done && score.cleanCount === 8 && <div className='score-stamp' onAnimationEnd={sounds.stamp}>CLEAN!</div>}
+        {done && score.cleanCount === 8 && <Stamp className='score-stamp'>CLEAN!</Stamp>}
       </div>
       {next && (
         <p className='score-next'>
           {/* held back until the total is in, so it doesn't give it away */}
-          {board > 0 && <span className='score-so-far' data-done={done}>Run so far: <b>{earlier + boardPoints(score, board)}</b></span>}
+          {board > 0 && (
+            <span className='score-so-far' data-done={done}>
+              Run so far: <b>{pointsText(earlier + boardPoints(score, board))}</b>
+            </span>
+          )}
           Board {board + 2}: <b>×{next.multiplier}</b>, {next.hints || 'no'} {next.hints === 1 ? 'hint' : 'hints'}
           {next.mystery && ', mystery tile'}
         </p>

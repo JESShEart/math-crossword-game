@@ -3,6 +3,7 @@ import {emptyPlacement, linesOf} from '../src/engine/board';
 import {makePuzzle} from '../src/engine/generator';
 import {findSolutions} from '../src/engine/hint';
 import {IRun, nextBoard, startRun} from '../src/engine/run';
+import {pointsText} from '../src/user-interface/points';
 
 const SEED = 7;
 const board = (tier: number) => {
@@ -55,7 +56,7 @@ async function solve(page: Page, run: IRun) {
   await page.locator('.clipboard').click({position: {x: 100, y: 10}}); // skips the counting up
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
 }
-const totalOnPanel = async (page: Page) => Number(await page.locator('.score-total dd').textContent());
+const totalOnPanel = async (page: Page) => Number((await page.locator('.score-total dd').textContent())!.replaceAll(',', ''));
 
 // the slowest test, so it's first: the others run beside it
 test('a run of 5 boards: hints run out, one table top, and a medal', async ({page}) => {
@@ -70,7 +71,7 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
     await expect(page.locator('.sticker')).toHaveCount([1, 2, 2, 3, 4][k]);
     await solve(page, run);
     sum += await totalOnPanel(page);
-    if (k > 0 && k < 4) { await expect(page.locator('.score-so-far')).toHaveText(`Run so far: ${sum}`); }
+    if (k > 0 && k < 4) { await expect(page.locator('.score-so-far')).toHaveText(`Run so far: ${pointsText(sum)}`); }
     await page.waitForTimeout(800); // the stamp has landed
     await page.screenshot({path: `test-results/run-board-${k + 1}.png`});
     expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(448);
@@ -84,7 +85,7 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
   const panel = page.getByRole('dialog', {name: 'Run finished'});
   await expect(panel).toContainText('Gold medal');
   await expect(panel).toContainText('40 of 40');
-  await expect(page.locator('.run-total dd')).toHaveText(String(sum));
+  await expect(page.locator('.run-total dd')).toHaveText(pointsText(sum));
   expect(await page.locator('.app').getAttribute('style')).toBe(table);
   for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
     await page.setViewportSize({width, height});
@@ -93,7 +94,8 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
     const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
     if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
   }
-  // a board opened from the address earns nothing
+  // a board opened from the address earns nothing, and can't be a best
+  await expect(page.locator('.run-best')).toHaveCount(0);
   await page.getByRole('button', {name: 'Home', exact: true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', {name: 'Level 1'})).toBeVisible();
@@ -417,12 +419,12 @@ test('a run can stop early, without a medal', async ({page}) => {
   await page.getByRole('button', {name: 'Finish'}).click();
   await page.getByRole('button', {name: 'Keep playing'}).click();
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 300});
-  await expect(page.locator('.score-total dd')).toHaveText(String(total));
+  await expect(page.locator('.score-total dd')).toHaveText(pointsText(total));
   await page.getByRole('button', {name: 'Finish'}).click();
   await page.getByRole('button', {name: 'End run'}).click();
   const panel = page.getByRole('dialog', {name: 'Run finished'});
   await expect(panel).toContainText('to earn a medal');
-  await expect(page.locator('.run-total dd')).toHaveText(String(total));
+  await expect(page.locator('.run-total dd')).toHaveText(pointsText(total));
   await expect(page.locator('.medal')).toHaveCount(0);
   await page.waitForTimeout(500);
   await page.screenshot({path: 'test-results/run-stopped.png'});

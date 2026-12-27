@@ -1,5 +1,5 @@
 import {CSSProperties, useEffect, useState} from 'react';
-import {IProfile, levelAt, levelCost, levelStart, openTiers} from '../engine/profile';
+import {IProfile, isNewBest, levelAt, levelCost, levelStart, openTiers} from '../engine/profile';
 import {IRun, isCleared, isLastBoard} from '../engine/run';
 import {TIERS} from '../engine/tuning';
 import {useRolling} from './clock';
@@ -11,6 +11,7 @@ import LevelBadge from './level-badge.component';
 import LevelPanel from './level-panel.component';
 import MedalPicture from './medal.component';
 import {reducedMotion} from './motion';
+import {pointsText} from './points';
 import ResumePanel from './resume-panel.component';
 import RunPanel from './run-panel.component';
 import {sounds} from './sound';
@@ -127,8 +128,8 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
                     {extra && <small>{extra}</small>}
                   </div>
                   {best && (
-                    <div className='tier-best' aria-label={`Best run ${best.score}, ${best.medal} medal`} role='img'>
-                      {best.score}<MedalPicture medal={best.medal}/>
+                    <div className='tier-best' aria-label={`Best run ${pointsText(best.score)}, ${best.medal} medal`} role='img'>
+                      {pointsText(best.score)}<MedalPicture medal={best.medal}/>
                     </div>
                   )}
                   {locked ? (
@@ -153,7 +154,12 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
           </ul>
         </div>
       </section>
-      {landed && (over ? <RunPanel key='over' results={run.results} counts={counts} onClose={collect}/> : run && (asking ? (
+      {landed && (over ? (
+        <RunPanel
+          key='over' results={run.results} counts={counts} newBest={counts && isNewBest(profile, run.puzzle.tier, run.results)}
+          onClose={collect}
+        />
+      ) : run && (asking ? (
         <EndRunPanel
           key='ask' board={isCleared(run) ? run.board + 1 : run.board} cleared={run.results.length} onCancel={() => setAsking(false)}
           onConfirm={() => {

@@ -16,37 +16,19 @@
 .score-so-far { display: block; }
 .score-so-far[data-done='false'] { visibility: hidden; }
 
-/* An ink stamp for a board with nothing ever wrong, beside the line for clean equations. */
-.score-stamp {
-  position: absolute;
-  top: 28px;
-  right: 58px;
-  padding: 4px 8px 3px;
-  border: 3px solid;
-  border-radius: 6px;
-  color: #c03325;
-  font: 900 14px/1 var(--font-ui);
-  letter-spacing: 0.06em;
-  opacity: 0.82;
-  rotate: -12deg;
-  mix-blend-mode: multiply;
-  /* after the total's chime, so its thump is heard. The sound plays as this ends. */
-  animation: score-stamp 0.25s 0.4s ease-in backwards;
-}
+/* For a board with nothing ever wrong, beside the line for clean equations. It lands after the total's chime, so its thump is heard. */
+.stamp.score-stamp { position: absolute; top: 28px; right: 58px; animation-delay: 0.4s; }
 
 @keyframes score-pop { 40% { transform: scale(1.35); } }
-@keyframes score-stamp { from { scale: 2.6; opacity: 0; } }
 
 @media (max-height: 430px) {
   .score-lines { margin-bottom: 9px; }
   .score-line { padding: 5px 2px 3px; }
   .score-total { padding: 7px 2px 4px; }
-  .score-stamp { top: 24px; }
+  .stamp.score-stamp { top: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .score-line dt, .score-line dd { transition: none; }
   .score-total[data-done='true'] dd { animation: none; }
-  /* not none: the thump waits for it to end */
-  .score-stamp { animation-duration: 1ms; }
 }

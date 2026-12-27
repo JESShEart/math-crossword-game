@@ -42,6 +42,11 @@ export const runXp = (tier: number, results: readonly IResult[]): number => (
   Math.round(runTotal(results) / POINTS_PER_XP * TIERS[tier].xpWeight)
 );
 
+/** Whether a run that hasn't been cashed in yet beats the tier's best score. A tier's first finished run does. */
+export const isNewBest = (profile: IProfile, tier: number, results: readonly IResult[]): boolean => (
+  runMedal(results) !== undefined && runTotal(results) > (profile.best[tier]?.score ?? 0)
+);
+
 /** Adds an ended run to the profile. Its XP always counts, but only a finished run can be a best. */
 export function cashIn(profile: IProfile, tier: number, results: readonly IResult[]): IProfile {
   const xp = profile.xp + runXp(tier, results);

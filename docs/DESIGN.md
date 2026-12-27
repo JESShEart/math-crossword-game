@@ -122,7 +122,7 @@ Grinding easy runs always gets there, and harder runs get there faster. A player
 - All of these are first guesses, and belong in `tuning.ts`.
 
 ### Best runs
-One best score and best medal for each tier, shown on that tier in the picker. Scores don't compare across tiers, so there is no high score table and no overall best; the level is the one measure across tiers. Only finished runs of 5 count.
+One best score and best medal for each tier, shown on that tier in the picker. Scores don't compare across tiers, so there is no high score table and no overall best; the level is the one measure across tiers. Only finished runs of 5 count. A run that beats the tier's best score, or is the first finished there, gets a NEW BEST! stamp beside its total on the run panel. Matching the best doesn't.
 
 ## Screens
 Title → (Tutorial) → Home → Board → Score tally → Next board, or the run panel over Home. All data is in localStorage (`src/save.ts`).
@@ -138,7 +138,7 @@ Title → (Tutorial) → Home → Board → Score tally → Next board, or the r
 - **Table:** a random checked cloth (one a muted red picnic check), linen or construction paper (`tableTops.ts`), all pale and muted so nothing on them needs adjusting. A new one for each run. `?dev` steps through them. Jesse disliked the dark green and the cream.
 - **Buttons:** smooth solid blocks, teal, or indigo for a screen's main action. Disabled ones look faded, not see-through. Jesse turned down wood grain and mustard yellow for them.
 - **Hint and Recall ask first**, with the clock stopped and the board hidden, since a stray tap is costly and tooltips are easy to miss on a phone. Recalling a single tile doesn't ask.
-- **Panels:** a sheet of paper on a wooden clipboard, the same upright size for every panel unless the window is too short. Each shows something above its text: the stopped clock, the tiles to be recalled, or a hint's cost. It arrives with a soft paper swish. The score is a ruled scorecard, stamped CLEAN!, with a soft thump, when no line was ever wrong.
+- **Panels:** a sheet of paper on a wooden clipboard, the same upright size for every panel unless the window is too short. Each shows something above its text: the stopped clock, the tiles to be recalled, or a hint's cost. It arrives with a soft paper swish. The score is a ruled scorecard, stamped CLEAN!, with a soft thump, when no line was ever wrong. Points above 999 have commas everywhere (`points.ts`).
 - **Clock:** an LCD showing 00:00 to 99:59. Past that the face starts over, but the real time is kept for scoring and shown on the score panel.
 - **Title:** plain heavy lettering with the O drawn as ⊕ (any further Os would be ⊖, then ⊗). Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.

@@ -2,8 +2,9 @@ import {expect, Page, test} from '@playwright/test';
 import {emptyPlacement} from '../src/engine/board';
 import {findSolutions} from '../src/engine/hint';
 import {IProfile, newProfile} from '../src/engine/profile';
-import {clearBoard, IRun, nextBoard, startRun} from '../src/engine/run';
+import {clearBoard, IRun, nextBoard, runTotal, startRun} from '../src/engine/run';
 import {IProgress, packRun} from '../src/save';
+import {pointsText} from '../src/user-interface/points';
 import {fullRack, syncRack} from '../src/user-interface/rack';
 
 const SCORE = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, time: 250, total: 1000};
@@ -108,7 +109,7 @@ test('a board closed on its scorecard is kept, and the run goes on from the next
   await expect.poll(async () => (await saved(page, 'run')).results.length).toBe(1); // at once, before the scorecard
   const {points} = (await saved(page, 'run')).results[0];
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
-  await expect(page.locator('.score-total dd')).toHaveText(String(points));
+  await expect(page.locator('.score-total dd')).toHaveText(pointsText(points));
   await page.reload();
   await press(page, 'Play');
   await expect(page.getByRole('dialog')).toContainText('Board 2 of 5');
@@ -167,6 +168,33 @@ test('a finished run closed before its XP was collected still pays', async ({pag
   await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(75);
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '94');
 });
+
+for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as const) {
+  test(`a new best score is stamped on the run panel: ${name}`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    const score = {...SCORE, total: 1650};
+    let run = clearBoard(startRun(0, 7), score);
+    for (let k = 0; k < 4; k++) { run = clearBoard(nextBoard(run), score); }
+    const total = runTotal(run.results);
+    const withBest = (points: number): IProfile => ({
+      xp: 0, best: newProfile().best.map((_, tier) => (tier ? null : {score: points, medal: 'gold'})),
+    });
+    await visit(page, {profile: withBest(total), run}); // only as good as the best
+    await press(page, 'Play');
+    await expect(page.locator('.run-total dd')).toHaveText(pointsText(total));
+    await expect(page.locator('.run-best')).toHaveCount(0);
+    const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
+    await visit(page, {profile: withBest(total - 1), run});
+    await press(page, 'Play');
+    await expect(page.locator('.run-best')).toHaveText('NEW BEST!');
+    await page.waitForTimeout(1400); // it has landed
+    await page.screenshot({path: `test-results/new-best-${name}.png`});
+    expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(tall);
+    // clear of the total
+    const [stamp, points] = [(await page.locator('.run-best').boundingBox())!, (await page.locator('.run-total dd').boundingBox())!];
+    expect(stamp.x + stamp.width).toBeLessThan(points.x);
+  });
+}
 
 test('ending a waiting run from home asks first, then pays', async ({page}) => {
   await visit(page, {run: nextBoard(clearBoard(startRun(0, 7), SCORE))});
