@@ -21,7 +21,7 @@ Each bonus square holds a food worth a fixed number of points. You win it if its
 - **Sound:** a short, wet squish instead of the balloon pop. It has to stay clear of the thud for a wrong line. Jesse needs to judge it by ear.
 - **Tutorial:** its third move is wrong on purpose, so a food on that square would be squashed in front of the player. A second food on the last square is then theirs to win. This matters most on phones, where tooltips need a long press.
 - **Scorecard:** one line with a picture of each food won and the sum of their points. The pictures replace the label. Squashed food isn't shown, and with none won the line is left out. The equations through these squares count as ordinary clean ones.
-- **Counting up (an idea):** the foods pop in one at a time as their points are added, which shows what each is worth.
+- **Counting up:** the foods appear one at a time. Each pops in, a "+100" (or its own value) rises out of it and fades, and the line's sum goes up by that much. Each plays a slightly higher note than the last. Keep it quick, about a third of a second each, since it's seen after every board. A press skips it like the rest of the tally, and with reduced motion the food and the sum are just there.
 - **Basket (an idea):** the run panel could show all the food collected in the run.
 - **XP:** a perfect run would score about 7% less than in the plan below, so its points for each XP need adjusting to match.
 
