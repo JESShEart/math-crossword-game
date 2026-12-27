@@ -4,7 +4,7 @@ import {clearBoard, nextBoard, startRun} from './engine/run';
 import {IProgress, packRun, unpackLearned, unpackProfile, unpackRun} from './save';
 import {fullRack, syncRack} from './user-interface/rack';
 
-const score = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, time: 300, total: 1050};
+const score = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, bonusSquares: [], time: 300, total: 1050};
 const placement = [3, null, null, null, null, null, null, null];
 const progress: IProgress = {
   placement, history: [placement.map(() => null)], pinned: [], spoiled: placement.map((_, line) => line === 2), hintsUsed: 1,

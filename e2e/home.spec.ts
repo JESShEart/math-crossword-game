@@ -7,7 +7,7 @@ import {IProgress, packRun} from '../src/save';
 import {pointsText} from '../src/user-interface/points';
 import {fullRack, syncRack} from '../src/user-interface/rack';
 
-const SCORE = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, time: 250, total: 1000};
+const SCORE = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, bonusSquares: [], time: 250, total: 1000};
 const SIZES = [['desktop', 1280, 800], ['phone', 390, 844], ['small-phone', 360, 640], ['sideways', 844, 390]] as const;
 
 /** Puts a profile and a run in storage, once, as if left from an earlier visit. */

@@ -161,6 +161,7 @@ describe('bonus squares', () => {
     const [row, column] = linesOf(puzzle, 0);
     const spoil = (...lines: number[]) => ({...game, spoiled: game.spoiled.map((_, line) => lines.includes(line))});
     expect(scoreGame(spoil(row), 0).bonus).toBe(0);
+    expect(scoreGame(spoil(row), 0).bonusSquares).toEqual([{multiplier: 3, points: 300, kept: false}]);
     expect(scoreGame(spoil(column), 0).bonus).toBe(0);
     expect(scoreGame(spoil((row + 1) % 4), 0).bonus).toBe(300);
   });

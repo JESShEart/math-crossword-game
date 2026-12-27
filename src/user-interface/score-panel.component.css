@@ -8,6 +8,12 @@
 .score-line--in dt, .score-line--in dd { opacity: 1; transform: none; }
 .score-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+.score-line small { color: #6b6056; font-size: 13px; font-weight: 400; white-space: nowrap; }
+.score-line dt { text-align: left; }
+.score-line dd { white-space: nowrap; }
+.score-bonus { margin-left: 5px; font-weight: 700; }
+.score-bonus[data-kept='false'] { color: #6b6056; font-weight: 400; text-decoration: line-through 2px #b3392c; }
+
 .score-total { padding: 12px 2px 7px; border-bottom: 4px double #2b2621; font-size: 22px; font-weight: 800; }
 .score-total dd { font-weight: 800; }
 .score-total[data-done='true'] dd { animation: score-pop 0.35s ease-out; }
@@ -18,6 +24,11 @@
 
 /* For a board with nothing ever wrong, beside the line for clean equations. It lands after the total's chime, so its thump is heard. */
 .stamp.score-stamp { position: absolute; top: 28px; right: 58px; animation-delay: 0.4s; }
+
+/* no room beside the clean line, so it lands between "Total" and its number */
+@media (max-width: 380px) {
+  .stamp.score-stamp { top: auto; right: auto; bottom: 26px; left: 62px; }
+}
 
 @keyframes score-pop { 40% { transform: scale(1.35); } }
 

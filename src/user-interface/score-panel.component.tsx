@@ -1,7 +1,7 @@
-import {useEffect, useState} from 'react';
+import {ReactNode, useEffect, useState} from 'react';
 import {IScore} from '../engine/game';
 import {boardPoints, isLastBoard} from '../engine/run';
-import {RUN_BOARDS} from '../engine/tuning';
+import {POINTS, RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
 import GameButton from './game-button.component';
@@ -16,6 +16,13 @@ const FIRST_MS = 350;
 const LINE_MS = 650;
 /** How long a line counts up for. */
 const COUNT_MS = 450;
+
+interface ILine {
+  readonly name: ReactNode;
+  readonly points: number;
+  /** The most it could have been. Shown only when some of it was missed. */
+  readonly most?: number;
+}
 
 interface IProps {
   readonly score: IScore;
@@ -39,10 +46,26 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
   const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
   const next = last ? undefined : RUN_BOARDS[board + 1];
-  const lines = [
-    {name: '8 equations', points: score.equations},
-    {name: `${score.cleanCount} solved clean`, points: score.clean},
-    {name: 'Bonus squares', points: score.bonus},
+  const equationCount = score.equations / POINTS.equation;
+  const lines: ILine[] = [
+    {name: <>{equationCount} equations <small>{POINTS.equation} each</small></>, points: score.equations},
+    {
+      name: <>{score.cleanCount} of {equationCount} clean <small>{POINTS.clean} each</small></>,
+      points: score.clean, most: equationCount * POINTS.clean,
+    },
+    {
+      name: (
+        <>
+          Bonus{' '}
+          {score.bonusSquares.map(({multiplier: times, kept}, k) => (
+            <span key={k} className='score-bonus' data-kept={kept} role='img' aria-label={`times ${times}, ${kept ? 'kept' : 'lost'}`}>
+              ×{times}
+            </span>
+          ))}
+        </>
+      ),
+      points: score.bonus, most: score.bonusSquares.reduce((sum, {points}) => sum + points, 0),
+    },
     {name: `Time ${clockText(seconds)}${penalty > 0 ? ` (hints +${clockText(penalty)})` : ''}`, points: score.time},
     ...(multiplier > 1 ? [{name: `Board ${board + 1}, ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),
   ];
@@ -86,9 +109,9 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
     >
       <div className='score-card'>
         <dl className='score-lines'>
-          {lines.map(({name}, k) => (
-            <div key={name} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
-              <dt>{name}</dt><dd>{pointsText(shown[k])}</dd>
+          {lines.map(({name, points, most = points}, k) => (
+            <div key={k} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
+              <dt>{name}</dt><dd>{pointsText(shown[k])}{most > points && <small> of {pointsText(most)}</small>}</dd>
             </div>
           ))}
           <div className='score-total' data-done={done}>

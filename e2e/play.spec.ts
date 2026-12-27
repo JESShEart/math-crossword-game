@@ -119,7 +119,7 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/solved.png'});
   await page.waitForTimeout(150);
   await page.screenshot({path: 'test-results/wave.png'});
-  await expect(page.getByRole('dialog')).toContainText('8 solved clean');
+  await expect(page.getByRole('dialog')).toContainText('8 of 8 clean');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
   await page.waitForTimeout(400);
@@ -127,9 +127,35 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/scorecard.png'});
   await expect(page.getByRole('dialog')).toContainText('450'); // both bonus squares, all clean
   await page.screenshot({path: 'test-results/score.png'});
+  for (const [screen, width, height] of [['tiny-phone', 320, 568], ['small-phone', 360, 640], ['sideways', 667, 331]] as const) {
+    await page.setViewportSize({width, height});
+    await page.waitForTimeout(500);
+    await page.screenshot({path: `test-results/score-${screen}.png`});
+  }
+  await page.setViewportSize({width: 1280, height: 720});
   await page.getByRole('button', {name: 'Next board'}).click();
   await expect(page.locator('[data-look="open"]')).toHaveCount(8);
   expect(errors).toEqual([]);
+});
+
+test('the scorecard shows what a mistake on a bonus square cost', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
+  await open(page, 1, 4); // two ×2 and a ×3
+  const {puzzle, bonuses} = startRun(0, SEED, 3);
+  const solution = findSolutions(puzzle, emptyPlacement(puzzle))[0];
+  // the tile for the ×3 trades places with another of a different number, then they swap back
+  const a = bonuses.indexOf(3);
+  const b = solution.findIndex((tile) => puzzle.tiles[tile!] !== puzzle.tiles[solution[a]!]);
+  const wrong = solution.map((tile, blank) => (blank === a ? solution[b] : blank === b ? solution[a] : tile));
+  for (const [blank, tile] of wrong.entries()) { await dragToBlank(page, tile!, blank); }
+  await dragToBlank(page, solution[a]!, a);
+  await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
+  const spoiled = new Set([...linesOf(puzzle, a), ...linesOf(puzzle, b)]);
+  await expect(page.locator('.score-line').nth(1)).toContainText(`${8 - spoiled.size} of 8 clean`);
+  await expect(page.locator('.score-line').nth(1).locator('dd')).toHaveText(`${(8 - spoiled.size) * 25} of 200`);
+  await expect(page.getByRole('img', {name: 'times 3, lost'})).toBeVisible();
+  await expect(page.locator('.score-line').nth(2).locator('dd')).toContainText('of 600');
+  await page.screenshot({path: 'test-results/score-missed.png'});
 });
 
 test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {

@@ -85,12 +85,21 @@ export const liveBonuses = (game: IGame): Bonuses => game.bonuses.map((multiplie
   linesOf(game.puzzle, blank).some((line) => game.spoiled[line]) ? 1 : multiplier
 ));
 
+export interface IBonusSquare {
+  readonly multiplier: number;
+  /** What it adds if it's kept. */
+  readonly points: number;
+  readonly kept: boolean;
+}
+
 export interface IScore {
   readonly equations: number;
   readonly clean: number;
   readonly cleanCount: number;
   /** What the bonus squares added. */
   readonly bonus: number;
+  /** Each bonus square the board had, and whether it was kept. */
+  readonly bonusSquares: readonly IBonusSquare[];
   readonly time: number;
   readonly total: number;
 }
@@ -103,8 +112,15 @@ export function scoreGame(game: IGame, seconds: number): IScore {
   const cleanCount = game.spoiled.filter((spoiled) => !spoiled).length;
   const equations = game.spoiled.length * POINTS.equation;
   const clean = cleanCount * POINTS.clean;
-  // a bonus square multiplies all the points of the two equations through it
-  const bonus = liveBonuses(game).reduce((sum, multiplier) => sum + (multiplier - 1) * 2 * (POINTS.equation + POINTS.clean), 0);
+  const live = liveBonuses(game);
+  const bonusSquares = game.bonuses
+    // a bonus square multiplies all the points of the two equations through it
+    .map((multiplier, blank) => ({
+      multiplier, points: (multiplier - 1) * 2 * (POINTS.equation + POINTS.clean), kept: live[blank] > 1,
+    }))
+    .filter(({multiplier}) => multiplier > 1)
+    .sort((a, b) => a.multiplier - b.multiplier);
+  const bonus = bonusSquares.reduce((sum, {points, kept}) => sum + (kept ? points : 0), 0);
   const time = Math.ceil(POINTS.timeMax * POINTS.timeHalfSeconds / (POINTS.timeHalfSeconds + seconds));
-  return {equations, clean, cleanCount, bonus, time, total: equations + clean + bonus + time};
+  return {equations, clean, cleanCount, bonus, bonusSquares, time, total: equations + clean + bonus + time};
 }
