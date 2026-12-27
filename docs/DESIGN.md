@@ -168,8 +168,8 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 6. Title, home, XP, tiers and unlocks, saving, the rest of the developer panel. The XP rules are in `profile.ts`, and saving is in `src/save.ts`.
    - A board is rebuilt from its tier, seed and place in the run, so only those and the player's moves are saved. If a change to the generator makes a seed a different board, that board starts again, but the results so far are kept.
 7. A GitHub Action that builds the game and deploys it to GitHub Pages, so Nick can be sent a link.
-   - `.github/workflows/deploy.yml` runs on every push to `main`: lint, unit tests and build, then the deploy to https://jessheart.github.io/math-crossword-game/. If any of them fails, the game online stays as it was.
-   - The Playwright tests run beside it, and the deploy doesn't wait for them: some depend on timing, so a slow machine could fail them when nothing is wrong. They get two retries there, and a failure marks the run red and keeps its screenshots.
+   - `.github/workflows/deploy.yml` runs on every push to `main`: lint, unit tests, browser tests and build, then the deploy to https://jessheart.github.io/math-crossword-game/. If any of them fails, the game online stays as it was.
+   - The browser tests (Playwright) run in two halves beside the build. Some depend on timing, so each gets two retries there, and a failure keeps its screenshots. If one fails when nothing is wrong, skip it and look into why.
 8. Safari and Firefox checks (every test so far runs in Chrome only), a full playthrough with reduced motion, tuning how fast levels come, the points and the medals, and final polish. The tuning needs Jesse to play some real runs.
 
 **Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue).
