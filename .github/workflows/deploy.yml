@@ -1,7 +1,7 @@
 # Checks and builds the game, then puts it online at https://jessheart.github.io/math-crossword-game/
 #
-# Every push to main is deployed, unless lint, the unit tests or the build fail. It can also be run by hand from
-# the Actions tab.
+# Every push to main is deployed, unless lint, the unit tests, the browser tests or the build fail. It can also
+# be run by hand from the Actions tab.
 name: Deploy to GitHub Pages
 
 on:
@@ -37,7 +37,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [build, browser-tests]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -49,8 +49,8 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # The browser tests, in two halves at once. The deploy doesn't wait for them: some depend on timing, so a slow
-  # machine could fail them when nothing is wrong. A failure still marks the run red.
+  # The browser tests, in two halves at once. The deploy waits for them. Some depend on timing, so each gets two
+  # retries here (playwright.config.ts). If one still fails when nothing is wrong, skip it and look into why.
   browser-tests:
     runs-on: ubuntu-latest
     strategy:
