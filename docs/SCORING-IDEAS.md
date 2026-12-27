@@ -7,11 +7,25 @@ Set aside on 2026-12-27, for later consideration. Nothing here is final.
 - **Decided:** no points shown on the board during play, since they'd come and go as lines are reworked. The ×2 and ×3 rows don't say "clean", since they have to be.
 - **Still open:** whether the clock should count down. Claude suggested keeping it counting up, since nothing happens at zero, and showing the tier's pace on the scorecard instead: "Time 1:20, pace 3:00". The pace is when the time bonus is halved.
 
-### Reworking the ×2 and ×3 squares (nothing settled)
+### Food instead of the ×2 and ×3 squares (the favorite, not final)
+Each bonus square holds a food worth a fixed number of points. You win it if its row and column are never wrong, and it disappears if either one is. No board has two of the same.
+- **Values:** cherries 100, orange 200, grapes 300, watermelon 400. Bigger food is worth more, and all four differ in color and shape. The watermelon needs redrawing as a chunky triangular slice, since the sketch below is too thin when small.
+- **Boards:**
+  1. cherries (100)
+  2. cherries, orange (300)
+  3. orange, grapes (500)
+  4. cherries, orange, grapes (600)
+  5. all four (1,000)
+- **Tooltip:** gives the value plainly, such as "Cherries: worth 100 points if this row and column are never wrong." Tooltips need a long press on a phone, so the tutorial should introduce the cherries too.
+- **Scorecard:** one line for all the food, with the lost ones crossed out, such as "300 of 600". It would replace the plan's ×2 and ×3 rows, whose equations would then count as ordinary clean ones.
+- **Basket (an idea):** the run panel could show the food collected, out of 12 in a full run.
+- **XP:** a perfect run would score about 7% less than in the plan below, so its points for each XP need adjusting to match.
+
+### Other ideas for those squares
 The trouble: "×2" doesn't say two times what, and on this board it can look like part of the math. Whatever replaces it could still be won only if its row and column are never wrong.
 - **Flat points:** +200 and +400, which is what ×2 and ×3 add with the plan's values. Clear, but long for a small sticker.
 - **Gems:** one or two, each worth 200.
-- **Fruit, as in Pac-Man:** a small and a big prize. Of the ones sketched, cherries (200) and grapes (400) seemed the best pair: both read well when tiny, and stand out from the wood and from each other. Pineapple and banana blend into the tiles.
+- **Just two fruits,** cherries (200) and grapes (400). Of the others sketched, pineapple and banana blend into the tiles, and strawberry is a second red one.
 - **Treasure chest or mystery box:** something to collect, whatever it's worth. But the scorecard would have to show the treasures, and how they build up is more abstract.
 - **Multiplying the total or the time bonus:** unlikely. Board 5's four squares would stack to ×36.
 - **Leaving them alone,** and letting the scorecard explain them.
