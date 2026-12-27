@@ -50,8 +50,8 @@ export const RUN_BOARDS: readonly IRunBoard[] = [
   {hints: 0, multiplier: 2, fruits: ['cherries', 'orange', 'grapes', 'watermelon'], mystery: true},
 ];
 
-/** How many of a full run's 40 equations must be clean for each medal. Any finished run earns bronze. */
-export const MEDAL_CLEAN = {gold: 36, silver: 28};
+/** How many of a full run's 40 equations must be clean for each medal. Gold is for a perfect run, and any finished one earns bronze. */
+export const MEDAL_CLEAN = {gold: 40, silver: 36};
 
 export const POINTS = {
   /** For each of the 8 equations that was never wrong. The others earn nothing. */

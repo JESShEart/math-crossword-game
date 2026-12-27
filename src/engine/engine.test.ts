@@ -260,10 +260,10 @@ describe('runs', () => {
 
   test('medals are for finished runs, by clean equations', () => {
     expect(runMedal(play([8, 8, 8, 8]).results)).toBeUndefined();
-    expect(runMedal(play([8, 8, 8, 8, 4]).results)).toBe('gold');
-    expect(runMedal(play([8, 8, 8, 8, 3]).results)).toBe('silver');
-    expect(runMedal(play([8, 8, 8, 4, 0]).results)).toBe('silver');
-    expect(runMedal(play([8, 8, 8, 3, 0]).results)).toBe('bronze');
+    expect(runMedal(play([8, 8, 8, 8, 8]).results)).toBe('gold');
+    expect(runMedal(play([8, 8, 8, 8, 7]).results)).toBe('silver');
+    expect(runMedal(play([8, 8, 8, 8, 4]).results)).toBe('silver');
+    expect(runMedal(play([8, 8, 8, 8, 3]).results)).toBe('bronze');
   });
 });
 

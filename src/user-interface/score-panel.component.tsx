@@ -78,7 +78,7 @@ export default function ScorePanel({score, tier, board, earlier, seconds, penalt
     ...(score.cleanCount ? [{name: clean, points: score.clean}] : []),
     ...(score.fruits.length ? [{name: 'Fruit', points: score.fruit, fruits: score.fruits}] : []),
     {name: `Time ${clockText(seconds)}${penalty > 0 ? ` (hints +${clockText(penalty)})` : ''}`, points: score.time},
-    ...(multiplier > 1 ? [{name: `Board ${board + 1}, ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),
+    ...(multiplier > 1 ? [{name: `Board bonus ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),
   ];
   // the score never changes while the panel is up
   const [{starts, beats, end}] = useState(() => schedule(lines));

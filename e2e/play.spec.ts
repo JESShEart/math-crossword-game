@@ -121,6 +121,7 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/wave.png'});
   await expect(page.getByRole('dialog')).toContainText('8 clean equations');
   await expect(page.locator('.clipboard-subtitle')).toHaveText('Board 3 of 5 Numbers to 10, powers and roots');
+  await expect(page.locator('.score-line dt').last()).toHaveText('Board bonus ×1.5');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
   await page.waitForTimeout(400);

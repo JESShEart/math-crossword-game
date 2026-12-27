@@ -12,7 +12,7 @@ import Stamp from './stamp.component';
 const NAMES = {gold: 'Gold medal', silver: 'Silver medal', bronze: 'Bronze medal'};
 const NEXT_MEDAL = {
   gold: '',
-  silver: `Gold takes ${MEDAL_CLEAN.gold}.`,
+  silver: `Gold takes all ${MEDAL_CLEAN.gold}.`,
   bronze: `Silver takes ${MEDAL_CLEAN.silver}.`,
 };
 

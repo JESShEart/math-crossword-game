@@ -68,7 +68,7 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
    | 4 | 0 | ×1.75 | cherries, orange, grapes (600) | No help |
    | 5 | 0 | ×2 | all four (1,000) | Mystery tile |
 2. **A finale:** board 5 is the fun one, and the richest.
-3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 28, gold for 36. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
+3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 36, and gold only for all 40, so it stays rare once a player learns to be careful. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
 - **The end of a run** is a clipboard of its own: each board's score, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
 - Under the title are the tier ("Numbers to 10", with "x² √" if it has powers and roots) and dots that show how far into the run this board is, beside its multiplier. The run panel leaves the multipliers out, since its scores already include them.
 - One seed decides a whole run: each board's seed follows from the last.
