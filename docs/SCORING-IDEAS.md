@@ -7,6 +7,17 @@ Set aside on 2026-12-27, for later consideration. Nothing here is final.
 - **Decided:** no points shown on the board during play, since they'd come and go as lines are reworked. The ×2 and ×3 rows don't say "clean", since they have to be.
 - **Still open:** whether the clock should count down. Claude suggested keeping it counting up, since nothing happens at zero, and showing the tier's pace on the scorecard instead: "Time 1:20, pace 3:00". The pace is when the time bonus is halved.
 
+### Reworking the ×2 and ×3 squares (nothing settled)
+The trouble: "×2" doesn't say two times what, and on this board it can look like part of the math. Whatever replaces it could still be won only if its row and column are never wrong.
+- **Flat points:** +200 and +400, which is what ×2 and ×3 add with the plan's values. Clear, but long for a small sticker.
+- **Gems:** one or two, each worth 200.
+- **Fruit, as in Pac-Man:** a small and a big prize. Of the ones sketched, cherries (200) and grapes (400) seemed the best pair: both read well when tiny, and stand out from the wood and from each other. Pineapple and banana blend into the tiles.
+- **Treasure chest or mystery box:** something to collect, whatever it's worth. But the scorecard would have to show the treasures, and how they build up is more abstract.
+- **Multiplying the total or the time bonus:** unlikely. Board 5's four squares would stack to ×36.
+- **Leaving them alone,** and letting the scorecard explain them.
+
+![Seven fruit stickers at about the game's sizes](fruit-sketches.png)
+
 ---
 
 ## Plan: Clearer scorecard, rounder points, and time that matters more
