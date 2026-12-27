@@ -6,25 +6,14 @@ import {LineState} from '../engine/equation';
  */
 export type StudLook = 'open' | 'cracked' | 'clean' | 'mended' | 'bad';
 
-/** What the marker's tooltip says about the math. An unfinished line has nothing to say yet. */
-export const STUD_MATH: Record<StudLook, string | undefined> = {
-  open: undefined,
-  cracked: undefined,
+/** What the marker's tooltip says. A 'clean' line gets the clean badge beside it too. */
+export const STUD_TIP: Record<StudLook, string> = {
+  open: 'Clean so far',
+  cracked: 'Was wrong once',
   clean: 'The math works out!',
   mended: 'The math works out!',
-  bad: "The math doesn't work out!",
+  bad: 'Oops, check your math!',
 };
-
-/** Whether the line has never been wrong. The tooltip says "Clean", crossed out if it has. */
-export function isClean(look: StudLook): boolean {
-  return look === 'open' || look === 'clean';
-}
-
-/** The same in words, for screen readers, which don't read out crossing out. */
-export function studLabel(look: StudLook, line: string): string {
-  const math = STUD_MATH[look] ?? 'Not finished.';
-  return `This ${line}: ${math} ${isClean(look) ? 'Clean.' : 'Not clean.'}`;
-}
 
 export function studLook(state: LineState, spoiled: boolean): StudLook {
   if (state === 'open') { return spoiled ? 'cracked' : 'open'; }

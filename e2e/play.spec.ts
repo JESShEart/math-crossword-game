@@ -226,31 +226,31 @@ test('the squares keep breathing in step after a tile is dragged over them', asy
   await page.mouse.up();
 });
 
-test("a line's marker and tooltip say if the math works out and if it is clean", async ({page}) => {
+test("a line's marker and tooltip say if the math works out, with a badge if it is clean", async ({page}) => {
   const {solution} = board(1);
   await open(page);
   const row = page.locator('[data-line="0"]');
   const tooltip = page.getByRole('tooltip');
-  /** Checks the marker's look, what its tooltip says, and whether "Clean" is crossed out. */
-  const expectTip = async (line: Locator, look: string, says: string, struck: boolean) => {
+  /** Checks the marker's look, what its tooltip says, and whether it has the clean badge. */
+  const expectTip = async (line: Locator, look: string, says: string, badge = false) => {
     await expect(line).toHaveAttribute('data-look', look);
     await line.hover();
-    await expect(tooltip).toHaveText(says);
-    await expect(tooltip.locator('s')).toHaveCount(struck ? 1 : 0);
+    await expect(tooltip).toHaveText(badge ? `${says}Clean` : says);
+    await expect(tooltip.locator('.clean-mark')).toHaveCount(badge ? 1 : 0);
     await page.waitForTimeout(350);
     await page.screenshot({path: `test-results/marker-${look}.png`});
   };
-  await expectTip(row, 'open', 'Clean', false);
+  await expectTip(row, 'open', 'Clean so far');
   await dragToBlank(page, 0, 0); // the row's only blank, and the wrong tile
-  await expectTip(row, 'bad', "The math doesn't work out!Clean", true);
+  await expectTip(row, 'bad', 'Oops, check your math!');
   await page.getByRole('button', {name: 'Undo'}).click();
-  await expectTip(row, 'cracked', 'Clean', true);
+  await expectTip(row, 'cracked', 'Was wrong once');
   for (const [blank, tile] of solution.entries()) {
     await dragToBlank(page, tile!, blank);
-    if (blank === 0) { await expectTip(row, 'mended', 'The math works out!Clean', true); }
+    if (blank === 0) { await expectTip(row, 'mended', 'The math works out!'); }
     if (await page.locator('[data-look="clean"]').count() > 0) { break; }
   }
-  await expectTip(page.locator('[data-look="clean"]').first(), 'clean', 'The math works out!Clean', false);
+  await expectTip(page.locator('[data-look="clean"]').first(), 'clean', 'The math works out!', true);
 });
 
 test('every panel is the same size, and fits a short window', async ({page}) => {

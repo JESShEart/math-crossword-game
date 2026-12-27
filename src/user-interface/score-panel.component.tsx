@@ -2,6 +2,7 @@ import {CSSProperties, ReactNode, useEffect, useState} from 'react';
 import {IScore} from '../engine/game';
 import {boardPoints, isLastBoard} from '../engine/run';
 import {Fruit, FRUIT_POINTS, RUN_BOARDS} from '../engine/tuning';
+import CleanMark from './clean-mark.component';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
 import {FRUIT_NAME, fruitWorth} from './fruit';
@@ -67,8 +68,14 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
   const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
   const next = last ? undefined : RUN_BOARDS[board + 1];
+  const clean = (
+    <>
+      <svg className='score-clean' viewBox='-12 -12 24 24' aria-hidden><CleanMark/></svg>
+      {score.cleanCount} clean equation{score.cleanCount === 1 ? '' : 's'}
+    </>
+  );
   const lines: ILine[] = [
-    ...(score.cleanCount ? [{name: `${score.cleanCount} clean equation${score.cleanCount === 1 ? '' : 's'}`, points: score.clean}] : []),
+    ...(score.cleanCount ? [{name: clean, points: score.clean}] : []),
     ...(score.fruits.length ? [{name: 'Fruit', points: score.fruit, fruits: score.fruits}] : []),
     {name: `Time ${clockText(seconds)}${penalty > 0 ? ` (hints +${clockText(penalty)})` : ''}`, points: score.time},
     ...(multiplier > 1 ? [{name: `Board ${board + 1}, ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),

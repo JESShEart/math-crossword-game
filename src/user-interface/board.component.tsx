@@ -3,9 +3,10 @@ import {Mod, MODS, SYMBOLS} from '../engine/equation';
 import {Fruits} from '../engine/fruit';
 import {IPuzzle} from '../engine/generator';
 import './board.component.css';
+import CleanMark from './clean-mark.component';
 import {ILayout, squareCentre, TILE, tileSpot} from './layout';
 import {FRUIT_NAME, fruitWorth} from './fruit';
-import {isClean, STUD_MATH, studLabel, StudLook} from './studs';
+import {STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
 const MOD_NAME = {sq: 'squared', cube: 'cubed', root: 'square root'};
@@ -47,9 +48,6 @@ function ModMark({mod}: {mod: NonNullable<Mod>}) {
   );
 }
 
-const STAR = 'M0-11 3-6.2 8.6-6.9 6.9-1.5 10.7 2.6 5.4 4.3 4.6 9.8 0 6.8-4.6 9.8-5.4 4.3'
-  + '-10.7 2.6-6.9-1.5-8.6-6.9-3-6.2Z';
-
 /** The marker at the end of a row or column. Its shape changes along with its colour. */
 /** Radius of the round studs. The clean one is a star instead. */
 const STUD_RADIUS = {open: 5, cracked: 7, mended: 9.5, bad: 9.5};
@@ -59,14 +57,14 @@ function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
     <svg
       viewBox='-12 -12 24 24'
       role='img'
-      aria-label={studLabel(look, line)}
-      {...tip('Clean', STUD_MATH[look], {struck: !isClean(look)})}
+      aria-label={`This ${line}: ${STUD_TIP[look]}${look === 'clean' ? ' Clean.' : ''}`}
+      {...tip(STUD_TIP[look], undefined, {clean: look === 'clean'})}
     >
       <g key={look} className={`stud-face stud-face--${look}`}>
         {look === 'clean'
-          ? <path className='stud-body' d={STAR}/>
+          ? <CleanMark/>
           : <circle className='stud-body' r={STUD_RADIUS[look]}/>}
-        {(look === 'clean' || look === 'mended') && <path className='stud-mark' d='M-3.6 .2-1 2.8 3.8-2.6'/>}
+        {look === 'mended' && <path className='stud-mark' d='M-3.6 .2-1 2.8 3.8-2.6'/>}
         {look === 'cracked' && <path className='stud-mark' d='M1.6-6.6-1.6-2 1.8 1.4-1.2 6.7'/>}
         {look === 'bad' && <path className='stud-mark' d='M-4.6-2.2H4.6M-4.6 2.2H4.6M2.6-5.6-2.6 5.6'/>}
       </g>

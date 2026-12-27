@@ -8,6 +8,7 @@
 .score-line--in dt, .score-line--in dd { opacity: 1; transform: none; }
 .score-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+.score-clean { width: 26px; height: 26px; margin: -4px 7px -4px 0; vertical-align: middle; }
 .score-fruit { display: inline-block; position: relative; margin-right: 7px; vertical-align: middle; }
 .score-fruit svg { display: block; width: 26px; height: 26px; margin: -4px 0; overflow: visible; visibility: hidden; }
 .score-fruit--in svg { visibility: visible; animation: score-fruit 0.3s ease-out; }
@@ -32,13 +33,8 @@
 .score-so-far { display: block; }
 .score-so-far[data-done='false'] { visibility: hidden; }
 
-/* For a board with nothing ever wrong, beside the line for clean equations, which is the first. It lands after the total's chime, so its thump is heard. */
-.stamp.score-stamp { position: absolute; top: -3px; right: 58px; animation-delay: 0.4s; }
-
-/* no room beside the clean line, so it lands between "Total" and its number */
-@media (max-width: 380px) {
-  .stamp.score-stamp { top: auto; right: auto; bottom: 26px; left: 62px; }
-}
+/* For a board with nothing ever wrong, between "Total" and its number. It lands after the total's chime, so its thump is heard. */
+.stamp.score-stamp { position: absolute; bottom: 26px; left: calc(50% - 46px); animation-delay: 0.4s; }
 
 @keyframes score-fruit { from { transform: scale(0.2); } 60% { transform: scale(1.3); } }
 @keyframes score-fly {
@@ -53,7 +49,7 @@
   .score-lines { margin-bottom: 9px; }
   .score-line { padding: 5px 2px 3px; }
   .score-total { padding: 7px 2px 4px; }
-  .stamp.score-stamp { top: 5px; }
+  .stamp.score-stamp { bottom: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

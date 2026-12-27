@@ -16,7 +16,19 @@
 
 .game-tooltip-title { margin-bottom: 2px; color: #fff; font-weight: 700; font-size: 15px; }
 
-.game-tooltip-text s { opacity: 0.85; text-decoration-color: #e8705f; text-decoration-thickness: 1.5px; }
+.game-tooltip-text { display: flex; align-items: center; }
+.game-tooltip-clean {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -2px -4px -2px 9px;
+  padding: 1px 9px 1px 3px;
+  border-radius: 99px;
+  background: #fff3cf;
+  color: #4a2c08;
+  font-weight: 700;
+}
+.game-tooltip-clean svg { width: 20px; height: 20px; }
 
 @keyframes game-tooltip-in {
   from { opacity: 0; transform: translateY(4px); }
