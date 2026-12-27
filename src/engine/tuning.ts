@@ -33,8 +33,8 @@ export const FRUIT_POINTS: Record<Fruit, number> = {cherries: 100, orange: 200, 
 export interface IRunBoard {
   /** Hints allowed on this board. */
   readonly hints: number;
-  /** What the whole board's score is multiplied by. */
-  readonly multiplier: number;
+  /** The points for each of the 8 equations that was never wrong. The others earn nothing. */
+  readonly clean: number;
   /** The fruits on its squares, all different. No two share a line, so 4 is the most that fit. */
   readonly fruits: readonly Fruit[];
   /** Whether one of its tiles is a mystery. */
@@ -43,31 +43,27 @@ export interface IRunBoard {
 
 /** The boards of a run, first to last. Each is richer than the one before, with less help. */
 export const RUN_BOARDS: readonly IRunBoard[] = [
-  {hints: 3, multiplier: 1, fruits: ['cherries']},
-  {hints: 2, multiplier: 1.25, fruits: ['cherries', 'orange']},
-  {hints: 1, multiplier: 1.5, fruits: ['orange', 'grapes']},
-  {hints: 0, multiplier: 1.75, fruits: ['cherries', 'orange', 'grapes']},
-  {hints: 0, multiplier: 2, fruits: ['cherries', 'orange', 'grapes', 'watermelon'], mystery: true},
+  {hints: 3, clean: 100, fruits: ['cherries']},
+  {hints: 2, clean: 150, fruits: ['cherries', 'orange']},
+  {hints: 1, clean: 200, fruits: ['orange', 'grapes']},
+  {hints: 0, clean: 250, fruits: ['cherries', 'orange', 'grapes']},
+  {hints: 0, clean: 300, fruits: ['cherries', 'orange', 'grapes', 'watermelon'], mystery: true},
 ];
 
 /** How many of a full run's 40 equations must be clean for each medal. Gold is for a perfect run, and any finished one earns bronze. */
-export const MEDAL_CLEAN = {gold: 40, silver: 36};
+export const MEDAL_CLEAN = {gold: 40, silver: 34};
 
-export const POINTS = {
-  /** For each of the 8 equations that was never wrong. The others earn nothing. */
-  clean: 100,
-  /** The time bonus for an instant finish. */
-  timeMax: 1500,
-};
+/** The time bonus for an instant finish. */
+export const TIME_MAX = 1500;
 
 /**
- * The time bonus is half of timeMax after this many times the tier's hintSeconds: 3 minutes on the
+ * The time bonus is half of TIME_MAX after this many times the tier's hintSeconds: 3 minutes on the
  * first tier, 9 on the last. It's a third at twice that and a quarter at three times, and never hits 0.
  */
 export const PACE_HINTS = 6;
 
 /** This many points are worth 1 XP, before the tier's weight. */
-export const POINTS_PER_XP = 160;
+export const POINTS_PER_XP = 140;
 /** The XP it takes to get from each level to the next, from level 1. Each of these levels unlocks a tier. */
 export const LEVEL_XP: readonly number[] = [80, 210, 260, 480, 600, 960, 1120];
 /** What every level after those takes. They unlock nothing. */

@@ -10,7 +10,6 @@ export interface IResult {
   /** Which board of the run it was, counting from 0. */
   readonly board: number;
   readonly cleanCount: number;
-  /** Its score, with the run's multiplier. */
   readonly points: number;
 }
 
@@ -41,11 +40,8 @@ export function startRun(tier: number, seed: number, board = 0): IRun {
   return {board, ...makeRunBoard(tier, seed, board), results: []};
 }
 
-/** A board's score with the run's multiplier. */
-export const boardPoints = (score: IScore, board: number): number => Math.round(score.total * RUN_BOARDS[board].multiplier);
-
 export function clearBoard(run: IRun, score: IScore): IRun {
-  const result = {board: run.board, cleanCount: score.cleanCount, points: boardPoints(score, run.board)};
+  const result = {board: run.board, cleanCount: score.cleanCount, points: score.total};
   return {...run, results: [...run.results, result]};
 }
 

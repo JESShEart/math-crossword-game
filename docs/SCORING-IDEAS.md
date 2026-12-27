@@ -2,6 +2,7 @@
 
 How the new scoring was worked out on 2026-12-27. It's now built on the `scoring-ideas` branch, and `DESIGN.md` has the rules as they stand; this keeps the reasoning, and the ideas not used.
 
+- **Changed since:** the run's multiplier is gone. Clean equations are worth 100 to 300 instead, rising with each board, so the plan's numbers below are out of date.
 - **Not built:** the basket of fruit on the run panel.
 - **Still open:** whether the clock should count down. For now it counts up, since nothing happens at zero. The scorecard could show the tier's pace instead: "Time 1:20, pace 3:00".
 

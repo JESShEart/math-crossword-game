@@ -46,35 +46,35 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 
 ## Scoring
 - Board score = clean equations + fruit + time bonus. An equation that was ever wrong earns nothing, though it must still be fixed to finish the board. There are no points for unused hints.
-- **Clean equations:** 100 each.
-- **Time bonus:** `1500 × pace ÷ (pace + time)`. It is half at the pace, a third at twice the pace and a quarter at three times, so it never reaches 0: solving a board always earns something, time never subtracts points, and a hint always costs something. The pace is 6 × the tier's hint time, from 3 minutes on tier 1 to 9 on tier 8, so time matters equally on every tier. At that pace it is about a third of a perfect run.
+- **Clean equations:** 100 each on a run's first board, rising to 300 on its last (see Runs). This replaced a multiplier on the whole score, whose line on the scorecard was hard to follow; now every line simply adds up.
+- **Time bonus:** `1500 × pace ÷ (pace + time)`. It is half at the pace, a third at twice the pace and a quarter at three times, so it never reaches 0: solving a board always earns something, time never subtracts points, and a hint always costs something. The pace is 6 × the tier's hint time, from 3 minutes on tier 1 to 9 on tier 8, so time matters equally on every tier. At that pace it is about a quarter of a perfect run.
 - **Fruit** (`src/engine/fruit.ts`): some blanks hold a fruit, won if both lines through it stay clean. Cherries are worth 100, an orange 200, grapes 300 and a watermelon 400: the bigger, the more. They replaced ×2 and ×3 squares, which didn't say two times what and looked like part of the math.
   - Each board of a run has a fixed set, all different, listed under Runs. The set doesn't vary, so best runs compare fairly; the luck is in where they land. No two share a line. About 1 board in 9 has no room for board 5's four, so the game tries the next seed until they fit. They can sit on a power or root.
   - They look like stickers with a white edge. When a tile lands, the fruit shrinks into the corner, and it comes back while that tile is dragged off.
   - When either line goes wrong, the fruit swells, then is squashed flat with a splat and a squish. That explains the rule, so the tooltip gives only the value: "+100 points".
-- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish. Which board of the run it was, and the tier, are under the title. From the second board on it also gives the run's score so far. It says nothing about the next board, which looked like part of this one's score. That score isn't shown during play, where it would never change. The run's multiplier is a line of its own. After the fifth board, the only way on is to the run panel.
+- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish. Which board of the run it was, and the tier, are under the title. From the second board on it also gives the run's score so far. It says nothing about the next board, which looked like part of this one's score. That score isn't shown during play, where it would never change. After the fifth board, the only way on is to the run panel.
 - **The tally shows only what was earned,** never what was missed, and leaves out a line with nothing in it. The fruit won share one line: they pop in one at a time, and each one's points fly over to the sum. No points are shown on the board during play, where they'd come and go as lines are reworked.
-- All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
+- All point values and thresholds live in one tuning file. Expect to tune them.
 
 ## Runs: why boards are chained
 There is one mode. Every board belongs to a run of up to 5, and a single board is simply a run stopped after one. Three things make continuing worthwhile:
-1. **Rising multiplier** on each board's score and XP, while hints run out:
+1. **Clean equations worth more** on each board, while hints run out:
 
-   | Board | Hints | Multiplier | Fruit | Twist |
+   | Board | Hints | Each clean equation | Fruit | Twist |
    | --- | --- | --- | --- | --- |
-   | 1 | 3 | ×1 | cherries (100) | |
-   | 2 | 2 | ×1.25 | cherries, orange (300) | |
-   | 3 | 1 | ×1.5 | orange, grapes (500) | |
-   | 4 | 0 | ×1.75 | cherries, orange, grapes (600) | No help |
-   | 5 | 0 | ×2 | all four (1,000) | Mystery tile |
+   | 1 | 3 | 100 | cherries (100) | |
+   | 2 | 2 | 150 | cherries, orange (300) | |
+   | 3 | 1 | 200 | orange, grapes (500) | |
+   | 4 | 0 | 250 | cherries, orange, grapes (600) | No help |
+   | 5 | 0 | 300 | all four (1,000) | Mystery tile |
 2. **A finale:** board 5 is the fun one, and the richest.
-3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 36, and gold only for all 40, so it stays rare once a player learns to be careful. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
+3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 34 (about three slips, since one often spoils two equations), and gold only for all 40, so it stays rare once a player learns to be careful. The run panel names the medal without saying why: players can work it out. It is as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
 - **The end of a run** is a clipboard of its own: each board's score, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
-- Under the title are the tier ("Numbers to 10", with "x² √" if it has powers and roots) and dots that show how far into the run this board is, beside its multiplier. The run panel leaves the multipliers out, since its scores already include them.
+- Under the title are the tier ("Numbers to 10", with "x² √" if it has powers and roots) and dots that show how far into the run this board is, beside the clean star and what each clean equation earns.
 - One seed decides a whole run: each board's seed follows from the last.
 
 - A board's result is saved the moment it is solved, and its XP can't be lost. The XP is collected at home when the run ends, all at once, so the bar's movement is one big moment. Stopping early costs only the chance at the rest.
-- The next run starts again at ×1.
+- The next run starts again at 100 for each clean equation.
 - If runs feel too easy, try more blanks on later boards next.
 - The run is saved as it's played, including the board in play, so closing the page is how to leave it for later. The next visit's home opens with a question that has to be answered: Resume, or End run. So there is never more than one run, and none is replaced by accident.
 - **Ending a run early always asks first**, wherever it's done: End run on the pause panel or on that question, or Finish on a scorecard. Then home shows the run panel, to collect the XP. The pause panel has no plain "Home", since that only led straight to being asked about the run.
@@ -110,7 +110,7 @@ Unlocked in this order with XP; only the first is open at the start. Unlocked ti
 
 ### XP and levels
 Grinding easy runs always gets there, and harder runs get there faster. A player who can't do the hard tiers yet must never be stuck or told off.
-- **XP for a board** = its score with the run's multiplier ÷ 160 × the tier's weight. Suggested weights, tiers 1 to 8: 1, 1.3, 1.6, 2, 2.5, 3, 3.5, 4. At a steady pace, a perfect run is about 100 XP on tier 1 and 400 on tier 8, and one with nothing clean about 35 and 140. A good run is about 80 and 320, and a messy tier 8 run should beat a perfect tier 1 run.
+- **XP for a board** = its score ÷ 140 × the tier's weight. Suggested weights, tiers 1 to 8: 1, 1.3, 1.6, 2, 2.5, 3, 3.5, 4. At a steady pace, a perfect run is about 100 XP on tier 1 and 400 on tier 8, and one with nothing clean about 27 and 107. A good run is about 80 and 320, and a messy tier 8 run should beat a perfect tier 1 run.
 - **Each level costs more than the last**, and unlocks the next tier. A run is never worth less because of the player's level: the rising cost alone makes easy runs move the bar less.
 
   | To reach level (and tier) | XP needed | Good runs on the newest tier | Good runs on tier 1 only |
@@ -170,7 +170,7 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
 1. Engine port, multi-solution rules, scoring, tests.
 2. Playable board: layout, dragging, studs, undo and recall, sound. **Stop for Jesse to play it.**
 3. Clock, pause, hints, bonus squares (now fruit), score tally.
-4. Runs of 5: the rising multiplier, hints running out, one table top per run, Next board or Finish on the score panel, medals. The rules are in `run.ts`, and the boards and medal marks in `tuning.ts`.
+4. Runs of 5: clean equations worth more on each board, hints running out, one table top per run, Next board or Finish on the score panel, medals. The rules are in `run.ts`, and the boards and medal marks in `tuning.ts`.
 5. The mystery tile on board 5 (`mystery.ts`, and `judgeBoard` in `board.ts`).
 6. Title, home, XP, tiers and unlocks, saving, the rest of the developer panel. The XP rules are in `profile.ts`, and saving is in `src/save.ts`.
    - A board is rebuilt from its tier, seed and place in the run, so only those and the player's moves are saved. If a change to the generator makes a seed a different board, that board starts again, but the results so far are kept.

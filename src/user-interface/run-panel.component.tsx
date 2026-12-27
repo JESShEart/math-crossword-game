@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
-import {IResult, runClean, runMedal, runTotal} from '../engine/run';
-import {MEDAL_CLEAN, RUN_BOARDS} from '../engine/tuning';
+import {IResult, runMedal, runTotal} from '../engine/run';
+import {RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import GameButton from './game-button.component';
 import MedalPicture from './medal.component';
@@ -10,11 +10,6 @@ import {sounds} from './sound';
 import Stamp from './stamp.component';
 
 const NAMES = {gold: 'Gold medal', silver: 'Silver medal', bronze: 'Bronze medal'};
-const NEXT_MEDAL = {
-  gold: '',
-  silver: `Gold takes all ${MEDAL_CLEAN.gold}.`,
-  bronze: `Silver takes ${MEDAL_CLEAN.silver}.`,
-};
 
 interface IProps {
   readonly results: readonly IResult[];
@@ -48,10 +43,7 @@ export default function RunPanel({results, counts, newBest, onClose}: IProps) {
       {medal ? (
         <div className='run-medal'>
           <MedalPicture medal={medal}/>
-          <div>
-            <strong>{NAMES[medal]}</strong>
-            {runClean(results)} of {results.length * 8} equations clean. {NEXT_MEDAL[medal]}
-          </div>
+          <strong>{NAMES[medal]}</strong>
         </div>
       ) : <p>Clear all {RUN_BOARDS.length} boards in one run to earn a medal.</p>}
     </Clipboard>

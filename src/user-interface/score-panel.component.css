@@ -36,6 +36,9 @@
 /* For a board with nothing ever wrong, between "Total" and its number. It lands after the total's chime, so its thump is heard. */
 .stamp.score-stamp { position: absolute; bottom: 26px; left: calc(50% - 46px); animation-delay: 0.4s; }
 
+/* no room for the whole line */
+@media (max-width: 380px) { .score-equations { display: none; } }
+
 @keyframes score-fruit { from { transform: scale(0.2); } 60% { transform: scale(1.3); } }
 @keyframes score-fly {
   0% { transform: scale(0.6); opacity: 0; animation-timing-function: ease-out; }

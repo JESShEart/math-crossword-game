@@ -1,6 +1,6 @@
 import {CSSProperties, ReactNode, useEffect, useState} from 'react';
 import {IScore} from '../engine/game';
-import {boardPoints, isLastBoard} from '../engine/run';
+import {isLastBoard} from '../engine/run';
 import {Fruit, FRUIT_POINTS, RUN_BOARDS, TIERS} from '../engine/tuning';
 import CleanMark from './clean-mark.component';
 import Clipboard from './clipboard.component';
@@ -66,19 +66,19 @@ interface IProps {
 
 /** Adds up the score one line at a time. A press anywhere on the panel skips to the end. */
 export default function ScorePanel({score, tier, board, earlier, seconds, penalty, counted, onNext, onFinish}: IProps) {
-  const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
   const clean = (
     <>
       <svg className='score-clean' viewBox='-12 -12 24 24' aria-hidden><CleanMark/></svg>
-      {score.cleanCount} clean equation{score.cleanCount === 1 ? '' : 's'}
+      {score.cleanCount} clean
+      <span className='score-equations'> equation{score.cleanCount === 1 ? '' : 's'}</span>
+      {' '}× {RUN_BOARDS[board].clean}
     </>
   );
   const lines: ILine[] = [
     ...(score.cleanCount ? [{name: clean, points: score.clean}] : []),
     ...(score.fruits.length ? [{name: 'Fruit', points: score.fruit, fruits: score.fruits}] : []),
     {name: `Time ${clockText(seconds)}${penalty > 0 ? ` (hints +${clockText(penalty)})` : ''}`, points: score.time},
-    ...(multiplier > 1 ? [{name: `Board bonus ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),
   ];
   // the score never changes while the panel is up
   const [{starts, beats, end}] = useState(() => schedule(lines));
@@ -157,7 +157,7 @@ export default function ScorePanel({score, tier, board, earlier, seconds, penalt
       {/* held back until the total is in, so it doesn't give it away */}
       {board > 0 && !last && (
         <p className='score-so-far' data-done={done}>
-          Run so far: <b>{pointsText(earlier + boardPoints(score, board))}</b>
+          Run so far: <b>{pointsText(earlier + score.total)}</b>
         </p>
       )}
     </Clipboard>

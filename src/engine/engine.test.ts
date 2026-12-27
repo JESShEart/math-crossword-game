@@ -7,7 +7,7 @@ import {BLANK_COUNT, IPuzzle, makePuzzle} from './generator';
 import {findHint, findSolutions} from './hint';
 import {MYSTERY} from './mystery';
 import {seededRandom, shuffle} from './random';
-import {boardPoints, clearBoard, IRun, makeRunBoard, nextBoard, runMedal, runTotal, startRun} from './run';
+import {clearBoard, IRun, makeRunBoard, nextBoard, runMedal, runTotal, startRun} from './run';
 import {RUN_BOARDS, TIERS} from './tuning';
 
 /** A usual pair. */
@@ -157,12 +157,12 @@ describe('fruit', () => {
   test('is lost as soon as either of its lines is wrong', () => {
     const puzzle = makePuzzle(0, 1);
     const game = newGame(puzzle, 3, puzzle.blanks.map((_, blank) => (blank === 0 ? 'grapes' as const : null)));
-    expect(scoreGame(game, 0)).toMatchObject({fruits: ['grapes'], fruit: 300});
+    expect(scoreGame(game, 0, 0)).toMatchObject({fruits: ['grapes'], fruit: 300});
     const [row, column] = linesOf(puzzle, 0);
     const spoil = (...lines: number[]) => ({...game, spoiled: game.spoiled.map((_, line) => lines.includes(line))});
-    expect(scoreGame(spoil(row), 0)).toMatchObject({fruits: [], fruit: 0});
-    expect(scoreGame(spoil(column), 0).fruit).toBe(0);
-    expect(scoreGame(spoil((row + 1) % 4), 0).fruit).toBe(300);
+    expect(scoreGame(spoil(row), 0, 0)).toMatchObject({fruits: [], fruit: 0});
+    expect(scoreGame(spoil(column), 0, 0).fruit).toBe(0);
+    expect(scoreGame(spoil((row + 1) % 4), 0, 0).fruit).toBe(300);
   });
 });
 
@@ -206,30 +206,30 @@ describe('playing', () => {
   });
 
   test('time only ever adds points, and a hint always costs some', () => {
-    const at = (seconds: number) => scoreGame(start, seconds).total;
+    const at = (seconds: number) => scoreGame(start, seconds, 0).total;
     expect(at(0)).toBe(2300);
     for (const seconds of [0, 60, 300, 600]) { expect(at(seconds + 30)).toBeLessThan(at(seconds)); }
-    expect(scoreGame(start, 100_000).time).toBeGreaterThan(0);
+    expect(scoreGame(start, 100_000, 0).time).toBeGreaterThan(0);
   });
 
   test('the time bonus is half at the tier\'s pace, which is longer on harder tiers', () => {
     [[0, 180], [7, 540]].forEach(([tier, pace]) => {
-      expect(scoreGame(newGame(makePuzzle(tier, 1), 0), pace).time).toBe(750);
-      expect(scoreGame(newGame(makePuzzle(tier, 1), 0), pace * 3).time).toBe(375);
+      expect(scoreGame(newGame(makePuzzle(tier, 1), 0), pace, 0).time).toBe(750);
+      expect(scoreGame(newGame(makePuzzle(tier, 1), 0), pace * 3, 0).time).toBe(375);
     });
   });
 
   test('only lines that were never wrong score', () => {
     const spoiled = start.spoiled.map((_, line) => line < 3);
-    expect(scoreGame({...start, spoiled}, 0)).toMatchObject({cleanCount: 5, clean: 500, total: 2000});
-    expect(scoreGame({...start, spoiled: spoiled.map(() => true)}, 0)).toMatchObject({cleanCount: 0, clean: 0, total: 1500});
+    expect(scoreGame({...start, spoiled}, 0, 0)).toMatchObject({cleanCount: 5, clean: 500, total: 2000});
+    expect(scoreGame({...start, spoiled: spoiled.map(() => true)}, 0, 0)).toMatchObject({cleanCount: 0, clean: 0, total: 1500});
   });
 });
 
 describe('runs', () => {
   const scoreWith = (cleanCount: number) => {
     const game = newGame(makePuzzle(0, 1), 0);
-    return scoreGame({...game, spoiled: game.spoiled.map((_, line) => line >= cleanCount)}, 60);
+    return scoreGame({...game, spoiled: game.spoiled.map((_, line) => line >= cleanCount)}, 60, 0);
   };
   const play = (cleanCounts: number[]): IRun => cleanCounts.reduce((run, clean, k) => (
     clearBoard(k ? nextBoard(run) : run, scoreWith(clean))
@@ -251,19 +251,21 @@ describe('runs', () => {
     expect(boards.puzzle.seed).toBeGreaterThanOrEqual(5);
   });
 
-  test('the multiplier applies to the whole board, and the total adds the boards up', () => {
-    const score = scoreWith(8);
-    expect(boardPoints(score, 0)).toBe(score.total);
-    expect(boardPoints(score, 4)).toBe(score.total * 2);
-    expect(runTotal(play([8, 8]).results)).toBe(score.total + Math.round(score.total * 1.25));
+  test('clean equations are worth more on each board, and the total adds the boards up', () => {
+    const game = newGame(makePuzzle(0, 1), 0);
+    const scores = RUN_BOARDS.map((_, board) => scoreGame(game, 60, board));
+    expect(scores.map(({clean}) => clean)).toEqual([800, 1200, 1600, 2000, 2400]);
+    expect(new Set(scores.map(({time}) => time)).size).toBe(1);
+    const run = clearBoard(nextBoard(clearBoard(startRun(0, 1), scores[0])), scores[1]);
+    expect(runTotal(run.results)).toBe(scores[0].total + scores[1].total);
   });
 
   test('medals are for finished runs, by clean equations', () => {
     expect(runMedal(play([8, 8, 8, 8]).results)).toBeUndefined();
     expect(runMedal(play([8, 8, 8, 8, 8]).results)).toBe('gold');
     expect(runMedal(play([8, 8, 8, 8, 7]).results)).toBe('silver');
-    expect(runMedal(play([8, 8, 8, 8, 4]).results)).toBe('silver');
-    expect(runMedal(play([8, 8, 8, 8, 3]).results)).toBe('bronze');
+    expect(runMedal(play([8, 8, 8, 8, 2]).results)).toBe('silver');
+    expect(runMedal(play([8, 8, 8, 8, 1]).results)).toBe('bronze');
   });
 });
 

@@ -3,7 +3,7 @@ import {emptyPlacement, isSolved, linesOf, lineStates, Placement} from './board'
 import {Fruits} from './fruit';
 import {IPuzzle} from './generator';
 import {IHint} from './hint';
-import {Fruit, FRUIT_POINTS, PACE_HINTS, POINTS, TIERS} from './tuning';
+import {Fruit, FRUIT_POINTS, PACE_HINTS, RUN_BOARDS, TIERS, TIME_MAX} from './tuning';
 
 export interface IGame {
   readonly puzzle: IPuzzle;
@@ -97,15 +97,16 @@ export interface IScore {
 }
 
 /**
- * The score of a solved board. `seconds` includes what hints added. The time bonus shrinks forever
- * without reaching 0, so solving a board always earns something, and a hint always costs something.
+ * The score of a solved board. `seconds` includes what hints added, and `board` is its place in the
+ * run, counting from 0. The time bonus shrinks forever without reaching 0, so solving a board always
+ * earns something, and a hint always costs something.
  */
-export function scoreGame(game: IGame, seconds: number): IScore {
+export function scoreGame(game: IGame, seconds: number, board: number): IScore {
   const cleanCount = game.spoiled.filter((spoiled) => !spoiled).length;
-  const clean = cleanCount * POINTS.clean;
+  const clean = cleanCount * RUN_BOARDS[board].clean;
   const fruits = liveFruits(game).filter((fruit) => fruit !== null).sort((a, b) => FRUIT_POINTS[a] - FRUIT_POINTS[b]);
   const fruit = fruits.reduce((sum, won) => sum + FRUIT_POINTS[won], 0);
   const pace = TIERS[game.puzzle.tier].hintSeconds * PACE_HINTS;
-  const time = Math.ceil(POINTS.timeMax * pace / (pace + seconds));
+  const time = Math.ceil(TIME_MAX * pace / (pace + seconds));
   return {cleanCount, clean, fruits, fruit, time, total: clean + fruit + time};
 }

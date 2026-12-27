@@ -84,7 +84,6 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
   await page.getByRole('button', {name: 'See your run'}).click();
   const panel = page.getByRole('dialog', {name: 'Run finished'});
   await expect(panel).toContainText('Gold medal');
-  await expect(panel).toContainText('40 of 40');
   await expect(page.locator('.run-total dd')).toHaveText(pointsText(sum));
   expect(await page.locator('.app').getAttribute('style')).toBe(table);
   for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
@@ -119,9 +118,8 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/solved.png'});
   await page.waitForTimeout(150);
   await page.screenshot({path: 'test-results/wave.png'});
-  await expect(page.getByRole('dialog')).toContainText('8 clean equations');
+  await expect(page.getByRole('dialog')).toContainText('8 clean equations × 200');
   await expect(page.locator('.clipboard-subtitle')).toHaveText('Board 3 of 5 Numbers to 10, powers and roots');
-  await expect(page.locator('.score-line dt').last()).toHaveText('Board bonus ×1.5');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
   await page.waitForTimeout(400);
@@ -155,8 +153,8 @@ test('the scorecard counts only clean equations and the fruit that was won', asy
   const spoiled = [...new Set([...linesOf(puzzle, a), ...linesOf(puzzle, b)])];
   const won = fruits.filter((fruit, blank) => fruit && !linesOf(puzzle, blank).some((line) => spoiled.includes(line)));
   const clean = page.locator('.score-line').first();
-  await expect(clean.locator('dt')).toHaveText(`${8 - spoiled.length} clean equations`);
-  await expect(clean.locator('dd')).toHaveText(`${8 - spoiled.length}00`);
+  await expect(clean.locator('dt')).toHaveText(`${8 - spoiled.length} clean equations × 250`);
+  await expect(clean.locator('dd')).toHaveText(pointsText((8 - spoiled.length) * 250));
   expect(won.length).toBeGreaterThan(0);
   await expect(page.locator('.score-fruit')).toHaveCount(won.length);
   await expect(page.locator('.score-lines').getByRole('img', {name: 'Grapes'})).toHaveCount(0);

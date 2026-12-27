@@ -248,7 +248,7 @@ export default function Game({
     const became = (state: string) => after.some((s, line) => s === state && before[line] !== state);
     if (isSolved(puzzle, next.placement)) {
       sounds.solved();
-      const score = scoreGame(next, elapsed + next.hintsUsed * hintSeconds);
+      const score = scoreGame(next, elapsed + next.hintsUsed * hintSeconds, board);
       setFinal({score, seconds: elapsed});
       onSolved(score);
       later(() => setShowScore(true), SCORE_DELAY_MS);

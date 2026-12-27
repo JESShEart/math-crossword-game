@@ -7,8 +7,7 @@
 /* Pulled in above and below, so the line is no taller for it. It lands after the medal. */
 .stamp.run-best { margin: -12px 0; animation-delay: 0.9s; }
 
-.run-medal { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.35; text-align: left; }
-.run-medal strong { display: block; font-size: 17px; }
+.run-medal { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; font-size: 18px; }
 
 .medal { flex: none; width: 54px; filter: drop-shadow(0 2px 2px rgb(50 35 20 / 0.35)); animation: medal-in 0.35s 0.3s ease-in backwards; }
 .medal-ribbon { fill: var(--blue); }

@@ -125,7 +125,7 @@ test('finishing a run collects its XP, goes up two levels, and opens two tiers',
   test.setTimeout(40_000);
   let run = startRun(0, 7);
   // 230 XP or so: enough to pass level 3
-  for (let k = 0; k < 4; k++) { run = nextBoard(clearBoard(run, {...SCORE, total: 5700})); }
+  for (let k = 0; k < 4; k++) { run = nextBoard(clearBoard(run, {...SCORE, total: 7000})); }
   const {progress, last} = almost(run);
   await visit(page, {profile: {...newProfile(), xp: 70}, run, progress});
   await press(page, 'Play');
@@ -166,8 +166,8 @@ test('a finished run closed before its XP was collected still pays', async ({pag
   await visit(page, {run});
   await press(page, 'Play');
   await press(page, 'Collect XP');
-  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(47);
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '59');
+  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(36);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45');
 });
 
 for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as const) {
@@ -207,7 +207,7 @@ test('ending a waiting run from home asks first, then pays', async ({page}) => {
   await press(page, 'End run');
   await press(page, 'End run');
   await press(page, 'Collect XP');
-  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(6);
+  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(7);
   expect(await saved(page, 'run')).toBeNull();
 });
 
