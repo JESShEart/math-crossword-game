@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-27):** build steps 1 to 7 are done: Jesse has played the game on desktop and on a real phone (Brave) and likes it, and every push to `main` updates it online. **On the `scoring-ideas` branch:** fruit instead of the ×2 and ×3 squares, points for clean equations only, and a time bonus that counts for more. It is built and tested in Chrome, but Jesse hasn't played it or heard the squish yet. **Next: Jesse tries it, tutorial included, then step 8,** the last checks and tuning.
+**Status (2026-12-27):** build steps 1 to 7 are done: Jesse has played the game on desktop and on a real phone (Brave) and likes it, and every push to `main` updates it online. **Version 1.1** brought the new scoring: fruit instead of the ×2 and ×3 squares, points for clean equations only, worth more on each board, a time bonus that counts for more, and gold for a perfect run. **Next: step 8,** the last checks and tuning.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.

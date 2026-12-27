@@ -1,6 +1,6 @@
 # Scoring ideas
 
-How the new scoring was worked out on 2026-12-27. It's now built on the `scoring-ideas` branch, and `DESIGN.md` has the rules as they stand; this keeps the reasoning, and the ideas not used.
+How the new scoring was worked out on 2026-12-27. It went into version 1.1, and `DESIGN.md` has the rules as they stand; this keeps the reasoning, and the ideas not used.
 
 - **Changed since:** the run's multiplier is gone. Clean equations are worth 100 to 300 instead, rising with each board, so the plan's numbers below are out of date.
 - **Not built:** the basket of fruit on the run panel.
