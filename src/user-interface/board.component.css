@@ -82,6 +82,9 @@
   transition: none;
 }
 
+/* Hidden, not removed: the ring keeps breathing unseen, so it is still in step with the others when the tile moves on. */
+.well--target::after { visibility: hidden; }
+
 .well--target .well-slot { border-color: #7a4a00; }
 
 .stud { position: absolute; }

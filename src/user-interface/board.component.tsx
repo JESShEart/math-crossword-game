@@ -117,7 +117,7 @@ function Board({puzzle, bonuses, layout, looks, open, target}: IProps) {
       <div
         key={k}
         className={`square well ${bonus > 1 ? `well--x${bonus}` : ''} ${
-          target === blank ? 'well--target' : open?.includes(blank) ? 'well--open' : ''}`}
+          open?.includes(blank) ? 'well--open' : ''} ${target === blank ? 'well--target' : ''}`}
         style={style} role='img' aria-label={name} {...(about ? tip(about) : {})}
       >
         {mod && <ModMark mod={mod}/>}

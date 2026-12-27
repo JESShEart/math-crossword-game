@@ -174,6 +174,29 @@ test('while dragging, every square a tile can go on is marked', async ({page}) =
   await expect(page.locator('.well--open')).toHaveCount(0);
 });
 
+test('the squares keep breathing in step after a tile is dragged over them', async ({page}) => {
+  await open(page);
+  const spots = [];
+  for (const blank of [0, 1, 2]) { spots.push(await middle(page, `[data-blank="${blank}"]`)); }
+  const from = await middle(page, '[data-tile="0"]');
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y - 5);
+  for (const [blank, spot] of spots.entries()) {
+    await page.mouse.move(spot.x, spot.y);
+    await expect(page.locator(`.well--target [data-blank="${blank}"]`)).toHaveCount(1);
+    await page.waitForTimeout(130);
+  }
+  await page.mouse.move(from.x, from.y);
+  await expect(page.locator('.well--target')).toHaveCount(0);
+  const starts = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => (animation as CSSAnimation).animationName === 'well-breathe')
+    .map((animation) => animation.startTime));
+  expect(starts).toHaveLength(8);
+  expect(new Set(starts).size).toBe(1);
+  await page.mouse.up();
+});
+
 test('an emptied line that was wrong shows it is no longer clean', async ({page}) => {
   await open(page);
   const row = page.locator('[data-line="0"]');
