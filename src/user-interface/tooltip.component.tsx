@@ -2,7 +2,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import './tooltip.component.css';
 import {
-  placeTip, placeTipBeside, TIP_ANCHOR_ATTRIBUTE, TIP_ATTRIBUTE, TIP_PLACE_ATTRIBUTE, TIP_TITLE_ATTRIBUTE,
+  placeTip, placeTipBeside, TIP_ANCHOR_ATTRIBUTE, TIP_ATTRIBUTE, TIP_PLACE_ATTRIBUTE, TIP_STRUCK_ATTRIBUTE, TIP_TITLE_ATTRIBUTE,
 } from './tooltip';
 
 /** How long a finger has to rest on something before its tooltip shows. */
@@ -17,6 +17,7 @@ interface ITipState {
   target: Element;
   text: string;
   title?: string;
+  struck: boolean;
 }
 
 function tipTarget(node: EventTarget | null): Element | null {
@@ -28,6 +29,7 @@ function stateFor(target: Element): ITipState {
     target,
     text: target.getAttribute(TIP_ATTRIBUTE) ?? '',
     title: target.getAttribute(TIP_TITLE_ATTRIBUTE) ?? undefined,
+    struck: target.hasAttribute(TIP_STRUCK_ATTRIBUTE),
   };
 }
 
@@ -163,7 +165,7 @@ export default function TooltipLayer() {
       style={position ? {left: position.left, top: position.top} : {left: 0, top: 0, visibility: 'hidden'}}
     >
       {tipState.title && <div className='game-tooltip-title'>{tipState.title}</div>}
-      <div className='game-tooltip-text'>{tipState.text}</div>
+      <div className='game-tooltip-text'>{tipState.struck ? <s>{tipState.text}</s> : tipState.text}</div>
     </div>,
     document.body,
   );

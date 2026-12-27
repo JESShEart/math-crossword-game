@@ -5,6 +5,8 @@
  */
 export const TIP_ATTRIBUTE = 'data-tip';
 export const TIP_TITLE_ATTRIBUTE = 'data-tip-title';
+/** Present when the text is crossed out. */
+export const TIP_STRUCK_ATTRIBUTE = 'data-tip-struck';
 /** Set to 'side' to put the tooltip beside an element instead of above it. */
 export const TIP_PLACE_ATTRIBUTE = 'data-tip-place';
 /** A selector for an ancestor the tooltip should sit beside, such as the whole card. */
@@ -15,6 +17,8 @@ export interface ITipOptions {
   readonly place?: 'above' | 'side';
   /** A selector for an ancestor to keep clear of, such as '.card'. */
   readonly anchor?: string;
+  /** Cross out the text (not the title). */
+  readonly struck?: boolean;
 }
 
 /** Spread onto an element to give it a tooltip. */
@@ -23,6 +27,7 @@ export function tip(text: string, title?: string, options: ITipOptions = {}): {[
   if (title) { attributes[TIP_TITLE_ATTRIBUTE] = title; }
   if (options.place) { attributes[TIP_PLACE_ATTRIBUTE] = options.place; }
   if (options.anchor) { attributes[TIP_ANCHOR_ATTRIBUTE] = options.anchor; }
+  if (options.struck) { attributes[TIP_STRUCK_ATTRIBUTE] = 'true'; }
   return attributes;
 }
 

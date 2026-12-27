@@ -33,6 +33,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   - bright gold: solved clean
   - plain wood: solved after a mistake
   - red with ≠: invalid now
+  - Its tooltip says "The math works out!" or "The math doesn't work out!" once the line is full, then "Clean", crossed out if the line was ever wrong.
 - **Hints** (`src/engine/hint.ts`):
   1. Find every solution. Boards nearly always have one, and sometimes two (at most two in 800 random boards), so there is no single "right place" to assume.
   2. Head for the solution that keeps the most tiles already placed.

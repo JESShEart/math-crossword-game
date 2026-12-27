@@ -5,7 +5,7 @@ import {IPuzzle} from '../engine/generator';
 import './board.component.css';
 import {ILayout, squareCentre, TILE, tileSpot} from './layout';
 import {FRUIT_NAME, fruitWorth} from './fruit';
-import {STUD_TIP, StudLook} from './studs';
+import {isClean, STUD_MATH, studLabel, StudLook} from './studs';
 import {tip} from './tooltip';
 
 const MOD_NAME = {sq: 'squared', cube: 'cubed', root: 'square root'};
@@ -56,7 +56,12 @@ const STUD_RADIUS = {open: 5, cracked: 7, mended: 9.5, bad: 9.5};
 
 function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
   return (
-    <svg viewBox='-12 -12 24 24' role='img' aria-label={STUD_TIP[look](line)} {...tip(STUD_TIP[look](line))}>
+    <svg
+      viewBox='-12 -12 24 24'
+      role='img'
+      aria-label={studLabel(look, line)}
+      {...tip('Clean', STUD_MATH[look], {struck: !isClean(look)})}
+    >
       <g key={look} className={`stud-face stud-face--${look}`}>
         {look === 'clean'
           ? <path className='stud-body' d={STAR}/>
