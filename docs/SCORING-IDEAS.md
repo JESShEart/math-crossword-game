@@ -23,7 +23,6 @@ Each bonus square holds a food worth a fixed number of points. You win it if its
 - **Scorecard:** one line with a picture of each food won and the sum of their points. The pictures replace the label. Squashed food isn't shown, and with none won the line is left out. The equations through these squares count as ordinary clean ones.
 - **Counting up:** the foods appear one at a time. Each pops in, a "+100" (or its own value) rises out of it and fades, and the line's sum goes up by that much. Each plays a slightly higher note than the last. Keep it quick, about a third of a second each, since it's seen after every board. A press skips it like the rest of the tally, and with reduced motion the food and the sum are just there.
 - **Basket (an idea):** the run panel could show all the food collected in the run.
-- **XP:** a perfect run would score about 7% less than in the plan below, so its points for each XP need adjusting to match.
 
 ### Other ideas for those squares
 The trouble: "×2" doesn't say two times what, and on this board it can look like part of the math. Whatever replaces it could still be won only if its row and column are never wrong.
@@ -41,32 +40,34 @@ The trouble: "×2" doesn't say two times what, and on this board it can look lik
 ## Plan: Clearer scorecard, rounder points, and time that matters more
 
 ### The scorecard
-One row for each kind of equation, then the food. A tier 1, board 3 example where one mistake squashed the grapes:
-- 1 fixed, *50 each*: **50**
-- 7 clean, *100 each*: **700**
+Only clean equations score. One that was ever wrong earns nothing and isn't listed, though it must still be fixed to finish the board. A tier 1, board 3 example where one mistake squashed the grapes:
+- 7 clean equations: **700**
 - (orange): **200**
 - Time 1:20: **1,039**
-- Board 3, ×1.5: **995**
-- **Total: 2,984**
+- Board 3, ×1.5: **970**
+- **Total: 2,909**
 
-Rows with nothing in them are left out. "Fixed" means it was wrong at some point.
+Rows with nothing in them are left out. There is always a time row, so solving a board always earns something.
 
 ### Points
-- **Clean bonus:** 25 → 50. An equation is worth 50 fixed and 100 clean. Food adds its own points.
-- **Time bonus:** at most 400 → 1,500. At a steady pace, it goes from about 15% of a perfect tier 1 run to about 33%.
-- **A fair pace for each tier:** today the time bonus halves after 3 minutes on every tier, so on hard tiers it hardly counts. I'd use 6 × the tier's hint time instead: 3:00 on tier 1, up to 9:00 on tier 8.
-- **Mistakes still matter:** at a steady tier 1 pace, one on an ordinary equation costs about as much as 25 seconds, and one that also squashes the cherries about 70 seconds. Medals still go only by clean equations.
+- **Clean equation:** 100 (now 50, plus 25 for clean). Food adds its own points.
+- **Time bonus:** at most 400 → 1,500. At a steady pace, it goes from about 15% of a perfect tier 1 run to about 35%.
+- **How it shrinks:** `most × pace ÷ (pace + time)`, as now. It's half at the pace, a third at twice the pace and a quarter at three times, so it never reaches 0.
+- **A fair pace for each tier:** today the pace is 3 minutes on every tier, so on hard tiers time hardly counts. I'd use 6 × the tier's hint time instead: 3:00 on tier 1, up to 9:00 on tier 8.
+- **Mistakes still matter:** at a steady tier 1 pace, one on an ordinary equation costs about as much as 50 seconds, and one that also squashes the cherries about 95 seconds. Medals still go only by clean equations.
+- **Ship clean-only scoring and the bigger time bonus together.** With today's time bonus, a tier 1 run with nothing clean would drop from 45 XP to 15. The food can go first on its own, since its values add only about 2% to a perfect run under today's scoring.
 
 ### XP
-- 100 → 170 points for 1 XP, before the tier's weight. The costs of levels and the tier weights stay the same.
-- Perfect tier 1 run, steady pace: about 100 XP, as now. Fast: 111 (now 106). Slow: 89 (now 96).
-- A messy run earns a bit more (about 60, now 52), and so does tier 8 (about 400, now 372).
+- 100 → 160 points for 1 XP, before the tier's weight. The costs of levels and the tier weights stay the same.
+- Tier 1 at a steady pace: perfect 99 XP (now 100), half the equations clean and no food 54 (now 52), nothing clean 35 (now 45).
+- Speed matters more: a perfect tier 1 run earns 111 when fast (now 106) and 88 when slow (now 96).
+- Tier 8 at a steady pace: perfect 398 (now 372), nothing clean 141 (now 150).
 
 ### Changes
-- `tuning.ts`, `game.ts`, `profile.ts`: the new numbers, the food, and the count of each kind.
+- `tuning.ts`, `game.ts`, `profile.ts`: the new numbers, the food, and scoring only clean equations.
 - `score-panel.component.tsx` and `.css`: the new rows.
 - Unit and browser tests, and `docs/DESIGN.md`. Check small phones, sideways and the CLEAN! stamp.
 - No migration: saved XP and best runs stay as they are, so old bests will be easy to beat.
 
 ### Question for you
-Is a third of the score enough for time? A maximum of 2,000 makes it about 40%, but then a quick wrong guess costs only about 18 seconds' worth. I'd start at 1,500, and you can tune it by playing.
+Is a third of the score enough for time? A maximum of 2,000 makes it about 40%, but then a quick wrong guess costs only about 35 seconds' worth. I'd start at 1,500, and you can tune it by playing.
