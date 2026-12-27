@@ -50,9 +50,6 @@
 .mod-mark path { fill: none; stroke: var(--mark); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
 .mod-mark text { fill: var(--mark); font: 800 42px var(--font-ui); }
 
-.well--x2 { --mark: #fff; background: var(--x2); }
-.well--x3 { --mark: #fff; background: var(--x3); }
-
 /*
  * While a tile is dragged, every square it could go on breathes, filled ones too: a thick ring
  * swells and settles. The fine dark edge keeps the gold clear of the white squares and the wood.

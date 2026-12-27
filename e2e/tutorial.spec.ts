@@ -3,7 +3,7 @@ import {startRun} from '../src/engine/run';
 import {packRun} from '../src/save';
 
 const press = (page: Page, name: string) => page.getByRole('button', {name, exact: true}).click();
-const learned = (page: Page) => page.evaluate(() => localStorage.getItem('cross-my-math/learned'));
+const learned = (page: Page) => page.evaluate(() => localStorage.getItem('cross-my-math/v2/learned'));
 const note = (page: Page) => page.locator('.lesson-note');
 
 async function middle(page: Page, selector: string) {
@@ -35,7 +35,7 @@ for (const [name, width, height] of [
     await page.setViewportSize({width, height});
     await startTutorial(page);
     const moves = [
-      [3, 0, 'Drag the 6'], [4, 1, '× and ÷'], [2, 2, 'try the 5'], [0, 2, 'Swap in the 3'], [2, 3, 'gold stars'], [1, 4, '×2'],
+      [3, 0, 'Drag the 6'], [4, 1, '× and ÷'], [2, 2, 'try the 5'], [0, 2, 'Swap in the 3'], [2, 3, 'never wrong'], [1, 4, 'orange'],
     ] as const;
     for (const [k, [tile, blank, says]] of moves.entries()) {
       await expect(note(page)).toContainText(says);
@@ -55,7 +55,12 @@ for (const [name, width, height] of [
         await expect(page.locator('.tile--placed')).toHaveCount(0);
       }
       await drag(page, tile, blank);
-      if (k === 2) { await expect(page.locator('[data-look="bad"]')).toHaveCount(2); }
+      if (k === 2) {
+        await expect(page.locator('[data-look="bad"]')).toHaveCount(2);
+        await expect(page.locator('.sticker--lost')).toHaveAttribute('data-fruit', 'cherries');
+        await page.waitForTimeout(350);
+        await page.screenshot({path: `test-results/tutorial-${name}-squash.png`});
+      }
     }
     await expect(page.getByRole('dialog', {name: 'Tutorial finished'})).toBeVisible();
     await page.waitForTimeout(450);
@@ -63,7 +68,7 @@ for (const [name, width, height] of [
     await press(page, 'Start playing');
     await expect(page.getByRole('heading', {name: 'Level 1'})).toBeVisible();
     expect(await learned(page)).toBe('["tutorial"]');
-    expect(await page.evaluate(() => [localStorage.getItem('cross-my-math/profile'), localStorage.getItem('cross-my-math/run')]))
+    expect(await page.evaluate(() => [localStorage.getItem('cross-my-math/v2/profile'), localStorage.getItem('cross-my-math/v2/run')]))
       .toEqual([null, null]);
     expect(errors).toEqual([]);
   });
@@ -91,7 +96,7 @@ test('the tutorial is offered until it is answered, and stays on the home screen
 
 test('powers and the mystery tile are explained once, with the clock stopped', async ({page}) => {
   await page.goto('/');
-  await page.evaluate((run) => localStorage.setItem('cross-my-math/run', run), packRun({run: startRun(1, 7, 4), table: 5}));
+  await page.evaluate((run) => localStorage.setItem('cross-my-math/v2/run', run), packRun({run: startRun(1, 7, 4), table: 5}));
   await page.reload();
   await press(page, 'Play'); // a run is waiting, so they aren't new
   await press(page, 'Resume');

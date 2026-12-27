@@ -1,10 +1,11 @@
 import {expect, test} from 'vitest';
+import {IScore} from './engine/game';
 import {newProfile} from './engine/profile';
 import {clearBoard, nextBoard, startRun} from './engine/run';
 import {IProgress, packRun, unpackLearned, unpackProfile, unpackRun} from './save';
 import {fullRack, syncRack} from './user-interface/rack';
 
-const score = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, bonusSquares: [], time: 300, total: 1050};
+const score: IScore = {cleanCount: 8, clean: 800, fruits: ['cherries'], fruit: 100, time: 750, total: 1650};
 const placement = [3, null, null, null, null, null, null, null];
 const progress: IProgress = {
   placement, history: [placement.map(() => null)], pinned: [], spoiled: placement.map((_, line) => line === 2), hintsUsed: 1,

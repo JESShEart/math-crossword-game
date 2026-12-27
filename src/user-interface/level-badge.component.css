@@ -12,9 +12,9 @@
 .badge-gap { fill: rgb(40 20 5 / 0.4); }
 .badge-sign circle { fill: #fffdf7; stroke: var(--edge); }
 .badge-sign path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.badge-sign--0 { color: var(--x2); }
+.badge-sign--0 { color: var(--blue); }
 .badge-sign--1 { color: #a96205; }
-.badge-sign--2 { color: var(--x3); }
+.badge-sign--2 { color: var(--magenta); }
 .badge-sign--3 { color: #2f7a4b; }
 
 /* The new badge on the level panel: it swells in, then its new sign is pressed into place. */

@@ -1,13 +1,11 @@
-# Scoring ideas (work in progress)
+# Scoring ideas
 
-Set aside on 2026-12-27, for later consideration. Nothing here is final.
+How the new scoring was worked out on 2026-12-27. It's now built on the `scoring-ideas` branch, and `DESIGN.md` has the rules as they stand; this keeps the reasoning, and the ideas not used.
 
-- **Built, on this branch:** a first clearer tally ("50 each", "100 of 200", lost bonuses crossed out). The plan below would replace it.
-- **Not built:** everything in the plan below. Its numbers are worked out on paper, and haven't been tried in play.
-- **Decided:** no points shown on the board during play, since they'd come and go as lines are reworked. The scorecard shows only what was earned: no "of 600", no lost food, and no "with no mistakes" score.
-- **Still open:** whether the clock should count down. Claude suggested keeping it counting up, since nothing happens at zero, and showing the tier's pace on the scorecard instead: "Time 1:20, pace 3:00". The pace is when the time bonus is halved.
+- **Not built:** the basket of fruit on the run panel.
+- **Still open:** whether the clock should count down. For now it counts up, since nothing happens at zero. The scorecard could show the tier's pace instead: "Time 1:20, pace 3:00".
 
-### Food instead of the ×2 and ×3 squares (the favorite, not final)
+### Food instead of the ×2 and ×3 squares (built)
 Each bonus square holds a food worth a fixed number of points. You win it if its row and column are never wrong, and it disappears if either one is. No board has two of the same.
 - **Values:** cherries 100, orange 200, grapes 300, watermelon 400. Bigger food is worth more, and all four differ in color and shape. The watermelon needs redrawing as a chunky triangular slice, since the sketch below is too thin when small.
 - **Boards:**
@@ -69,5 +67,5 @@ Rows with nothing in them are left out. There is always a time row, so solving a
 - Unit and browser tests, and `docs/DESIGN.md`. Check small phones, sideways and the CLEAN! stamp.
 - No migration: saved XP and best runs stay as they are, so old bests will be easy to beat.
 
-### Question for you
+### To judge by playing
 Is a third of the score enough for time? A maximum of 2,000 makes it about 40%, but then a quick wrong guess costs only about 35 seconds' worth. I'd start at 1,500, and you can tune it by playing.

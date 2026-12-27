@@ -1,10 +1,11 @@
 import {memo} from 'react';
 import {Mod, MODS, SYMBOLS} from '../engine/equation';
-import {Bonuses} from '../engine/bonus';
+import {Fruits} from '../engine/fruit';
 import {IPuzzle} from '../engine/generator';
 import './board.component.css';
 import {ILayout, squareCentre, TILE, tileSpot} from './layout';
-import {bonusTip, STUD_TIP, StudLook} from './studs';
+import {FRUIT_NAME, fruitWorth} from './fruit';
+import {STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
 const MOD_NAME = {sq: 'squared', cube: 'cubed', root: 'square root'};
@@ -70,7 +71,8 @@ function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
 
 interface IProps {
   readonly puzzle: IPuzzle;
-  readonly bonuses: Bonuses;
+  /** The fruits still to be won. */
+  readonly fruits: Fruits;
   readonly layout: ILayout;
   /** One for each of the 8 lines: rows, then columns. */
   readonly looks: readonly StudLook[];
@@ -81,7 +83,7 @@ interface IProps {
 }
 
 /** The board without its tiles, which are drawn over it. */
-function Board({puzzle, bonuses, layout, looks, open, target}: IProps) {
+function Board({puzzle, fruits, layout, looks, open, target}: IProps) {
   const {cell, frame, board} = layout;
   const place = (row: number, column: number) => {
     const {x, y} = squareCentre(layout, row, column);
@@ -108,17 +110,18 @@ function Board({puzzle, bonuses, layout, looks, open, target}: IProps) {
       return <div key={k} className='square given' style={style}><Printed value={value} mod={mod}/></div>;
     }
     const blank = puzzle.blanks.findIndex(([a, b]) => a === i && b === j);
-    const bonus = bonuses[blank];
-    const name = `Blank${mod ? `, ${MOD_NAME[mod]}` : ''}${bonus > 1 ? `, times ${bonus} bonus` : ''}`;
-    const about = [mod && MOD_TIP[mod], bonus > 1 && bonusTip(bonus)].filter(Boolean).join(' ');
+    const fruit = fruits[blank];
+    const name = `Blank${mod ? `, ${MOD_NAME[mod]}` : ''}${fruit ? `, ${FRUIT_NAME[fruit].toLowerCase()} ${fruitWorth(fruit)}` : ''}`;
+    const worth = fruit ? fruitWorth(fruit) : undefined;
+    const about = mod ? tip(MOD_TIP[mod], worth) : worth ? tip(worth) : {};
     const spot = tileSpot(mod);
     const side = cell * TILE * spot.scale;
     return (
       <div
         key={k}
-        className={`square well ${bonus > 1 ? `well--x${bonus}` : ''} ${
+        className={`square well ${
           open?.includes(blank) ? 'well--open' : ''} ${target === blank ? 'well--target' : ''}`}
-        style={style} role='img' aria-label={name} {...(about ? tip(about) : {})}
+        style={style} role='img' aria-label={name} {...about}
       >
         {mod && <ModMark mod={mod}/>}
         <div

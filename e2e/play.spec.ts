@@ -108,7 +108,7 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
 test('solve a board by dragging, and see a clean score', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await open(page, 2, 3); // the third board of a run has a ×2 and a ×3
+  await open(page, 2, 3); // the third board of a run has an orange and grapes
   const {solution} = board(2);
   for (const [blank, tile] of solution.entries()) {
     await dragToBlank(page, tile!, blank);
@@ -119,13 +119,13 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.screenshot({path: 'test-results/solved.png'});
   await page.waitForTimeout(150);
   await page.screenshot({path: 'test-results/wave.png'});
-  await expect(page.getByRole('dialog')).toContainText('8 of 8 clean');
+  await expect(page.getByRole('dialog')).toContainText('8 clean equations');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
   await page.waitForTimeout(400);
   expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(448); // like every other panel
   await page.screenshot({path: 'test-results/scorecard.png'});
-  await expect(page.getByRole('dialog')).toContainText('450'); // both bonus squares, all clean
+  await expect(page.getByRole('dialog')).toContainText('500'); // both fruits
   await page.screenshot({path: 'test-results/score.png'});
   for (const [screen, width, height] of [['tiny-phone', 320, 568], ['small-phone', 360, 640], ['sideways', 667, 331]] as const) {
     await page.setViewportSize({width, height});
@@ -138,24 +138,27 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   expect(errors).toEqual([]);
 });
 
-test('the scorecard shows what a mistake on a bonus square cost', async ({page}) => {
+test('the scorecard counts only clean equations and the fruit that was won', async ({page}) => {
   await page.setViewportSize({width: 320, height: 568});
-  await open(page, 1, 4); // two ×2 and a ×3
-  const {puzzle, bonuses} = startRun(0, SEED, 3);
+  await open(page, 1, 4); // cherries, an orange and grapes
+  const {puzzle, fruits} = startRun(0, SEED, 3);
   const solution = findSolutions(puzzle, emptyPlacement(puzzle))[0];
-  // the tile for the ×3 trades places with another of a different number, then they swap back
-  const a = bonuses.indexOf(3);
+  // the tile for the grapes trades places with another of a different number, then they swap back
+  const a = fruits.indexOf('grapes');
   const b = solution.findIndex((tile) => puzzle.tiles[tile!] !== puzzle.tiles[solution[a]!]);
   const wrong = solution.map((tile, blank) => (blank === a ? solution[b] : blank === b ? solution[a] : tile));
   for (const [blank, tile] of wrong.entries()) { await dragToBlank(page, tile!, blank); }
   await dragToBlank(page, solution[a]!, a);
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
-  const spoiled = new Set([...linesOf(puzzle, a), ...linesOf(puzzle, b)]);
-  await expect(page.locator('.score-line').nth(1)).toContainText(`${8 - spoiled.size} of 8 clean`);
-  await expect(page.locator('.score-line').nth(1).locator('dd')).toHaveText(`${(8 - spoiled.size) * 25} of 200`);
-  await expect(page.getByRole('img', {name: 'times 3, lost'})).toBeVisible();
-  await expect(page.locator('.score-line').nth(2).locator('dd')).toContainText('of 600');
-  await page.screenshot({path: 'test-results/score-missed.png'});
+  const spoiled = [...new Set([...linesOf(puzzle, a), ...linesOf(puzzle, b)])];
+  const won = fruits.filter((fruit, blank) => fruit && !linesOf(puzzle, blank).some((line) => spoiled.includes(line)));
+  const clean = page.locator('.score-line').first();
+  await expect(clean.locator('dt')).toHaveText(`${8 - spoiled.length} clean equations`);
+  await expect(clean.locator('dd')).toHaveText(`${8 - spoiled.length}00`);
+  expect(won.length).toBeGreaterThan(0);
+  await expect(page.locator('.score-fruit')).toHaveCount(won.length);
+  await expect(page.locator('.score-lines').getByRole('img', {name: 'Grapes'})).toHaveCount(0);
+  await page.screenshot({path: 'test-results/score-messy.png'});
 });
 
 test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
@@ -232,7 +235,7 @@ test('an emptied line that was wrong shows it is no longer clean', async ({page}
   await page.getByRole('button', {name: 'Undo'}).click();
   await expect(row).toHaveAttribute('data-look', 'cracked');
   await row.hover();
-  await expect(page.getByRole('tooltip')).toContainText('no clean bonus');
+  await expect(page.getByRole('tooltip')).toContainText('earns no points');
   await page.waitForTimeout(350);
   await page.screenshot({path: 'test-results/cracked.png'});
 });
@@ -267,11 +270,11 @@ test('every panel is the same size, and fits a short window', async ({page}) => 
   }
 });
 
-test('a bonus sticker comes back while its tile is dragged off', async ({page}) => {
+test('a fruit comes back while its tile is dragged off', async ({page}) => {
   await open(page, 1, 3);
-  const size = async () => (await page.locator('.sticker--x2').boundingBox())!.width;
+  const size = async () => (await page.locator('[data-fruit="orange"]').boundingBox())!.width;
   const full = await size();
-  // the right tile for the ×2, so the bonus stays in play
+  // the right tile for the orange, so it isn't squashed
   const tile = board(1).solution[0]!;
   await dragToBlank(page, tile, 0);
   await expect.poll(size).toBeLessThan(full * 0.8);
@@ -282,7 +285,7 @@ test('a bonus sticker comes back while its tile is dragged off', async ({page}) 
   await page.mouse.move(from.x - 150, from.y + 90, {steps: 6});
   await expect.poll(async () => Math.abs(await size() - full)).toBeLessThan(1);
   await page.waitForTimeout(250);
-  await page.screenshot({path: 'test-results/dragging-off-bonus.png'});
+  await page.screenshot({path: 'test-results/dragging-off-fruit.png'});
   await page.mouse.up();
 });
 
@@ -373,8 +376,8 @@ test('a line that does not add up is marked, and stays spoiled once mended', asy
   await expect(bad.first()).toBeVisible();
   await page.screenshot({path: 'test-results/invalid.png'});
   await page.waitForTimeout(250);
-  await page.screenshot({path: 'test-results/popping.png'});
-  // a bonus square goes back to an ordinary one when either of its lines is wrong
+  await page.screenshot({path: 'test-results/squashing.png'});
+  // a fruit is squashed when either of its lines is wrong
   await expect(page.locator('.sticker--lost')).not.toHaveCount(0);
   const badLines = await bad.evaluateAll((all) => all.map((el) => Number((el as HTMLElement).dataset.line)));
   const touched = [...linesOf(puzzle, 0), ...linesOf(puzzle, 1)];

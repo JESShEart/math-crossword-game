@@ -35,7 +35,7 @@
 }
 .title-square b { font: 900 0.68em/1 var(--font-ui); }
 .title-square--unused { background: #211d1a; }
-.title-square svg { width: 0.62em; height: 0.62em; fill: none; stroke: var(--x2); stroke-width: 13; stroke-linecap: round; }
+.title-square svg { width: 0.62em; height: 0.62em; fill: none; stroke: var(--blue); stroke-width: 13; stroke-linecap: round; }
 
 .title-tile { position: absolute; width: 0.84em; height: 0.84em; rotate: var(--lean); translate: -50% -50%; }
 .title-tile .tile-face { font-size: 0.45em; animation: title-drop 0.4s calc(0.3s + var(--turn) * 0.09s) cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }

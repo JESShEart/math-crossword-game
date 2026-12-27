@@ -5,9 +5,10 @@ import {IResult, IRun, makeRunBoard} from './engine/run';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
 import {IRack} from './user-interface/rack';
 
-const PROFILE_KEY = 'cross-my-math/profile';
-const RUN_KEY = 'cross-my-math/run';
-const LEARNED_KEY = 'cross-my-math/learned';
+// v2: the scoring changed, so everyone started again. What the first version saved is left alone, unread.
+const PROFILE_KEY = 'cross-my-math/v2/profile';
+const RUN_KEY = 'cross-my-math/v2/run';
+const LEARNED_KEY = 'cross-my-math/v2/learned';
 
 /** What the game explains once. */
 export type Lesson = 'tutorial' | 'powers' | 'mystery';

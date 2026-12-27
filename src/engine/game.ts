@@ -1,9 +1,9 @@
 /** One board in play, as plain data and pure functions. */
 import {emptyPlacement, isSolved, linesOf, lineStates, Placement} from './board';
-import {Bonuses} from './bonus';
+import {Fruits} from './fruit';
 import {IPuzzle} from './generator';
 import {IHint} from './hint';
-import {POINTS} from './tuning';
+import {Fruit, FRUIT_POINTS, PACE_HINTS, POINTS, TIERS} from './tuning';
 
 export interface IGame {
   readonly puzzle: IPuzzle;
@@ -16,7 +16,7 @@ export interface IGame {
   readonly spoiled: readonly boolean[];
   readonly hintsUsed: number;
   readonly hintsAllowed: number;
-  readonly bonuses: Bonuses;
+  readonly fruits: Fruits;
 }
 
 export type GameAction =
@@ -30,9 +30,9 @@ export type GameAction =
   | {readonly type: 'hintLift'; readonly hint: IHint}
   | {readonly type: 'hintPlace'; readonly hint: IHint};
 
-export function newGame(puzzle: IPuzzle, hintsAllowed: number, bonuses: Bonuses = puzzle.blanks.map(() => 1)): IGame {
+export function newGame(puzzle: IPuzzle, hintsAllowed: number, fruits: Fruits = puzzle.blanks.map(() => null)): IGame {
   return {
-    puzzle, hintsAllowed, bonuses, placement: emptyPlacement(puzzle), history: [], pinned: [], hintsUsed: 0,
+    puzzle, hintsAllowed, fruits, placement: emptyPlacement(puzzle), history: [], pinned: [], hintsUsed: 0,
     spoiled: Array.from({length: 8}, () => false),
   };
 }
@@ -80,47 +80,32 @@ export function gameReducer(game: IGame, action: GameAction): IGame {
   }
 }
 
-/** The bonuses still in play. One is lost for good, both ways, as soon as either of its equations is wrong. */
-export const liveBonuses = (game: IGame): Bonuses => game.bonuses.map((multiplier, blank) => (
-  linesOf(game.puzzle, blank).some((line) => game.spoiled[line]) ? 1 : multiplier
+/** The fruits still to be won. One is lost for good, undo included, as soon as either of its lines is wrong. */
+export const liveFruits = (game: IGame): Fruits => game.fruits.map((fruit, blank) => (
+  linesOf(game.puzzle, blank).some((line) => game.spoiled[line]) ? null : fruit
 ));
 
-export interface IBonusSquare {
-  readonly multiplier: number;
-  /** What it adds if it's kept. */
-  readonly points: number;
-  readonly kept: boolean;
-}
-
 export interface IScore {
-  readonly equations: number;
-  readonly clean: number;
+  /** How many of the 8 equations were never wrong. Only those score. */
   readonly cleanCount: number;
-  /** What the bonus squares added. */
-  readonly bonus: number;
-  /** Each bonus square the board had, and whether it was kept. */
-  readonly bonusSquares: readonly IBonusSquare[];
+  readonly clean: number;
+  /** The fruits won, the least valuable first. */
+  readonly fruits: readonly Fruit[];
+  readonly fruit: number;
   readonly time: number;
   readonly total: number;
 }
 
 /**
  * The score of a solved board. `seconds` includes what hints added. The time bonus shrinks forever
- * without reaching 0, so taking longer never costs points already earned, and a hint always costs something.
+ * without reaching 0, so solving a board always earns something, and a hint always costs something.
  */
 export function scoreGame(game: IGame, seconds: number): IScore {
   const cleanCount = game.spoiled.filter((spoiled) => !spoiled).length;
-  const equations = game.spoiled.length * POINTS.equation;
   const clean = cleanCount * POINTS.clean;
-  const live = liveBonuses(game);
-  const bonusSquares = game.bonuses
-    // a bonus square multiplies all the points of the two equations through it
-    .map((multiplier, blank) => ({
-      multiplier, points: (multiplier - 1) * 2 * (POINTS.equation + POINTS.clean), kept: live[blank] > 1,
-    }))
-    .filter(({multiplier}) => multiplier > 1)
-    .sort((a, b) => a.multiplier - b.multiplier);
-  const bonus = bonusSquares.reduce((sum, {points, kept}) => sum + (kept ? points : 0), 0);
-  const time = Math.ceil(POINTS.timeMax * POINTS.timeHalfSeconds / (POINTS.timeHalfSeconds + seconds));
-  return {equations, clean, cleanCount, bonus, bonusSquares, time, total: equations + clean + bonus + time};
+  const fruits = liveFruits(game).filter((fruit) => fruit !== null).sort((a, b) => FRUIT_POINTS[a] - FRUIT_POINTS[b]);
+  const fruit = fruits.reduce((sum, won) => sum + FRUIT_POINTS[won], 0);
+  const pace = TIERS[game.puzzle.tier].hintSeconds * PACE_HINTS;
+  const time = Math.ceil(POINTS.timeMax * pace / (pace + seconds));
+  return {cleanCount, clean, fruits, fruit, time, total: clean + fruit + time};
 }

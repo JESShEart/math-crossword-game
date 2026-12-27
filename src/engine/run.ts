@@ -1,5 +1,5 @@
 /** A run of up to 5 boards, as plain data and pure functions. */
-import {Bonuses, pickBonuses} from './bonus';
+import {Fruits, pickFruits} from './fruit';
 import {IScore} from './game';
 import {IPuzzle, makePuzzle} from './generator';
 import {withMysteryTile} from './mystery';
@@ -18,20 +18,20 @@ export interface IRun {
   /** The board in play, counting from 0. */
   readonly board: number;
   readonly puzzle: IPuzzle;
-  readonly bonuses: Bonuses;
+  readonly fruits: Fruits;
   readonly results: readonly IResult[];
 }
 
 export type Medal = 'gold' | 'silver' | 'bronze';
 
-/** Makes one board of a run. If its bonus squares don't all fit, the next seed is tried, so each run gets the same number. */
-export function makeRunBoard(tier: number, seed: number, board: number): {puzzle: IPuzzle; bonuses: Bonuses} {
-  const {bonuses: wanted, mystery} = RUN_BOARDS[board];
+/** Makes one board of a run. If its fruits don't all fit, the next seed is tried, so each run gets the same number. */
+export function makeRunBoard(tier: number, seed: number, board: number): {puzzle: IPuzzle; fruits: Fruits} {
+  const {fruits: wanted, mystery} = RUN_BOARDS[board];
   for (let next = seed; ; next++) {
     const puzzle = makePuzzle(tier, next);
-    const bonuses = pickBonuses(puzzle, wanted);
-    if (bonuses.filter((bonus) => bonus > 1).length === wanted.length) {
-      return {puzzle: mystery ? withMysteryTile(puzzle) : puzzle, bonuses};
+    const fruits = pickFruits(puzzle, wanted);
+    if (fruits.filter((fruit) => fruit !== null).length === wanted.length) {
+      return {puzzle: mystery ? withMysteryTile(puzzle) : puzzle, fruits};
     }
   }
 }

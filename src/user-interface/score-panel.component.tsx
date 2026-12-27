@@ -1,15 +1,18 @@
-import {ReactNode, useEffect, useState} from 'react';
+import {CSSProperties, ReactNode, useEffect, useState} from 'react';
 import {IScore} from '../engine/game';
 import {boardPoints, isLastBoard} from '../engine/run';
-import {POINTS, RUN_BOARDS} from '../engine/tuning';
+import {Fruit, FRUIT_POINTS, RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
+import {FRUIT_NAME, fruitWorth} from './fruit';
+import FruitPicture from './fruit-picture.component';
 import GameButton from './game-button.component';
 import {reducedMotion} from './motion';
 import {pointsText} from './points';
 import './score-panel.component.css';
 import {sounds} from './sound';
 import Stamp from './stamp.component';
+import {tip} from './tooltip';
 
 const FIRST_MS = 350;
 /** From one line starting to the next. */
@@ -17,11 +20,29 @@ const LINE_MS = 650;
 /** How long a line counts up for. */
 const COUNT_MS = 450;
 
+/** From one fruit to the next. */
+const FRUIT_MS = 340;
+/** How long a fruit's points take to fly to the sum. */
+const FLY_MS = 480;
+
 interface ILine {
   readonly name: ReactNode;
   readonly points: number;
-  /** The most it could have been. Shown only when some of it was missed. */
-  readonly most?: number;
+  /** Added one at a time instead of counted up. */
+  readonly fruits?: readonly Fruit[];
+}
+
+/** When each line starts, when each sound plays, and when it's all in, in milliseconds. */
+function schedule(lines: readonly ILine[]) {
+  const starts: number[] = [];
+  const beats: number[] = [];
+  let at = FIRST_MS;
+  for (const {fruits} of lines) {
+    starts.push(at);
+    for (let k = 0; k < (fruits?.length ?? 1); k++) { beats.push(at + k * FRUIT_MS); }
+    at += fruits ? (fruits.length - 1) * FRUIT_MS + FLY_MS + LINE_MS - COUNT_MS : LINE_MS;
+  }
+  return {starts, beats, end: at};
 }
 
 interface IProps {
@@ -46,34 +67,18 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
   const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
   const next = last ? undefined : RUN_BOARDS[board + 1];
-  const equationCount = score.equations / POINTS.equation;
   const lines: ILine[] = [
-    {name: <>{equationCount} equations <small>{POINTS.equation} each</small></>, points: score.equations},
-    {
-      name: <>{score.cleanCount} of {equationCount} clean <small>{POINTS.clean} each</small></>,
-      points: score.clean, most: equationCount * POINTS.clean,
-    },
-    {
-      name: (
-        <>
-          Bonus{' '}
-          {score.bonusSquares.map(({multiplier: times, kept}, k) => (
-            <span key={k} className='score-bonus' data-kept={kept} role='img' aria-label={`times ${times}, ${kept ? 'kept' : 'lost'}`}>
-              ×{times}
-            </span>
-          ))}
-        </>
-      ),
-      points: score.bonus, most: score.bonusSquares.reduce((sum, {points}) => sum + points, 0),
-    },
+    ...(score.cleanCount ? [{name: `${score.cleanCount} clean equation${score.cleanCount === 1 ? '' : 's'}`, points: score.clean}] : []),
+    ...(score.fruits.length ? [{name: 'Fruit', points: score.fruit, fruits: score.fruits}] : []),
     {name: `Time ${clockText(seconds)}${penalty > 0 ? ` (hints +${clockText(penalty)})` : ''}`, points: score.time},
     ...(multiplier > 1 ? [{name: `Board ${board + 1}, ×${multiplier}`, points: boardPoints(score, board) - score.total}] : []),
   ];
-  const count = lines.length;
-  const end = FIRST_MS + count * LINE_MS;
+  // the score never changes while the panel is up
+  const [{starts, beats, end}] = useState(() => schedule(lines));
   const [now, setNow] = useState(() => (reducedMotion() ? end : 0));
   const [skipped, setSkipped] = useState(counted);
   const at = skipped ? end : now;
+  const moving = !skipped && !reducedMotion();
 
   useEffect(() => {
     if (skipped || reducedMotion()) {
@@ -81,18 +86,20 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
       return undefined;
     }
     const start = performance.now();
-    let started = 0;
+    let played = 0;
     let frame = requestAnimationFrame(function tick(time) {
       const passed = Math.max(0, time - start);
-      if (started < count && passed >= FIRST_MS + started * LINE_MS) { sounds.tally(started++); }
+      if (passed >= beats[played]) { sounds.tally(played++); }
       setNow(Math.min(passed, end));
       if (passed < end) { frame = requestAnimationFrame(tick); } else { sounds.total(); }
     });
     return () => cancelAnimationFrame(frame);
-  }, [skipped, counted, count, end]);
+  }, [skipped, counted, beats, end]);
 
-  const shown = lines.map(({points}, k) => {
-    const t = Math.min(1, Math.max(0, (at - FIRST_MS - k * LINE_MS) / COUNT_MS));
+  const fruitIn = (line: number, k: number) => at >= starts[line] + k * FRUIT_MS;
+  const shown = lines.map(({points, fruits}, k) => {
+    if (fruits) { return fruits.reduce((sum, fruit, n) => sum + (at >= starts[k] + n * FRUIT_MS + FLY_MS ? FRUIT_POINTS[fruit] : 0), 0); }
+    const t = Math.min(1, Math.max(0, (at - starts[k]) / COUNT_MS));
     return Math.round(points * t);
   });
   const done = at >= end;
@@ -109,9 +116,27 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
     >
       <div className='score-card'>
         <dl className='score-lines'>
-          {lines.map(({name, points, most = points}, k) => (
-            <div key={k} className={at >= FIRST_MS + k * LINE_MS ? 'score-line score-line--in' : 'score-line'}>
-              <dt>{name}</dt><dd>{pointsText(shown[k])}{most > points && <small> of {pointsText(most)}</small>}</dd>
+          {lines.map(({name, fruits}, k) => (
+            <div key={k} className={at >= starts[k] ? 'score-line score-line--in' : 'score-line'}>
+              <dt>
+                {!fruits ? name : fruits.map((fruit, n) => (
+                  <span
+                    key={fruit} className={`score-fruit ${fruitIn(k, n) ? 'score-fruit--in' : ''}`} role='img'
+                    aria-label={`${FRUIT_NAME[fruit]}, ${fruitWorth(fruit)}`} {...tip(fruitWorth(fruit))}
+                  >
+                    <svg viewBox='0 0 100 100'><FruitPicture fruit={fruit}/></svg>
+                  </span>
+                ))}
+              </dt>
+              <dd>{pointsText(shown[k])}</dd>
+              {moving && fruits?.map((fruit, n) => fruitIn(k, n) && (
+                <b
+                  key={fruit} className='score-fly' aria-hidden
+                  style={{'--from': `${n * 33}px`, animationDuration: `${FLY_MS}ms`} as CSSProperties}
+                >
+                  +{FRUIT_POINTS[fruit]}
+                </b>
+              ))}
             </div>
           ))}
           <div className='score-total' data-done={done}>

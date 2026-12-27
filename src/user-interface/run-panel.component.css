@@ -14,7 +14,7 @@
 .run-medal strong { display: block; font-size: 17px; }
 
 .medal { flex: none; width: 54px; filter: drop-shadow(0 2px 2px rgb(50 35 20 / 0.35)); animation: medal-in 0.35s 0.3s ease-in backwards; }
-.medal-ribbon { fill: var(--x2); }
+.medal-ribbon { fill: var(--blue); }
 .medal polygon { fill: #fffdf7; }
 .medal--gold .medal-edge { fill: #b57a10; }
 .medal--gold .medal-face { fill: #e0a526; }

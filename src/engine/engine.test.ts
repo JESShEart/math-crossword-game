@@ -1,6 +1,6 @@
 import {describe, expect, test} from 'vitest';
 import {emptyPlacement, isSolved, judgeBoard, linesOf, lineStates, Placement} from './board';
-import {pickBonuses} from './bonus';
+import {pickFruits} from './fruit';
 import {applyMod, checkLine, Op} from './equation';
 import {gameReducer, IGame, newGame, scoreGame} from './game';
 import {BLANK_COUNT, IPuzzle, makePuzzle} from './generator';
@@ -10,8 +10,8 @@ import {seededRandom, shuffle} from './random';
 import {boardPoints, clearBoard, IRun, makeRunBoard, nextBoard, runMedal, runTotal, startRun} from './run';
 import {RUN_BOARDS, TIERS} from './tuning';
 
-/** A usual pair of bonus squares. */
-const BONUS_SQUARES = [2, 3];
+/** A usual pair. */
+const PAIR = ['orange', 'grapes'] as const;
 
 /** Two blanks in row 1 and two in row 2 that can trade tiles: 2 + 3 = 1 + 4 every way round. */
 const twoWays: IPuzzle = (() => {
@@ -110,23 +110,23 @@ describe('hints', () => {
   });
 });
 
-describe('hints and bonus squares', () => {
-  test('a hint leaves the last tile of a bonus equation to the player, unless every square is one', () => {
+describe('hints and fruit', () => {
+  test('a hint leaves the last tile of a line with a fruit to the player, unless every square is one', () => {
     let avoided = 0;
     let forced = 0;
     for (let seed = 0; seed < 150; seed++) {
       const random = seededRandom(seed);
       const puzzle = makePuzzle(seed % TIERS.length, seed);
-      const bonuses = pickBonuses(puzzle, BONUS_SQUARES);
+      const fruits = pickFruits(puzzle, PAIR);
       const [solution] = findSolutions(puzzle, emptyPlacement(puzzle));
       const filled = shuffle(solution.map((_, blank) => blank), random).slice(0, 1 + Math.floor(random() * (BLANK_COUNT - 1)));
       const placement = solution.map((tile, blank) => (filled.includes(blank) ? tile : null));
-      const bonusLines = bonuses.flatMap((multiplier, blank) => (multiplier > 1 ? linesOf(puzzle, blank) : []));
+      const fruitLines = fruits.flatMap((fruit, blank) => (fruit ? linesOf(puzzle, blank) : []));
       const finishes = (blank: number) => linesOf(puzzle, blank).some((line) => (
-        bonusLines.includes(line) && placement.filter((tile, k) => tile === null && linesOf(puzzle, k).includes(line)).length === 1
+        fruitLines.includes(line) && placement.filter((tile, k) => tile === null && linesOf(puzzle, k).includes(line)).length === 1
       ));
       const open = placement.flatMap((tile, blank) => (tile === null ? [blank] : []));
-      const hint = findHint(puzzle, placement, [], bonuses)!;
+      const hint = findHint(puzzle, placement, [], fruits)!;
       if (open.every(finishes)) { forced++; } else {
         expect(finishes(hint.blank)).toBe(false);
         if (finishes(findHint(puzzle, placement, [])!.blank)) { avoided++; }
@@ -138,32 +138,31 @@ describe('hints and bonus squares', () => {
   });
 });
 
-describe('bonus squares', () => {
+describe('fruit', () => {
   test('sit on blanks that share no line, the same for a seed', () => {
     let full = 0;
     for (let seed = 0; seed < 200; seed++) {
       const puzzle = makePuzzle(seed % TIERS.length, seed);
-      const bonuses = pickBonuses(puzzle, BONUS_SQUARES);
-      const blanks = bonuses.flatMap((multiplier, blank) => (multiplier > 1 ? [blank] : []));
+      const fruits = pickFruits(puzzle, PAIR);
+      const blanks = fruits.flatMap((fruit, blank) => (fruit ? [blank] : []));
       const lines = blanks.flatMap((blank) => linesOf(puzzle, blank));
       expect(new Set(lines).size).toBe(lines.length);
       expect(blanks.length).toBeGreaterThan(0);
-      expect(pickBonuses(puzzle, BONUS_SQUARES)).toEqual(bonuses);
-      if (blanks.length === BONUS_SQUARES.length) { full++; }
+      expect(pickFruits(puzzle, PAIR)).toEqual(fruits);
+      if (blanks.length === PAIR.length) { full++; }
     }
     expect(full).toBeGreaterThan(190);
   });
 
-  test('are lost as soon as either equation is wrong', () => {
+  test('is lost as soon as either of its lines is wrong', () => {
     const puzzle = makePuzzle(0, 1);
-    const game = newGame(puzzle, 3, puzzle.blanks.map((_, blank) => (blank === 0 ? 3 : 1)));
-    expect(scoreGame(game, 0).bonus).toBe(300); // two equations worth 75, each tripled
+    const game = newGame(puzzle, 3, puzzle.blanks.map((_, blank) => (blank === 0 ? 'grapes' as const : null)));
+    expect(scoreGame(game, 0)).toMatchObject({fruits: ['grapes'], fruit: 300});
     const [row, column] = linesOf(puzzle, 0);
     const spoil = (...lines: number[]) => ({...game, spoiled: game.spoiled.map((_, line) => lines.includes(line))});
-    expect(scoreGame(spoil(row), 0).bonus).toBe(0);
-    expect(scoreGame(spoil(row), 0).bonusSquares).toEqual([{multiplier: 3, points: 300, kept: false}]);
-    expect(scoreGame(spoil(column), 0).bonus).toBe(0);
-    expect(scoreGame(spoil((row + 1) % 4), 0).bonus).toBe(300);
+    expect(scoreGame(spoil(row), 0)).toMatchObject({fruits: [], fruit: 0});
+    expect(scoreGame(spoil(column), 0).fruit).toBe(0);
+    expect(scoreGame(spoil((row + 1) % 4), 0).fruit).toBe(300);
   });
 });
 
@@ -208,9 +207,22 @@ describe('playing', () => {
 
   test('time only ever adds points, and a hint always costs some', () => {
     const at = (seconds: number) => scoreGame(start, seconds).total;
-    expect(at(0)).toBe(1000);
+    expect(at(0)).toBe(2300);
     for (const seconds of [0, 60, 300, 600]) { expect(at(seconds + 30)).toBeLessThan(at(seconds)); }
     expect(scoreGame(start, 100_000).time).toBeGreaterThan(0);
+  });
+
+  test('the time bonus is half at the tier\'s pace, which is longer on harder tiers', () => {
+    [[0, 180], [7, 540]].forEach(([tier, pace]) => {
+      expect(scoreGame(newGame(makePuzzle(tier, 1), 0), pace).time).toBe(750);
+      expect(scoreGame(newGame(makePuzzle(tier, 1), 0), pace * 3).time).toBe(375);
+    });
+  });
+
+  test('only lines that were never wrong score', () => {
+    const spoiled = start.spoiled.map((_, line) => line < 3);
+    expect(scoreGame({...start, spoiled}, 0)).toMatchObject({cleanCount: 5, clean: 500, total: 2000});
+    expect(scoreGame({...start, spoiled: spoiled.map(() => true)}, 0)).toMatchObject({cleanCount: 0, clean: 0, total: 1500});
   });
 });
 
@@ -223,11 +235,11 @@ describe('runs', () => {
     clearBoard(k ? nextBoard(run) : run, scoreWith(clean))
   ), startRun(0, 1));
 
-  test('every board has all its bonus squares, on every tier', () => {
+  test('every board has all its fruits, on every tier', () => {
     for (let seed = 0; seed < 160; seed++) {
-      RUN_BOARDS.forEach(({bonuses: wanted}, board) => {
-        const {bonuses} = makeRunBoard(seed % TIERS.length, seed, board);
-        expect(bonuses.filter((bonus) => bonus > 1).sort()).toEqual([...wanted]);
+      RUN_BOARDS.forEach(({fruits: wanted}, board) => {
+        const {fruits} = makeRunBoard(seed % TIERS.length, seed, board);
+        expect(fruits.filter(Boolean).sort()).toEqual([...wanted].sort());
       });
     }
   });

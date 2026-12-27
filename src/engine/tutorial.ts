@@ -1,6 +1,6 @@
 /** The tutorial: one fixed board, mostly filled in, and what to say at each step. */
 import {lineStates} from './board';
-import {Bonuses} from './bonus';
+import {Fruits} from './fruit';
 import {IGame} from './game';
 import {IPuzzle} from './generator';
 
@@ -21,8 +21,8 @@ export const TUTORIAL_PUZZLE: IPuzzle = {
   tiles: [3, 4, 5, 6, 8],
 };
 
-/** The last blank is a ×2. */
-export const TUTORIAL_BONUSES: Bonuses = [1, 1, 1, 1, 2];
+/** The wrong guess squashes the cherries, and the orange on the last blank is still there to win. */
+export const TUTORIAL_FRUITS: Fruits = [null, null, 'cherries', null, 'orange'];
 
 export interface ILesson {
   /** Keep it short: it has to fit two lines on a small phone. */
@@ -36,7 +36,7 @@ const GUIDED: readonly ILesson[] = [
   {note: 'Make the math work in every row and column. Drag the 6 into place.', move: {tile: 3, blank: 0}},
   {note: '2 + 3 × 2 is 8, since × and ÷ go before + and −.', move: {tile: 4, blank: 1}},
   {note: 'You can guess. See what a wrong one does: try the 5.', move: {tile: 2, blank: 2}},
-  {note: 'Red is wrong, both across and down. Swap in the 3.', move: {tile: 0, blank: 2}},
+  {note: 'Red is wrong, and it squashed the cherries! Swap in the 3.', move: {tile: 0, blank: 2}},
 ];
 
 /** What to tell the player now. Each guided move adds one to the history, and there is no undo here, so that counts the steps. */
@@ -46,6 +46,6 @@ export function tutorialLesson({puzzle, placement, history}: IGame): ILesson {
   const states = lineStates(puzzle, placement);
   if (states.every((state) => state === 'ok')) { return {note: 'Every row and column is correct!'}; }
   if (states.includes('bad')) { return {note: 'Not quite. Move or swap your tiles until nothing is red.'}; }
-  if (history.length === GUIDED.length) { return {note: 'Fixed! But gold stars are only for lines never wrong. Now finish it.'}; }
-  return {note: '×2 doubles the points for its row and column.'};
+  if (history.length === GUIDED.length) { return {note: 'Fixed, but only lines never wrong score points. Now finish it.'}; }
+  return {note: 'Win the orange by getting its row and column right first time.'};
 }

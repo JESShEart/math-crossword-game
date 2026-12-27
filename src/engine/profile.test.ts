@@ -27,7 +27,7 @@ test('a messy run on the last tier beats a perfect one on the first', () => {
 
 test('a run stopped early still gives its XP, but is never a best', () => {
   const profile = cashIn(newProfile(), 0, results(1000, 8, 2));
-  expect(profile.xp).toBe(20);
+  expect(profile.xp).toBe(13);
   expect(profile.best[0]).toBeNull();
   expect(cashIn(profile, 0, [])).toEqual(profile);
 });

@@ -26,42 +26,48 @@ export const TIERS: readonly ITier[] = [
   {max: 99, big: 50, powers: true, name: 'Numbers to 99, powers and roots', hintSeconds: 90, xpWeight: 4},
 ];
 
+export type Fruit = 'cherries' | 'orange' | 'grapes' | 'watermelon';
+/** What each is worth. The bigger the fruit, the more. */
+export const FRUIT_POINTS: Record<Fruit, number> = {cherries: 100, orange: 200, grapes: 300, watermelon: 400};
+
 export interface IRunBoard {
   /** Hints allowed on this board. */
   readonly hints: number;
   /** What the whole board's score is multiplied by. */
   readonly multiplier: number;
-  /** The bonus squares: what each multiplies its two equations' points by. No two share an equation, so 4 is the most that fit. */
-  readonly bonuses: readonly number[];
+  /** The fruits on its squares, all different. No two share a line, so 4 is the most that fit. */
+  readonly fruits: readonly Fruit[];
   /** Whether one of its tiles is a mystery. */
   readonly mystery?: boolean;
 }
 
 /** The boards of a run, first to last. Each is richer than the one before, with less help. */
 export const RUN_BOARDS: readonly IRunBoard[] = [
-  {hints: 3, multiplier: 1, bonuses: [2]},
-  {hints: 2, multiplier: 1.25, bonuses: [2, 2]},
-  {hints: 1, multiplier: 1.5, bonuses: [2, 3]},
-  {hints: 0, multiplier: 1.75, bonuses: [2, 2, 3]},
-  {hints: 0, multiplier: 2, bonuses: [2, 2, 3, 3], mystery: true},
+  {hints: 3, multiplier: 1, fruits: ['cherries']},
+  {hints: 2, multiplier: 1.25, fruits: ['cherries', 'orange']},
+  {hints: 1, multiplier: 1.5, fruits: ['orange', 'grapes']},
+  {hints: 0, multiplier: 1.75, fruits: ['cherries', 'orange', 'grapes']},
+  {hints: 0, multiplier: 2, fruits: ['cherries', 'orange', 'grapes', 'watermelon'], mystery: true},
 ];
 
 /** How many of a full run's 40 equations must be clean for each medal. Any finished run earns bronze. */
 export const MEDAL_CLEAN = {gold: 36, silver: 28};
 
 export const POINTS = {
-  /** For each of the 8 equations. */
-  equation: 50,
-  /** Extra for each equation that was never shown invalid. */
-  clean: 25,
+  /** For each of the 8 equations that was never wrong. The others earn nothing. */
+  clean: 100,
   /** The time bonus for an instant finish. */
-  timeMax: 400,
-  /** After this many seconds the time bonus is half of timeMax. It keeps shrinking but never hits 0. */
-  timeHalfSeconds: 180,
+  timeMax: 1500,
 };
 
+/**
+ * The time bonus is half of timeMax after this many times the tier's hintSeconds: 3 minutes on the
+ * first tier, 9 on the last. It's a third at twice that and a quarter at three times, and never hits 0.
+ */
+export const PACE_HINTS = 6;
+
 /** This many points are worth 1 XP, before the tier's weight. */
-export const POINTS_PER_XP = 100;
+export const POINTS_PER_XP = 160;
 /** The XP it takes to get from each level to the next, from level 1. Each of these levels unlocks a tier. */
 export const LEVEL_XP: readonly number[] = [80, 210, 260, 480, 600, 960, 1120];
 /** What every level after those takes. They unlock nothing. */

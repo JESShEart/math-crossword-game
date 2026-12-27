@@ -6,7 +6,7 @@ import {cashIn, IProfile, newProfile} from './engine/profile';
 import {newSeed} from './engine/random';
 import {clearBoard, isCleared, nextBoard, runTotal, startRun} from './engine/run';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
-import {TUTORIAL_BONUSES, TUTORIAL_PUZZLE} from './engine/tutorial';
+import {TUTORIAL_FRUITS, TUTORIAL_PUZZLE} from './engine/tutorial';
 import {IProgress, ISession, Lesson, loadLearned, loadProfile, loadRun, saveLearned, saveProfile, saveRun} from './save';
 import DevBar from './user-interface/dev-bar.component';
 import Game from './user-interface/game.component';
@@ -166,9 +166,9 @@ export default function App() {
   /** Fills all but the last square, for testing. */
   const fillBoard = () => {
     if (!run) { return; }
-    const {puzzle, bonuses, board} = run;
+    const {puzzle, fruits, board} = run;
     const placement = findSolutions(puzzle, emptyPlacement(puzzle))[0].map((tile, blank, all) => (blank < all.length - 1 ? tile : null));
-    const {history, pinned, spoiled, hintsUsed} = newGame(puzzle, RUN_BOARDS[board].hints, bonuses);
+    const {history, pinned, spoiled, hintsUsed} = newGame(puzzle, RUN_BOARDS[board].hints, fruits);
     const rack = syncRack(fullRack(puzzle.tiles.length), placement);
     // without this board's result, in case it was already solved
     const results = run.results.filter((result) => result.board < board);
@@ -188,7 +188,7 @@ export default function App() {
         )}
         {screen === 'tutorial' && (
           <Game
-            key={`tutorial ${visit}`} tutorial puzzle={TUTORIAL_PUZZLE} board={0} bonuses={TUTORIAL_BONUSES} earlier={0}
+            key={`tutorial ${visit}`} tutorial puzzle={TUTORIAL_PUZZLE} board={0} fruits={TUTORIAL_FRUITS} earlier={0}
             onSave={ignore} onSolved={ignore} onNext={ignore} onEnd={leaveTutorial}
           />
         )}
@@ -203,7 +203,7 @@ export default function App() {
             key={`${run.puzzle.tier}-${run.puzzle.seed}-${run.board}-${visit}`}
             puzzle={run.puzzle}
             board={run.board}
-            bonuses={run.bonuses}
+            fruits={run.fruits}
             earlier={runTotal(run.results.filter(({board}) => board < run.board))}
             progress={session.progress}
             onSave={save}

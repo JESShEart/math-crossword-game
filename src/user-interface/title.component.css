@@ -3,9 +3,9 @@
 .title > span { display: inline-flex; align-items: center; }
 
 .title-o { width: 0.86em; height: 0.86em; margin: 0 0.05em; fill: none; stroke: currentColor; stroke-width: 13; stroke-linecap: round; }
-.title-o--0 { color: var(--x2); }
+.title-o--0 { color: var(--blue); }
 .title-o--1 { color: #c77a12; }
-.title-o--2 { color: var(--x3); }
+.title-o--2 { color: var(--magenta); }
 
 .title-icon { display: none; width: 38px; height: 38px; filter: drop-shadow(0 2px 3px rgb(50 35 20 / 0.35)); }
 .title-icon-side { fill: #b67d3b; }

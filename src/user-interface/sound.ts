@@ -110,18 +110,29 @@ function snap(ctx: AudioContext, at: number, length: number, type: BiquadFilterT
   source.start(at);
 }
 
-/** A bubble bursting: mostly a crisp double snap, over a tiny chirp that shoots up in pitch. */
-function bubblePop(): void {
+/** A fruit being squashed: a wet squelch that drops, a few drips, and a soft low thump. */
+function squishFruit(): void {
   if (!context || !master) { return; }
-  const at = context.currentTime;
-  const osc = context.createOscillator();
-  osc.frequency.setValueAtTime(700, at);
-  osc.frequency.exponentialRampToValueAtTime(2200, at + 0.02);
-  osc.connect(fade(context, at, 0.03, 0.35));
-  osc.start(at);
-  osc.stop(at + 0.03);
-  snap(context, at, 0.022, 'bandpass', 3200, 1.6);
-  snap(context, at + 0.009, 0.008, 'highpass', 5000, 0.9);
+  const ctx = context;
+  const start = ctx.currentTime;
+  // a narrow filter sliding over noise is what makes it sound wet
+  [[0, 0.13, 1900, 420, 1.5], [0.09, 0.1, 600, 1500, 0.8], [0.17, 0.07, 1300, 500, 0.45]].forEach(([delay, length, from, to, volume]) => {
+    const at = start + delay;
+    const source = noise(ctx, length);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 5;
+    filter.frequency.setValueAtTime(from, at);
+    filter.frequency.exponentialRampToValueAtTime(to, at + length);
+    source.connect(filter).connect(fade(ctx, at, length, volume));
+    source.start(at);
+  });
+  const osc = ctx.createOscillator();
+  osc.frequency.setValueAtTime(260, start);
+  osc.frequency.exponentialRampToValueAtTime(80, start + 0.12);
+  osc.connect(fade(ctx, start, 0.14, 0.35));
+  osc.start(start);
+  osc.stop(start + 0.14);
 }
 
 /** A rubber stamp on paper: a soft, low thump that drops in pitch, with a muffled pat and no hard click. */
@@ -210,8 +221,8 @@ export const sounds = {
   },
   /** An ink stamp landing: CLEAN! or NEW BEST! */
   stamp: stampThump,
-  /** A lost bonus popping, once it has floated up. */
-  pop: bubblePop,
+  /** A lost fruit. */
+  squish: squishFruit,
   /** An equation came out true: two warm notes, like a wooden xylophone. */
   lineTrue: () => {
     knock(0.1, 523, 0.3, 0.35, 0.2);

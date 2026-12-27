@@ -1,5 +1,6 @@
 import {expect, Page, test} from '@playwright/test';
 import {emptyPlacement} from '../src/engine/board';
+import {IScore} from '../src/engine/game';
 import {findSolutions} from '../src/engine/hint';
 import {IProfile, newProfile} from '../src/engine/profile';
 import {clearBoard, IRun, nextBoard, runTotal, startRun} from '../src/engine/run';
@@ -7,16 +8,16 @@ import {IProgress, packRun} from '../src/save';
 import {pointsText} from '../src/user-interface/points';
 import {fullRack, syncRack} from '../src/user-interface/rack';
 
-const SCORE = {equations: 400, clean: 200, cleanCount: 8, bonus: 150, bonusSquares: [], time: 250, total: 1000};
+const SCORE: IScore = {cleanCount: 8, clean: 800, fruits: [], fruit: 0, time: 200, total: 1000};
 const SIZES = [['desktop', 1280, 800], ['phone', 390, 844], ['small-phone', 360, 640], ['sideways', 844, 390]] as const;
 
 /** Puts a profile and a run in storage, once, as if left from an earlier visit. */
 async function visit(page: Page, {profile, run, progress}: {profile?: IProfile; run?: IRun; progress?: IProgress}) {
   await page.goto('/');
   await page.evaluate(([savedProfile, savedRun]) => {
-    if (savedProfile) { localStorage.setItem('cross-my-math/profile', savedProfile); }
-    localStorage.setItem('cross-my-math/learned', '["tutorial","powers","mystery"]');
-    if (savedRun) { localStorage.setItem('cross-my-math/run', savedRun); }
+    if (savedProfile) { localStorage.setItem('cross-my-math/v2/profile', savedProfile); }
+    localStorage.setItem('cross-my-math/v2/learned', '["tutorial","powers","mystery"]');
+    if (savedRun) { localStorage.setItem('cross-my-math/v2/run', savedRun); }
   }, [profile && JSON.stringify(profile), run && packRun({run, table: 5, progress})]);
   await page.reload();
 }
@@ -49,7 +50,7 @@ async function resume(page: Page) {
   await page.waitForTimeout(450);
 }
 const saved = (page: Page, key: string) => page.evaluate((name) => (
-  JSON.parse(localStorage.getItem(`cross-my-math/${name}`) ?? 'null')
+  JSON.parse(localStorage.getItem(`cross-my-math/v2/${name}`) ?? 'null')
 ), key);
 
 test('a new player: title, home with one tier open, and a run that waits for them', async ({page}) => {
@@ -124,7 +125,7 @@ test('finishing a run collects its XP, goes up two levels, and opens two tiers',
   test.setTimeout(40_000);
   let run = startRun(0, 7);
   // 230 XP or so: enough to pass level 3
-  for (let k = 0; k < 4; k++) { run = nextBoard(clearBoard(run, {...SCORE, total: 3500})); }
+  for (let k = 0; k < 4; k++) { run = nextBoard(clearBoard(run, {...SCORE, total: 5700})); }
   const {progress, last} = almost(run);
   await visit(page, {profile: {...newProfile(), xp: 70}, run, progress});
   await press(page, 'Play');
@@ -165,8 +166,8 @@ test('a finished run closed before its XP was collected still pays', async ({pag
   await visit(page, {run});
   await press(page, 'Play');
   await press(page, 'Collect XP');
-  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(75);
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '94');
+  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(47);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '59');
 });
 
 for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as const) {
@@ -206,7 +207,7 @@ test('ending a waiting run from home asks first, then pays', async ({page}) => {
   await press(page, 'End run');
   await press(page, 'End run');
   await press(page, 'Collect XP');
-  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(10);
+  await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(6);
   expect(await saved(page, 'run')).toBeNull();
 });
 

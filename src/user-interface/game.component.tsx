@@ -1,7 +1,7 @@
 import {CSSProperties, PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {isSolved, judgeBoard, linesOf, lineStates} from '../engine/board';
-import {Bonuses} from '../engine/bonus';
-import {GameAction, gameReducer, IGame, IScore, liveBonuses, newGame, scoreGame} from '../engine/game';
+import {Fruits} from '../engine/fruit';
+import {GameAction, gameReducer, IGame, IScore, liveFruits, newGame, scoreGame} from '../engine/game';
 import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
 import {MYSTERY} from '../engine/mystery';
@@ -42,8 +42,8 @@ const DEAL_MS = 75;
 /** A tile leans this many degrees at most as it's dragged, and straightens after resting this long. */
 const MAX_TILT = 13;
 const TILT_REST_MS = 70;
-/** When a lost bonus's sticker pops, after floating up. */
-const POP_MS = 640;
+/** When a lost fruit is squashed flat, after swelling up. The timing of fruit-squash in the CSS. */
+const SQUASH_MS = 480;
 /** The window counts as changing size until it has been still this long. */
 const RESIZE_REST_MS = 150;
 const MYSTERY_TIP = 'It turns into the number its row or column needs, once the other numbers are in.';
@@ -97,7 +97,7 @@ interface IProps {
   readonly puzzle: IPuzzle;
   /** Which board of the run it is, counting from 0. */
   readonly board: number;
-  readonly bonuses: Bonuses;
+  readonly fruits: Fruits;
   /** The points from the run's earlier boards. */
   readonly earlier: number;
   /** Where a saved board had got to. Only read at the start. */
@@ -125,11 +125,11 @@ interface IFinal {
 
 /** One board, from first tile to score. Give it a new key for each board. */
 export default function Game({
-  puzzle, board, bonuses, earlier, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial = false,
+  puzzle, board, fruits, earlier, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial = false,
 }: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState<IGame>(() => {
-    const fresh = newGame(puzzle, hintsAllowed, bonuses);
+    const fresh = newGame(puzzle, hintsAllowed, fruits);
     if (!progress) { return fresh; }
     const {placement, history, pinned, spoiled, hintsUsed} = progress;
     return {...fresh, placement, history, pinned, spoiled, hintsUsed};
@@ -155,7 +155,7 @@ export default function Game({
   const {states, mystery} = useMemo(() => judgeBoard(puzzle, game.placement), [puzzle, game.placement]);
   const looks = useMemo(() => states.map((state, line) => studLook(state, game.spoiled[line])), [states, game.spoiled]);
   const mysteryLabel = mystery === null ? 'Mystery tile' : `Mystery tile, now ${mystery}`;
-  const live = useMemo(() => liveBonuses(game), [game]);
+  const live = useMemo(() => liveFruits(game), [game]);
   const solved = isSolved(puzzle, game.placement);
   const stopped = !solved && (paused || !!asking || !!news);
   const allDealt = dealt === puzzle.tiles.length;
@@ -240,8 +240,8 @@ export default function Game({
     if (next === from) { return from; }
     setGame(next);
     setRack((before) => syncRack(before, next.placement));
-    const bonusCount = (g: IGame) => liveBonuses(g).filter((bonus) => bonus > 1).length;
-    if (bonusCount(next) < bonusCount(from)) { later(sounds.pop, POP_MS); }
+    const fruitCount = (g: IGame) => liveFruits(g).filter(Boolean).length;
+    if (fruitCount(next) < fruitCount(from)) { later(sounds.squish, reducedMotion() ? 0 : SQUASH_MS); }
     const before = lineStates(puzzle, from.placement);
     const after = lineStates(puzzle, next.placement);
     const became = (state: string) => after.some((s, line) => s === state && before[line] !== state);
@@ -333,7 +333,7 @@ export default function Game({
 
   const onHint = () => {
     setAsking(undefined);
-    const hint = findHint(puzzle, game.placement, game.pinned, liveBonuses(game));
+    const hint = findHint(puzzle, game.placement, game.pinned, liveFruits(game));
     if (!hint || hinting) { return; }
     setHinting(true);
     setDrag(undefined);
@@ -392,7 +392,7 @@ export default function Game({
         {size.width > 0 && (
           <>
             <Board
-              puzzle={puzzle} bonuses={live} layout={layout} looks={looks} target={target}
+              puzzle={puzzle} fruits={live} layout={layout} looks={looks} target={target}
               open={drag || (onlyMove && allDealt) ? openBlanks : undefined}
             />
             <div className='rack' style={box(layout.rack)}>
@@ -440,10 +440,10 @@ export default function Game({
                 </div>
               );
             })}
-            {bonuses.map((bonus, blank) => bonus > 1 && (
+            {fruits.map((fruit, blank) => fruit && (
               <Sticker
-                key={blank} bonus={bonus} covered={game.placement[blank] !== null && game.placement[blank] !== drag?.tile}
-                lost={live[blank] === 1}
+                key={blank} fruit={fruit} covered={game.placement[blank] !== null && game.placement[blank] !== drag?.tile}
+                lost={!live[blank]}
                 slot={blanks[blank]} corner={squareCentre(layout, puzzle.blanks[blank][0] * 2, puzzle.blanks[blank][1] * 2)}
                 cell={layout.cell}
               />

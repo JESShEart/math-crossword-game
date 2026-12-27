@@ -30,7 +30,7 @@
 .tier { display: flex; align-items: center; gap: 12px; min-height: 47px; padding: 5px 2px; border-top: 1px solid #a9c4d6; }
 .tier-name { flex: 1; min-width: 0; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .tier-name small { display: block; font-size: 12.5px; font-weight: 400; }
-.tier-name em { margin-left: 8px; padding: 2px 6px; border-radius: 5px; background: var(--x3); color: #fff; font: 800 11px/1 var(--font-ui); vertical-align: 2px; }
+.tier-name em { margin-left: 8px; padding: 2px 6px; border-radius: 5px; background: var(--magenta); color: #fff; font: 800 11px/1 var(--font-ui); vertical-align: 2px; }
 .tier-best { display: flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tier-best .medal { width: 25px; animation: none; }
 /* as wide as each other, so the scores line up */
