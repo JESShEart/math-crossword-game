@@ -23,7 +23,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 
 ## Code
 - `src/engine`: the rules, in plain TypeScript with no React or DOM, unit tested. All point values, hint costs and tiers are in `tuning.ts`.
-- The version on the title screen is package.json's: raise it with `npm version --no-git-tag-version <patch|minor|major>` when Jesse asks.
+- The version on the title screen is package.json's plus 0.0.1 for every commit since it was set (`vite.config.ts` counts them), so never raise the patch by hand. For a bigger step, run `npm version --no-git-tag-version <minor|major>` when Jesse asks; suggest it when a change seems to deserve one.
 - `src/save.ts`: what goes in localStorage. `App.tsx` decides which screen shows, and holds the profile and the run.
 - `src/user-interface`: React components (`name.component.tsx` with its `.css`) and helpers.
 - The conventions come from Jesse's other projects, mainly `../rogue-like-deck-builder` (Dawnward), then `../hart` and `../visual-novel`. Look there for a pattern before inventing one.
