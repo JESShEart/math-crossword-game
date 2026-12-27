@@ -1,0 +1,44 @@
+# Scoring ideas (work in progress)
+
+Set aside on 2026-12-27, for later consideration. Nothing here is final.
+
+- **Built, on this branch:** a first clearer tally ("50 each", "100 of 200", lost bonuses crossed out). The plan below would replace it.
+- **Not built:** everything in the plan below. Its numbers are worked out on paper, and haven't been tried in play.
+- **Decided:** no points shown on the board during play, since they'd come and go as lines are reworked. The ×2 and ×3 rows don't say "clean", since they have to be.
+- **Still open:** whether the clock should count down. Claude suggested keeping it counting up, since nothing happens at zero, and showing the tier's pace on the scorecard instead: "Time 1:20, pace 3:00". The pace is when the time bonus is halved.
+
+---
+
+## Plan: Clearer scorecard, rounder points, and time that matters more
+
+### The scorecard
+One row for each kind of equation. A tier 1, board 3 example where one mistake lost the ×3:
+- 1 fixed, *50 each*: **50**
+- 5 clean, *100 each*: **500**
+- 2 with ×2, *200 each*: **400**
+- Time 1:20: **1,039**
+- Board 3, ×1.5: **995**
+- **Total: 2,984**
+- Small note below: *With no mistakes: 3,659*
+
+Kinds with none are left out, so there are 4 equation rows at most (3 now). "Fixed" means it was wrong at some point. The note uses the same time and includes the multiplier; a clean board doesn't show it. It replaces "of 200" and the crossed-out bonuses.
+
+### Points
+- **Clean bonus:** 25 → 50. An equation is worth 50 fixed, 100 clean, 200 with ×2 and 300 with ×3.
+- **Time bonus:** at most 400 → 1,500. At a steady pace, it goes from about 15% of a perfect tier 1 run to about 33%.
+- **A fair pace for each tier:** today the time bonus halves after 3 minutes on every tier, so on hard tiers it hardly counts. I'd use 6 × the tier's hint time instead: 3:00 on tier 1, up to 9:00 on tier 8.
+- **Mistakes still matter:** at a steady tier 1 pace, one on an ordinary equation costs about as much as 25 seconds, and one on a ×2 about 2 minutes. Medals still go only by clean equations.
+
+### XP
+- 100 → 170 points for 1 XP, before the tier's weight. The costs of levels and the tier weights stay the same.
+- Perfect tier 1 run, steady pace: about 100 XP, as now. Fast: 111 (now 106). Slow: 89 (now 96).
+- A messy run earns a bit more (about 60, now 52), and so does tier 8 (about 400, now 372).
+
+### Changes
+- `tuning.ts`, `game.ts`, `profile.ts`: the new numbers, the count of each kind, and the no-mistakes score.
+- `score-panel.component.tsx` and `.css`: the new rows and the note.
+- Unit and browser tests, and `docs/DESIGN.md`. Check small phones, sideways and the CLEAN! stamp.
+- No migration: saved XP and best runs stay as they are, so old bests will be easy to beat.
+
+### Question for you
+Is a third of the score enough for time? A maximum of 2,000 makes it about 40%, but then a quick wrong guess costs only about 18 seconds' worth. I'd start at 1,500, and you can tune it by playing.
