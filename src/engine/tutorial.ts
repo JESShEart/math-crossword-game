@@ -33,7 +33,7 @@ export interface ILesson {
 
 /** The guided moves, in order. The third is wrong on purpose, and the fourth mends it. */
 const GUIDED: readonly ILesson[] = [
-  {note: 'Every row and column must be true. Drag the 6 into place.', move: {tile: 3, blank: 0}},
+  {note: 'Make the math work in every row and column. Drag the 6 into place.', move: {tile: 3, blank: 0}},
   {note: '2 + 3 × 2 is 8, since × and ÷ go before + and −.', move: {tile: 4, blank: 1}},
   {note: 'You can guess. See what a wrong one does: try the 5.', move: {tile: 2, blank: 2}},
   {note: 'Red is wrong, both across and down. Swap in the 3.', move: {tile: 0, blank: 2}},
@@ -44,7 +44,7 @@ export function tutorialLesson({puzzle, placement, history}: IGame): ILesson {
   const guided = GUIDED[history.length];
   if (guided) { return guided; }
   const states = lineStates(puzzle, placement);
-  if (states.every((state) => state === 'ok')) { return {note: 'Every line is true!'}; }
+  if (states.every((state) => state === 'ok')) { return {note: 'Every row and column is correct!'}; }
   if (states.includes('bad')) { return {note: 'Not quite. Move or swap your tiles until nothing is red.'}; }
   if (history.length === GUIDED.length) { return {note: 'Fixed! But gold stars are only for lines never wrong. Now finish it.'}; }
   return {note: '×2 doubles the points for its row and column.'};
