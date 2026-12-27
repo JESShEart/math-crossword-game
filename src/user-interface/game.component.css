@@ -8,7 +8,7 @@
   padding: 0 14px;
 }
 
-.top-left { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.top-left { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .top-right { display: flex; gap: 10px; justify-self: end; }
 
 .cost-chip {
@@ -32,7 +32,7 @@
 
 /* A phone on its side: the board has the full height, and the title shrinks to its icon. */
 .table--sideways .title > span { display: none; }
-.table--sideways .title-icon { display: block; }
+.table--sideways .title-icon { display: block; width: 24px; height: 24px; }
 .table--sideways .top-bar { padding: 0 4px; }
 .table--sideways .actions { gap: 8px; }
 .table--sideways .actions .game-button { padding: 0 12px; }

@@ -120,6 +120,7 @@ test('solve a board by dragging, and see a clean score', async ({page}) => {
   await page.waitForTimeout(150);
   await page.screenshot({path: 'test-results/wave.png'});
   await expect(page.getByRole('dialog')).toContainText('8 clean equations');
+  await expect(page.locator('.clipboard-subtitle')).toHaveText('Board 3 of 5 Numbers to 10, powers and roots');
   await page.screenshot({path: 'test-results/tallying.png'});
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
   await page.waitForTimeout(400);
@@ -453,8 +454,8 @@ test('leaving the page pauses, and pausing hides the board', async ({page}) => {
   await expect(tileAt(page, 0)).toBeVisible();
 });
 
-const SCREENS = [['desktop', 1440, 900], ['phone', 390, 844], ['small-phone', 360, 640], ['phone-side', 844, 390],
-  ['phone-side-short', 667, 331]] as const;
+const SCREENS = [['desktop', 1440, 900], ['phone', 390, 844], ['small-phone', 360, 640], ['tiny-phone', 320, 568],
+  ['phone-side', 844, 390], ['phone-side-short', 667, 331]] as const;
 for (const [name, width, height] of SCREENS) {
   test(`fits ${name}`, async ({page}) => {
     await page.setViewportSize({width, height});
@@ -463,10 +464,17 @@ for (const [name, width, height] of SCREENS) {
     for (const blank of [0, 1, 2]) { await dragToBlank(page, solution[blank]!, blank); }
     await expect(tileAt(page, solution[2]!)).toBeInViewport({ratio: 1});
     await expect(page.getByRole('button', {name: /^Hint/})).toBeInViewport({ratio: 1});
+    // the tier and the run's dots stay clear of the clock, and inside the bar
+    const [bar, clock] = [(await page.locator('.top-bar').boundingBox())!, (await page.locator('.top-bar .lcd').boundingBox())!];
+    for (const mark of ['.tier-mark', '.run-mark']) {
+      const box = (await page.locator(mark).boundingBox())!;
+      expect(box.x + box.width).toBeLessThan(clock.x - 3);
+      expect(box.y + box.height).toBeLessThanOrEqual(bar.y + bar.height);
+    }
     const tops = await page.locator('.actions .game-button').evaluateAll(
       (all) => all.map((el) => Math.round(el.getBoundingClientRect().top)),
     );
-    if (name !== 'phone-side-short') { expect(new Set(tops).size).toBe(1); } // the buttons fit in one row
+    if (!['phone-side-short', 'tiny-phone'].includes(name)) { expect(new Set(tops).size).toBe(1); } // the buttons fit in one row
     await page.mouse.move(1, 1);
     await page.getByRole('button', {name: 'Pause'}).click();
     await expect(page.getByRole('button', {name: 'Resume'})).toBeInViewport({ratio: 1});

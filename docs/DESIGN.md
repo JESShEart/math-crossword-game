@@ -52,7 +52,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   - Each board of a run has a fixed set, all different, listed under Runs. The set doesn't vary, so best runs compare fairly; the luck is in where they land. No two share a line. About 1 board in 9 has no room for board 5's four, so the game tries the next seed until they fit. They can sit on a power or root.
   - They look like stickers with a white edge. When a tile lands, the fruit shrinks into the corner, and it comes back while that tile is dragged off.
   - When either line goes wrong, the fruit swells, then is squashed flat with a splat and a squish. That explains the rule, so the tooltip gives only the value: "+100 points".
-- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish, and says what the next board is worth and, from the second board on, the run's score so far. That score isn't shown during play, where it would never change. The run's multiplier is a line of its own. After the fifth board, the only way on is to the run panel.
+- Clearing a board opens an overlay that tallies the score line by line (a press skips ahead), then offers Next board or Finish. Which board of the run it was, and the tier, are under the title. From the second board on it also gives the run's score so far. It says nothing about the next board, which looked like part of this one's score. That score isn't shown during play, where it would never change. The run's multiplier is a line of its own. After the fifth board, the only way on is to the run panel.
 - **The tally shows only what was earned,** never what was missed, and leaves out a line with nothing in it. The fruit won share one line: they pop in one at a time, and each one's points fly over to the sum. No points are shown on the board during play, where they'd come and go as lines are reworked.
 - All point values, multipliers and thresholds live in one tuning file. Expect to tune them.
 
@@ -69,8 +69,8 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
    | 5 | 0 | ×2 | all four (1,000) | Mystery tile |
 2. **A finale:** board 5 is the fun one, and the richest.
 3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 28, gold for 36. That is easy to explain and as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
-- **The end of a run** is a clipboard of its own: each board's score and multiplier, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
-- Dots under the title show how far into the run this board is, beside its multiplier.
+- **The end of a run** is a clipboard of its own: each board's score, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
+- Under the title are the tier ("Numbers to 10", with "x² √" if it has powers and roots) and dots that show how far into the run this board is, beside its multiplier. The run panel leaves the multipliers out, since its scores already include them.
 - One seed decides a whole run: each board's seed follows from the last.
 
 - A board's result is saved the moment it is solved, and its XP can't be lost. The XP is collected at home when the run ends, all at once, so the bar's movement is one big moment. Stopping early costs only the chance at the rest.

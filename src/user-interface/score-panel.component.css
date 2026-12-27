@@ -29,8 +29,8 @@
 .score-total dd { font-weight: 800; }
 .score-total[data-done='true'] dd { animation: score-pop 0.35s ease-out; }
 
-.clipboard-paper .score-next { margin-bottom: 14px; font-size: 15px; }
-.score-so-far { display: block; }
+.score-tier { display: block; }
+.clipboard-paper .score-so-far { margin-bottom: 14px; font-size: 15px; }
 .score-so-far[data-done='false'] { visibility: hidden; }
 
 /* For a board with nothing ever wrong, between "Total" and its number. It lands after the total's chime, so its thump is heard. */
@@ -46,6 +46,7 @@
 @keyframes score-pop { 40% { transform: scale(1.35); } }
 
 @media (max-height: 430px) {
+  .score-tier { display: inline; margin-left: 5px; }
   .score-lines { margin-bottom: 9px; }
   .score-line { padding: 5px 2px 3px; }
   .score-total { padding: 7px 2px 4px; }

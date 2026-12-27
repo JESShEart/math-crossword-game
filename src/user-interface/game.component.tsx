@@ -28,6 +28,7 @@ import SoundButton from './sound-button.component';
 import {sounds} from './sound';
 import {studLook} from './studs';
 import Sticker from './sticker.component';
+import TierMark from './tier-mark.component';
 import Title from './title.component';
 import {tip} from './tooltip';
 
@@ -375,7 +376,7 @@ export default function Game({
         className={`table ${stopped ? 'table--hidden' : ''} ${layout.sideways ? 'table--sideways' : ''}`}
       >
         <header className='top-bar' style={box(layout.bar)}>
-          <div className='top-left'><Title/>{!tutorial && <RunMark board={board}/>}</div>
+          <div className='top-left'><Title/>{!tutorial && <><TierMark tier={puzzle.tier}/><RunMark board={board}/></>}</div>
           {tutorial ? <span/> : <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={stopped}/>}
           <div className='top-right'>
             {tutorial ? <GameButton onClick={onEnd} disabled={solved}>Skip</GameButton> : (
@@ -542,7 +543,7 @@ export default function Game({
       {tutorial && showScore && <TutorialDonePanel onClose={onEnd}/>}
       {!tutorial && showScore && final && !asking && (
         <ScorePanel
-          score={final.score} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
+          score={final.score} tier={puzzle.tier} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}
           counted={counted} onNext={onNext}
           onFinish={() => {
             if (isLastBoard(board)) { onEnd(); } else {

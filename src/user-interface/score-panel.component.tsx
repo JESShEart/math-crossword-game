@@ -1,7 +1,7 @@
 import {CSSProperties, ReactNode, useEffect, useState} from 'react';
 import {IScore} from '../engine/game';
 import {boardPoints, isLastBoard} from '../engine/run';
-import {Fruit, FRUIT_POINTS, RUN_BOARDS} from '../engine/tuning';
+import {Fruit, FRUIT_POINTS, RUN_BOARDS, TIERS} from '../engine/tuning';
 import CleanMark from './clean-mark.component';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
@@ -48,6 +48,7 @@ function schedule(lines: readonly ILine[]) {
 
 interface IProps {
   readonly score: IScore;
+  readonly tier: number;
   /** Which board of the run it was, counting from 0. */
   readonly board: number;
   /** The points from the run's earlier boards. */
@@ -64,10 +65,9 @@ interface IProps {
 }
 
 /** Adds up the score one line at a time. A press anywhere on the panel skips to the end. */
-export default function ScorePanel({score, board, earlier, seconds, penalty, counted, onNext, onFinish}: IProps) {
+export default function ScorePanel({score, tier, board, earlier, seconds, penalty, counted, onNext, onFinish}: IProps) {
   const {multiplier} = RUN_BOARDS[board];
   const last = isLastBoard(board);
-  const next = last ? undefined : RUN_BOARDS[board + 1];
   const clean = (
     <>
       <svg className='score-clean' viewBox='-12 -12 24 24' aria-hidden><CleanMark/></svg>
@@ -113,7 +113,9 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
 
   return (
     <Clipboard
-      title='It all adds up!' label='Board solved' onPointerDown={() => { if (!done) { setSkipped(true); } }}
+      title='It all adds up!' label='Board solved'
+      subtitle={<><b>Board {board + 1} of {RUN_BOARDS.length}</b> <span className='score-tier'>{TIERS[tier].name}</span></>}
+      onPointerDown={() => { if (!done) { setSkipped(true); } }}
       buttons={last ? <GameButton variant='primary' onClick={onFinish}>See your run</GameButton> : (
         <>
           <GameButton variant='plain' onClick={onFinish}>Finish</GameButton>
@@ -152,16 +154,10 @@ export default function ScorePanel({score, board, earlier, seconds, penalty, cou
         </dl>
         {done && score.cleanCount === 8 && <Stamp className='score-stamp'>CLEAN!</Stamp>}
       </div>
-      {next && (
-        <p className='score-next'>
-          {/* held back until the total is in, so it doesn't give it away */}
-          {board > 0 && (
-            <span className='score-so-far' data-done={done}>
-              Run so far: <b>{pointsText(earlier + boardPoints(score, board))}</b>
-            </span>
-          )}
-          Board {board + 2}: <b>×{next.multiplier}</b>, {next.hints || 'no'} {next.hints === 1 ? 'hint' : 'hints'}
-          {next.mystery && ', mystery tile'}
+      {/* held back until the total is in, so it doesn't give it away */}
+      {board > 0 && !last && (
+        <p className='score-so-far' data-done={done}>
+          Run so far: <b>{pointsText(earlier + boardPoints(score, board))}</b>
         </p>
       )}
     </Clipboard>

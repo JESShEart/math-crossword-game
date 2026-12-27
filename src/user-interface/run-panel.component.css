@@ -1,9 +1,6 @@
 .run-lines { margin: 0 0 12px; font-variant-numeric: tabular-nums; }
 .run-lines dd { margin: 0; font-weight: 700; }
-.run-line { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; padding: 4px 2px 3px; border-bottom: 1px solid #a9c4d6; }
-.run-line dt { text-align: left; }
-.run-line dd:last-child { text-align: right; }
-.run-line .run-times { font-weight: 400; }
+.run-line { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 2px 3px; border-bottom: 1px solid #a9c4d6; }
 .run-total { display: flex; justify-content: space-between; padding: 9px 2px 5px; border-bottom: 4px double #2b2621; font-size: 22px; font-weight: 800; }
 .run-total dd { font-weight: 800; }
 .run-total dt { display: flex; align-items: center; gap: 12px; white-space: nowrap; }

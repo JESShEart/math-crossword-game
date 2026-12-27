@@ -5,6 +5,8 @@ import {useModal} from './useModal';
 
 interface IProps {
   readonly title: string;
+  /** A line or two under the title. */
+  readonly subtitle?: ReactNode;
   /** What a screen reader calls it. */
   readonly label: string;
   /** Closes it on Escape. Leave out if it can't be closed. */
@@ -37,7 +39,7 @@ function Clip() {
 }
 
 /** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it, at the same size. */
-export default function Clipboard({title, label, onClose, onPointerDown, picture, initialFocus, buttons, children}: IProps) {
+export default function Clipboard({title, subtitle, label, onClose, onPointerDown, picture, initialFocus, buttons, children}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {onClose, initialFocus, quiet: true});
   useEffect(() => {
@@ -50,6 +52,7 @@ export default function Clipboard({title, label, onClose, onPointerDown, picture
         <Clip/>
         <div className='clipboard-paper'>
           <h2>{title}</h2>
+          {subtitle && <div className='clipboard-subtitle'>{subtitle}</div>}
           <div className='clipboard-body'>
             {picture && <div className='clipboard-picture' aria-hidden>{picture}</div>}
             {children}

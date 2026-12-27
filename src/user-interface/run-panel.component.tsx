@@ -37,7 +37,7 @@ export default function RunPanel({results, counts, newBest, onClose}: IProps) {
       <dl className='run-lines'>
         {results.map(({board, points}) => (
           <div key={board} className='run-line'>
-            <dt>Board {board + 1}</dt><dd className='run-times'>×{RUN_BOARDS[board].multiplier}</dd><dd>{pointsText(points)}</dd>
+            <dt>Board {board + 1}</dt><dd>{pointsText(points)}</dd>
           </div>
         ))}
         <div className='run-total'>
