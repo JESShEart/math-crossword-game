@@ -16,7 +16,10 @@ Each bonus square holds a food worth a fixed number of points. You win it if its
   3. orange, grapes (500)
   4. cherries, orange, grapes (600)
   5. all four (1,000)
-- **Tooltip:** gives the value plainly, such as "Cherries: worth 100 points if this row and column are never wrong." Tooltips need a long press on a phone, so the tutorial should introduce the cherries too.
+- **Tooltip:** just the value, such as "+100 points". Losing the food explains the rule by itself.
+- **Losing it:** the food gets squashed as its line turns red, in place of the ×2 sticker floating up and popping. It flattens with a small splat of juice in its own color, then fades. With reduced motion it just disappears.
+- **Sound:** a short, wet squish instead of the balloon pop. It has to stay clear of the thud for a wrong line. Jesse needs to judge it by ear.
+- **Tutorial:** its third move is wrong on purpose, so a food on that square would be squashed in front of the player. A second food on the last square is then theirs to win. This matters most on phones, where tooltips need a long press.
 - **Scorecard:** one line for all the food, with the lost ones crossed out, such as "300 of 600". It would replace the plan's ×2 and ×3 rows, whose equations would then count as ordinary clean ones.
 - **Basket (an idea):** the run panel could show the food collected, out of 12 in a full run.
 - **XP:** a perfect run would score about 7% less than in the plan below, so its points for each XP need adjusting to match.
