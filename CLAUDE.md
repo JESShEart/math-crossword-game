@@ -9,7 +9,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - Judge a line only when all its numbers are filled.
 - Powers and roots belong to the square, not the tile.
 - "Clean" is permanent per board: undo must not restore it.
-- Tiles are placed by dragging, never by typing into a square.
+- Tiles are placed by dragging, or by carrying them with the arrow keys and Space, never by typing a number into a square.
 - Hints must work from the tiles already placed, since there may be several solutions.
 - XP already earned is never taken away.
 

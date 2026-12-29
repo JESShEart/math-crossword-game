@@ -180,6 +180,58 @@ test('swap, missed drop, back to the rack and undo', async ({page}) => {
   await expectOnBlank(page, 0, 1);
 });
 
+test('a tile can be carried by keyboard', async ({page}) => {
+  await open(page);
+  const press = (key: string) => page.keyboard.press(key);
+  const cursor = page.locator('.key-cursor');
+  const held = page.locator('.tile--held');
+  await expect(cursor).toHaveCount(0);
+  await press('ArrowRight'); // only shows it, on the first tile
+  await expect(cursor).toHaveAttribute('data-on', 'rack');
+  await press('ArrowRight');
+  await page.waitForTimeout(200);
+  await page.screenshot({path: 'test-results/keyboard-cursor.png'});
+  await press('Space');
+  await expect(held).toHaveAttribute('data-tile', '1');
+  await expect(page.locator('.well--open')).toHaveCount(8);
+  await expect(page.locator('.well--target [data-blank="0"]')).toHaveCount(1);
+  await page.waitForTimeout(300);
+  await page.screenshot({path: 'test-results/keyboard-carry.png'});
+  await press('z'); // not while carrying
+  await press('h');
+  await expect(held).toHaveCount(1);
+  await press('Escape'); // puts it back, without pausing
+  await expect(held).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.tile--placed')).toHaveCount(0);
+  await press('Enter');
+  await press('Enter');
+  await expectOnBlank(page, 1, 0);
+  // back on the rack for the next tile, which goes to an empty square
+  await expect(cursor).toHaveAttribute('data-on', 'rack');
+  await press('Space');
+  await press('Space');
+  await expect(page.locator('.tile--placed')).toHaveCount(2);
+  await expectOnBlank(page, 1, 0);
+  await press('z');
+  await press('z');
+  await expect(page.locator('.tile--placed')).toHaveCount(0);
+  // Escape pauses, and Escape again goes on
+  await press('Escape');
+  await expect(page.getByRole('dialog', {name: 'Paused'})).toBeVisible();
+  await press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await press('h');
+  await expect(page.getByRole('dialog', {name: 'Use a hint?'})).toBeVisible();
+  await press('Enter'); // Keep playing has focus, and nothing is picked up behind it
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(held).toHaveCount(0);
+  // the mouse takes over
+  await dragToBlank(page, 0, 3);
+  await expectOnBlank(page, 0, 3);
+  await expect(cursor).toHaveCount(0);
+});
+
 test('while dragging, every square a tile can go on is marked', async ({page}) => {
   await open(page);
   await dragToBlank(page, 1, 1);

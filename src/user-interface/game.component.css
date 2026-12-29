@@ -126,6 +126,19 @@
     0 0.5em 0.7em rgb(0 0 0 / 0.35);
 }
 
+.tile--carried { transition: transform 0.14s ease-out; }
+
+/* Where the keyboard is. The same ring as a focused button's. */
+.key-cursor {
+  position: absolute;
+  z-index: 4;
+  translate: -50% -50%;
+  border-radius: 14%;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--focus-ring-color), 0 0 0 6.5px #fff;
+  pointer-events: none;
+  transition: left 0.1s ease-out, top 0.1s ease-out;
+}
+
 .tile--placed .tile-face { --land: tile-land 0.32s 0.1s ease-out; }
 .tile--wrong .tile-face { --shake: shake 0.4s 0.15s; }
 .tile--solved { cursor: default; }
@@ -230,7 +243,7 @@
 .hint-pips i.on { background: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile, .tile-face, .sticker { transition: none; }
+  .tile, .tile-face, .sticker, .key-cursor { transition: none; }
   .tile-face, .tile--placed::before, .glint::before { animation: none; }
   .mystery-number { animation: none; }
 }

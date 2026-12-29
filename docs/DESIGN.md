@@ -150,6 +150,7 @@ Title → (Tutorial) → Home → Board → Score tally → Next board, or the r
 - **Title:** plain heavy lettering with the O drawn as ⊕ (any further Os would be ⊖, then ⊗). Not made of tiles, which would compete with the game.
 - **Movement:** tiles are dealt at the start, tilt as they're dragged, and squash with a puff as they land. A true line gets a passing glint, a false one shakes, and the tiles hop in a wave on a win.
 - **Drag:** the tile lifts, every square it could go on (filled ones too, since tiles swap) gets a thick, slightly see-through gold ring that breathes, the target well glows, and it snaps in. Dropping on a filled well swaps; a missed drop returns to where it came from. There are no typed inputs.
+- **Keyboard:** the arrows move a cursor between the rack and the squares a tile can go on, and Space or Enter picks a tile up and puts it down, with the same rings and swaps as a drag. A tile from the rack goes to an empty square near the last one used, and then the cursor goes back to the rack for the next. Escape puts a carried tile back, or pauses. Z undoes and H asks for a hint. The cursor (`cursor.ts`) shows from the first arrow key until the mouse, a finger or Tab takes over.
 - **Color** is saved for what matters: the wood is mid-brown, and the signs of an invalid line turn red, which shows its direction.
 - **Powers and roots** are drawn into the square, with a smaller tile beside or under them, so a filled square reads as √49 or 7².
 - **Rack:** tiles can be dragged into any order, and the others make room.
@@ -180,4 +181,4 @@ Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a 
    - The browser tests (Playwright) run in two halves beside the build. Some depend on timing, so each gets two retries there, and a failure keeps its screenshots. If one fails when nothing is wrong, skip it and look into why.
 8. Safari and Firefox checks (every test so far runs in Chrome only), a full playthrough with reduced motion, tuning how fast levels come, the points and the medals, and final polish. The tuning needs Jesse to play some real runs.
 
-**Later:** keyboard play (press a tile's number, then a blank's number, with small keycap badges as the visual cue).
+**Later, if carrying tiles by keyboard feels slow:** letter keys (Q to I) that send a rack tile straight to the cursor's square, with small keycap badges on the rack. Letters, since a number key would be mistaken for the number on a tile.

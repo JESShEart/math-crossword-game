@@ -74,6 +74,24 @@ for (const [name, width, height] of [
   });
 }
 
+test('the tutorial can be done by keyboard', async ({page}) => {
+  await startTutorial(page);
+  const keys = async (...names: string[]) => { for (const name of names) { await page.keyboard.press(name); } };
+  const placed = page.locator('.tile--placed');
+  await keys('ArrowRight'); // starts on the tile it asks for
+  await keys('ArrowLeft', 'Space'); // not that tile
+  await expect(page.locator('.tile--held')).toHaveCount(0);
+  await keys('ArrowRight', 'Space', 'Space');
+  await expect(placed).toHaveCount(1);
+  await expect(note(page)).toContainText('× and ÷');
+  await keys('Space', 'Space', 'Space', 'Space');
+  await expect(note(page)).toContainText('Swap in the 3');
+  await keys('ArrowLeft', 'Space', 'Space');
+  await expect(note(page)).toContainText('never wrong');
+  await keys('ArrowRight', 'Space', 'ArrowLeft', 'Space', 'Space', 'Space');
+  await expect(page.getByRole('dialog', {name: 'Tutorial finished'})).toBeVisible();
+});
+
 test('the tutorial is offered until it is answered, and stays on the home screen', async ({page}) => {
   await page.goto('/');
   await press(page, 'Play');

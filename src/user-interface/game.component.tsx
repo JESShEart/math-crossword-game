@@ -12,6 +12,7 @@ import {IProgress} from '../save';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
 import ConfirmPanel from './confirm-panel.component';
+import {Arrow, IPlace, isArrow, ISpot, moveCursor, nearestPlace} from './cursor';
 import {SQUASH_MS} from './fruit';
 import GameButton from './game-button.component';
 import './game.component.css';
@@ -44,6 +45,8 @@ const DEAL_MS = 75;
 /** A tile leans this many degrees at most as it's dragged, and straightens after resting this long. */
 const MAX_TILT = 13;
 const TILT_REST_MS = 70;
+/** How far above its place a tile carried by keyboard is held, in squares, so what's under it can be seen. */
+const CARRY_RAISE = 0.28;
 /** The window counts as changing size until it has been still this long. */
 const RESIZE_REST_MS = 150;
 const MYSTERY_TIP = 'It turns into the number its row or column needs, once the other numbers are in.';
@@ -56,6 +59,12 @@ interface IDrag {
   readonly at: IPoint;
   /** How far it leans into the movement, in degrees. */
   readonly tilt: number;
+}
+
+/** Where the keyboard is, and the tile it's carrying. */
+interface IKeys {
+  readonly spot: ISpot;
+  readonly carried?: {readonly tile: number; readonly from: ISpot};
 }
 
 /** Sends the hint's cost from the button to the clock, and shakes the clock when it lands. */
@@ -136,6 +145,10 @@ export default function Game({
   });
   const [rack, setRack] = useState(() => progress?.rack ?? fullRack(puzzle.tiles.length));
   const [drag, setDrag] = useState<IDrag>();
+  /** Set while the player is using the keyboard. */
+  const [keys, setKeys] = useState<IKeys>();
+  /** The last blank the keyboard put a tile on. */
+  const lastBlank = useRef(0);
   const [dealt, setDealt] = useState(() => (progress || reducedMotion() ? puzzle.tiles.length : 0));
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -210,6 +223,7 @@ export default function Game({
     const onChange = () => {
       if (!document.hidden) { return; }
       setDrag(undefined);
+      setKeys(undefined);
       setAsking(undefined);
       setPaused(true);
     };
@@ -271,11 +285,14 @@ export default function Game({
     const blank = nearest(blanks, at, layout.cell * REACH);
     return blank !== undefined && openBlanks.includes(blank) ? blank : undefined;
   };
-  const target = drag && targetFor(drag.at);
+  const carried = keys?.carried;
+  const heldTile = drag?.tile ?? carried?.tile;
+  const target = drag ? targetFor(drag.at) : carried && keys.spot.on === 'board' ? keys.spot.index : undefined;
   const slotFor = (at: IPoint) => (inside(layout.rack, at) ? nearest(layout.slots.slice(0, puzzle.tiles.length), at, Infinity) : undefined);
   // over the rack, the other tiles make room to show where this one would go
-  const slot = drag && target === undefined ? slotFor(drag.at) : undefined;
-  const shownRack = drag && slot !== undefined ? moveToSlot(rack, drag.tile, slot) : rack;
+  const draggedSlot = drag && target === undefined ? slotFor(drag.at) : undefined;
+  const slot = carried && keys.spot.on === 'rack' ? keys.spot.index : draggedSlot;
+  const shownRack = heldTile !== undefined && slot !== undefined ? moveToSlot(rack, heldTile, slot) : rack;
 
   const pointerSpot = (e: PointerEvent): IPoint => {
     const rect = tableRef.current!.getBoundingClientRect();
@@ -310,6 +327,18 @@ export default function Game({
     window.clearTimeout(tiltTimer.current);
     tiltTimer.current = window.setTimeout(() => setDrag((held) => held && {...held, tilt: 0}), TILT_REST_MS);
   };
+  /** Puts a held tile on a blank or in a rack slot, or back where it was. Returns the game after it. */
+  const putDown = (tile: number, spot?: ISpot): IGame => {
+    if (spot?.on === 'board') {
+      sounds.place();
+      return act({type: 'place', tile, blank: spot.index});
+    }
+    sounds.rack();
+    if (!spot || hinting) { return game; }
+    const next = act({type: 'return', tile});
+    setRack((before) => moveToSlot(before, tile, spot.index));
+    return next;
+  };
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== drag?.pointerId) { return; }
     setDrag(undefined);
@@ -317,19 +346,13 @@ export default function Game({
     const at = {x: pointer.x + drag.grip.x, y: pointer.y + drag.grip.y};
     const {tile} = drag;
     const blank = targetFor(at);
-    if (blank !== undefined) {
-      sounds.place();
-      act({type: 'place', tile, blank});
-    } else {
-      sounds.rack();
-      const to = slotFor(at) ?? slotFor(pointer);
+    const to = slotFor(at) ?? slotFor(pointer);
+    if (blank !== undefined) { putDown(tile, {on: 'board', index: blank}); } else {
       // anywhere else, the tile just goes back where it came from
-      if (to !== undefined && !hinting) {
-        act({type: 'return', tile});
-        setRack((before) => moveToSlot(before, tile, to));
-      }
+      putDown(tile, to === undefined ? undefined : {on: 'rack', index: to});
     }
   };
+
 
   const onHint = () => {
     setAsking(undefined);
@@ -353,7 +376,103 @@ export default function Game({
   };
 
   const hintsLeft = hintsAllowed - game.hintsUsed;
+  const canUndo = !hinting && !solved && !!game.history.length;
+  const canHint = !hinting && !solved && allDealt && hintsLeft > 0;
+
+  const pointOf = ({on, index}: ISpot) => (on === 'board' ? blanks[index] : layout.slots[index]);
+  const boardPlaces = openBlanks.map((index): IPlace => ({on: 'board', index, at: blanks[index]}));
+  const rackPlaces = (slots: readonly (number | null)[]) => layout.slots.slice(0, slots.length)
+    .map((at, index): IPlace => ({on: 'rack', index, at}));
+  const fullSlots = (slots: readonly (number | null)[]) => rackPlaces(slots).filter(({index}) => slots[index] !== null);
+
+  /** Where a tile carried by keyboard is held. */
+  const carriedAt = (spot: ISpot): IPoint => {
+    const {x, y} = pointOf(spot);
+    return {x, y: y - layout.cell * CARRY_RAISE};
+  };
+
+  const onArrow = (key: Arrow) => {
+    // so Space goes to the tiles, not to the button pressed last
+    if (document.activeElement instanceof HTMLElement) { document.activeElement.blur(); }
+    if (!keys) {
+      // the first press only shows where the cursor is
+      const full = fullSlots(rack.slots);
+      const start = full.find(({index}) => rack.slots[index] === onlyMove?.tile) ?? full[0] ?? boardPlaces[0];
+      setKeys({spot: {on: start.on, index: start.index}});
+      return;
+    }
+    const slots = carried ? rackPlaces(rack.slots) : fullSlots(rack.slots);
+    const next = moveCursor({...keys.spot, at: pointOf(keys.spot)}, key, [...boardPlaces, ...slots], layout.sideways);
+    if (next) { setKeys({...keys, spot: {on: next.on, index: next.index}}); }
+  };
+
+  const pickUp = (spot: ISpot) => {
+    const tile = spot.on === 'board' ? game.placement[spot.index] : rack.slots[spot.index];
+    const pinnedHere = spot.on === 'board' && game.pinned.includes(spot.index);
+    if (tile === null || pinnedHere || (onlyMove && onlyMove.tile !== tile)) { return; }
+    sounds.lift();
+    // from the rack, on to an empty square near the last one, so pressing again can't push a tile off
+    const empty = boardPlaces.filter(({index}) => game.placement[index] === null);
+    const to = spot.on === 'rack' ? nearestPlace(empty.length ? empty : boardPlaces, blanks[lastBlank.current]) : undefined;
+    setKeys({spot: to ? {on: to.on, index: to.index} : spot, carried: {tile, from: spot}});
+  };
+
+  const onSpace = ({spot, carried: carrying}: IKeys) => {
+    if (!carrying) {
+      pickUp(spot);
+      return;
+    }
+    const next = putDown(carrying.tile, spot);
+    if (spot.on === 'board') { lastBlank.current = spot.index; }
+    // a tile from the rack is usually followed by another
+    const waiting = carrying.from.on === 'rack' && spot.on === 'board'
+      ? nearestPlace(fullSlots(syncRack(rack, next.placement).slots), pointOf(carrying.from)) : undefined;
+    setKeys({spot: waiting ? {on: waiting.on, index: waiting.index} : spot});
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (stopped || solved || hinting || drag || !allDealt || e.altKey) { return; }
+    const letter = e.key.toLowerCase();
+    if (letter === 'z' && !tutorial) {
+      // Ctrl+Z and ⌘Z too, out of habit
+      if (canUndo && !carried && !e.shiftKey) { onUndo(); }
+      return;
+    }
+    if (e.ctrlKey || e.metaKey) { return; }
+    if (isArrow(e.key)) {
+      e.preventDefault();
+      onArrow(e.key);
+    } else if (e.repeat) {
+      return;
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      // a button with focus is pressed instead
+      if (!keys || document.activeElement?.matches('button, a')) { return; }
+      e.preventDefault();
+      onSpace(keys);
+    } else if (e.key === 'Escape') {
+      if (carried) {
+        putDown(carried.tile);
+        setKeys({spot: carried.from});
+      } else if (!tutorial) { setPaused(true); }
+    } else if (e.key === 'Tab') {
+      setKeys(undefined);
+    } else if (letter === 'h' && !tutorial && canHint && !carried) { setAsking('hint'); }
+  };
+  // Attached again after every render, so it always sees the latest game. It also means a key that closes a
+  // panel isn't then taken as a key for the game.
+  useEffect(() => {
+    // the mouse or a finger takes over
+    const onPointer = () => setKeys(undefined);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
+  });
+
   const tileSize = layout.cell * TILE;
+  const cursorSize = keys?.spot.on === 'board' ? tileSize * blanks[keys.spot.index].scale : layout.slotSize * TILE;
   const box = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => ({left: x, top: y, width, height});
 
   return (
@@ -381,7 +500,7 @@ export default function Game({
           <div className='on-table'>
             <Board
               puzzle={puzzle} fruits={live} layout={layout} looks={looks} target={target}
-              open={drag || (onlyMove && allDealt) ? openBlanks : undefined}
+              open={heldTile !== undefined || (onlyMove && allDealt) ? openBlanks : undefined}
             />
             <div className='rack' style={box(layout.rack)}>
               {layout.slots.map((slot, k) => (
@@ -395,9 +514,9 @@ export default function Game({
               ))}
             </div>
             {puzzle.tiles.map((value, tile) => {
-              const held = drag?.tile === tile;
+              const held = heldTile === tile;
               const blank = game.placement.indexOf(tile);
-              const at = held ? drag.at : homeOf(tile);
+              const at = !held ? homeOf(tile) : drag ? drag.at : carriedAt(keys!.spot);
               const scale = held ? 1.14 : blank < 0 ? layout.slotSize / layout.cell : blanks[blank].scale;
               const wrong = blank >= 0 && linesOf(puzzle, blank).some((line) => states[line] === 'bad');
               const wave = blank >= 0 ? puzzle.blanks[blank][0] * 2 + puzzle.blanks[blank][1] * 2 : 0;
@@ -407,7 +526,8 @@ export default function Game({
                 <div
                   key={tile} data-tile={tile} role='img' aria-label={isMystery ? mysteryLabel : `Tile ${value}`}
                   className={[
-                    'tile', held && 'tile--held', !held && blank >= 0 && 'tile--placed', !held && wrong && 'tile--wrong',
+                    'tile', held && 'tile--held', held && carried && 'tile--carried',
+                    !held && blank >= 0 && 'tile--placed', !held && wrong && 'tile--wrong',
                     pinned && 'tile--pinned', solved && 'tile--solved', allDealt && onlyMove?.tile === tile && 'tile--wanted',
                   ].filter(Boolean).join(' ')}
                   style={{
@@ -421,16 +541,25 @@ export default function Game({
                 >
                   <div
                     className={`tile-face ${isMystery ? 'tile-face--mystery' : ''}`}
-                    style={{rotate: `${held ? drag.tilt : 0}deg`, '--wave': wave} as CSSProperties}
+                    style={{rotate: `${held && drag ? drag.tilt : 0}deg`, '--wave': wave} as CSSProperties}
                   >
                     {isMystery ? <MysteryFace number={mystery}/> : value}
                   </div>
                 </div>
               );
             })}
+            {keys && !carried && !solved && (
+              <div
+                className='key-cursor' data-on={keys.spot.on} aria-hidden
+                style={{
+                  width: cursorSize, height: cursorSize,
+                  left: pointOf(keys.spot).x, top: pointOf(keys.spot).y,
+                }}
+              />
+            )}
             {fruits.map((fruit, blank) => fruit && (
               <Sticker
-                key={blank} fruit={fruit} covered={game.placement[blank] !== null && game.placement[blank] !== drag?.tile}
+                key={blank} fruit={fruit} covered={game.placement[blank] !== null && game.placement[blank] !== heldTile}
                 lost={!live[blank]}
                 slot={blanks[blank]} corner={squareCentre(layout, puzzle.blanks[blank][0] * 2, puzzle.blanks[blank][1] * 2)}
                 cell={layout.cell}
@@ -455,10 +584,10 @@ export default function Game({
               <div className='lesson-note' style={box(layout.actions)} role='status'><p key={lesson.note}>{lesson.note}</p></div>
             )}
             {!tutorial && <div className='actions' style={box(layout.actions)}>
-              <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
+              <GameButton onClick={onUndo} disabled={!canUndo}>Undo</GameButton>
               <GameButton
                 ref={hintRef} variant='primary' onClick={() => setAsking('hint')}
-                disabled={hinting || solved || !allDealt || hintsLeft <= 0}
+                disabled={!canHint}
                 {...(hintsAllowed === 0 ? tip('This board has no hints.') : tip(
                   `Sends back any tiles that can't stay, then places one for you. Adds ${clockText(hintSeconds)} to the clock.`,
                   `${hintsLeft} of ${hintsAllowed} hints left`,
