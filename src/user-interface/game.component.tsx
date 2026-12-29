@@ -12,6 +12,7 @@ import {IProgress} from '../save';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
 import ConfirmPanel from './confirm-panel.component';
+import {SQUASH_MS} from './fruit';
 import GameButton from './game-button.component';
 import './game.component.css';
 import EndRunPanel from './end-run-panel.component';
@@ -43,8 +44,6 @@ const DEAL_MS = 75;
 /** A tile leans this many degrees at most as it's dragged, and straightens after resting this long. */
 const MAX_TILT = 13;
 const TILT_REST_MS = 70;
-/** When a lost fruit is squashed flat, after swelling up. The timing of fruit-squash in the CSS. */
-const SQUASH_MS = 480;
 /** The window counts as changing size until it has been still this long. */
 const RESIZE_REST_MS = 150;
 const MYSTERY_TIP = 'It turns into the number its row or column needs, once the other numbers are in.';

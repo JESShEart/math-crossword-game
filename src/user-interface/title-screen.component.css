@@ -50,7 +50,7 @@
 
 .title-tile { position: absolute; width: 0.84em; height: 0.84em; rotate: var(--lean); translate: -50% -50%; }
 .title-tile .tile-face { font-size: 0.45em; animation: title-drop 0.4s calc(0.3s + var(--turn) * 0.09s) cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
-.title-tile, .title-sticker { pointer-events: none; }
+.title-tile { pointer-events: none; }
 /* Slapped on once the tiles are down. */
 .title-sticker {
   position: absolute;
@@ -59,6 +59,8 @@
   translate: -50% -50%;
   animation: title-slap 0.26s calc(0.85s + var(--turn) * 0.16s) ease-in backwards;
 }
+.title-sticker--next { animation-delay: 0s; }
+.title-sticker.sticker--lost { z-index: 1; }
 @keyframes title-slap {
   from { scale: 2.3; opacity: 0; }
   60% { scale: 0.88; opacity: 1; }

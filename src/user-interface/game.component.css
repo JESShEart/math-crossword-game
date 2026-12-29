@@ -216,31 +216,6 @@
   transition: transform 0.28s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 
-/* On the groups, not the svg: a scale there would also stretch the distance that places it. */
-.sticker g { transform-box: fill-box; }
-.sticker-fruit { transform-origin: 50% 85%; }
-.sticker-splat { transform-origin: center; }
-/* It swells first, so it's seen even when it's small. squishFruit in the sounds is timed to the squash. */
-.sticker--lost .sticker-fruit { animation: fruit-squash 1.2s forwards; }
-.sticker--lost .sticker-splat { animation: fruit-splat 1.2s both; }
-
-@keyframes fruit-squash {
-  0% { transform: none; animation-timing-function: ease-out; }
-  30% { transform: scale(2); }
-  36% { transform: scale(1.9, 2.15); animation-timing-function: ease-in; }
-  42% { transform: scale(2.6, 0.45); opacity: 1; }
-  60% { transform: scale(2.5, 0.5); opacity: 1; }
-  80%, 100% { transform: scale(2.6, 0.4); opacity: 0; }
-}
-
-@keyframes fruit-splat {
-  0%, 39% { transform: scale(0.3); opacity: 0; }
-  40% { transform: scale(0.6); opacity: 1; animation-timing-function: ease-out; }
-  50% { transform: scale(1.9); }
-  70% { transform: scale(1.9); opacity: 1; }
-  100% { transform: scale(2); opacity: 0; }
-}
-
 .actions {
   position: absolute;
   display: flex;
@@ -259,7 +234,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile-face, .sticker { transition: none; }
   .tile-face, .tile--placed::before, .glint::before { animation: none; }
-  .sticker--lost { display: none; }
   .mystery-number { animation: none; }
 }
 

@@ -53,6 +53,16 @@ const saved = (page: Page, key: string) => page.evaluate((name) => (
   JSON.parse(localStorage.getItem(`cross-my-math/v2/${name}`) ?? 'null')
 ), key);
 
+test('a fruit on the title is squashed when pressed, and another takes its place', async ({page}) => {
+  await page.goto('/');
+  const fruit = page.locator('.title-sticker').first();
+  const before = (await fruit.getAttribute('data-fruit'))!;
+  await fruit.click();
+  await expect(fruit).toHaveClass(/sticker--lost/);
+  await expect(fruit).not.toHaveClass(/sticker--lost/);
+  await expect(fruit).not.toHaveAttribute('data-fruit', before);
+});
+
 test('a new player: title, home with one tier open, and a run that waits for them', async ({page}) => {
   test.setTimeout(30_000);
   const errors: string[] = [];
