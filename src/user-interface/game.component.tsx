@@ -147,8 +147,6 @@ export default function Game({
   const [drag, setDrag] = useState<IDrag>();
   /** Set while the player is using the keyboard. */
   const [keys, setKeys] = useState<IKeys>();
-  /** The last blank the keyboard put a tile on. */
-  const lastBlank = useRef(0);
   const [dealt, setDealt] = useState(() => (progress || reducedMotion() ? puzzle.tiles.length : 0));
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -381,10 +379,15 @@ export default function Game({
 
   const pointOf = ({on, index}: ISpot) => (on === 'board' ? blanks[index] : layout.slots[index]);
   const boardPlaces = openBlanks.map((index): IPlace => ({on: 'board', index, at: blanks[index]}));
-  const rackPlaces = (slots: readonly (number | null)[]) => layout.slots.slice(0, slots.length)
-    .map((at, index): IPlace => ({on: 'rack', index, at}));
-  const fullSlots = (slots: readonly (number | null)[]) => rackPlaces(slots).filter(({index}) => slots[index] !== null);
-
+  const rackPlaces = rack.slots.map((_, index): IPlace => ({on: 'rack', index, at: layout.slots[index]}));
+  /** The places with a tile that can be picked up. */
+  const tilePlaces = [
+    ...boardPlaces.filter(({index}) => game.placement[index] !== null), ...rackPlaces.filter(({index}) => rack.slots[index] !== null),
+  ];
+  const samePlace = (a: ISpot, b: ISpot) => a.on === b.on && a.index === b.index;
+  /** Where the cursor is. If the tile there has gone, as after an undo, it's on the nearest one instead. */
+  const cursor = keys && (carried || tilePlaces.some((place) => samePlace(place, keys.spot))
+    ? keys.spot : nearestPlace(tilePlaces, pointOf(keys.spot)));
   /** Where a tile carried by keyboard is held. */
   const carriedAt = (spot: ISpot): IPoint => {
     const {x, y} = pointOf(spot);
@@ -394,16 +397,17 @@ export default function Game({
   const onArrow = (key: Arrow) => {
     // so Space goes to the tiles, not to the button pressed last
     if (document.activeElement instanceof HTMLElement) { document.activeElement.blur(); }
-    if (!keys) {
+    if (!cursor) {
       // the first press only shows where the cursor is
-      const full = fullSlots(rack.slots);
-      const start = full.find(({index}) => rack.slots[index] === onlyMove?.tile) ?? full[0] ?? boardPlaces[0];
-      setKeys({spot: {on: start.on, index: start.index}});
+      const onRack = tilePlaces.filter(({on}) => on === 'rack');
+      const start = onRack.find(({index}) => rack.slots[index] === onlyMove?.tile) ?? onRack[0] ?? tilePlaces[0];
+      if (start) { setKeys({spot: start}); }
       return;
     }
-    const slots = carried ? rackPlaces(rack.slots) : fullSlots(rack.slots);
-    const next = moveCursor({...keys.spot, at: pointOf(keys.spot)}, key, [...boardPlaces, ...slots], layout.sideways);
-    if (next) { setKeys({...keys, spot: {on: next.on, index: next.index}}); }
+    // with a tile in hand it can go anywhere the tile can
+    const places = carried ? [...boardPlaces, ...rackPlaces] : tilePlaces;
+    const next = moveCursor({...cursor, at: pointOf(cursor)}, key, places, layout.sideways);
+    if (next) { setKeys({carried, spot: next}); }
   };
 
   const pickUp = (spot: ISpot) => {
@@ -411,23 +415,26 @@ export default function Game({
     const pinnedHere = spot.on === 'board' && game.pinned.includes(spot.index);
     if (tile === null || pinnedHere || (onlyMove && onlyMove.tile !== tile)) { return; }
     sounds.lift();
-    // from the rack, on to an empty square near the last one, so pressing again can't push a tile off
+    // from the rack, straight on to the board as an arrow would, but only to an empty square if there is one,
+    // so pressing again can't push a tile off
     const empty = boardPlaces.filter(({index}) => game.placement[index] === null);
-    const to = spot.on === 'rack' ? nearestPlace(empty.length ? empty : boardPlaces, blanks[lastBlank.current]) : undefined;
-    setKeys({spot: to ? {on: to.on, index: to.index} : spot, carried: {tile, from: spot}});
+    const to = spot.on === 'rack' ? moveCursor(
+      {...spot, at: pointOf(spot)}, layout.sideways ? 'ArrowLeft' : 'ArrowUp', empty.length ? empty : boardPlaces, layout.sideways,
+    ) : undefined;
+    setKeys({spot: to ?? spot, carried: {tile, from: spot}});
   };
 
-  const onSpace = ({spot, carried: carrying}: IKeys) => {
-    if (!carrying) {
+  const onSpace = (spot: ISpot) => {
+    if (!carried) {
       pickUp(spot);
       return;
     }
-    const next = putDown(carrying.tile, spot);
-    if (spot.on === 'board') { lastBlank.current = spot.index; }
+    const next = putDown(carried.tile, spot);
     // a tile from the rack is usually followed by another
-    const waiting = carrying.from.on === 'rack' && spot.on === 'board'
-      ? nearestPlace(fullSlots(syncRack(rack, next.placement).slots), pointOf(carrying.from)) : undefined;
-    setKeys({spot: waiting ? {on: waiting.on, index: waiting.index} : spot});
+    const {slots} = syncRack(rack, next.placement);
+    const waiting = carried.from.on === 'rack' && spot.on === 'board'
+      ? nearestPlace(rackPlaces.filter(({index}) => slots[index] !== null), pointOf(carried.from)) : undefined;
+    setKeys({spot: waiting ?? spot});
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -446,9 +453,9 @@ export default function Game({
       return;
     } else if (e.key === ' ' || e.key === 'Enter') {
       // a button with focus is pressed instead
-      if (!keys || document.activeElement?.matches('button, a')) { return; }
+      if (!cursor || document.activeElement?.matches('button, a')) { return; }
       e.preventDefault();
-      onSpace(keys);
+      onSpace(cursor);
     } else if (e.key === 'Escape') {
       if (carried) {
         putDown(carried.tile);
@@ -472,7 +479,7 @@ export default function Game({
   });
 
   const tileSize = layout.cell * TILE;
-  const cursorSize = keys?.spot.on === 'board' ? tileSize * blanks[keys.spot.index].scale : layout.slotSize * TILE;
+  const cursorSize = cursor?.on === 'board' ? tileSize * blanks[cursor.index].scale : layout.slotSize * TILE;
   const box = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => ({left: x, top: y, width, height});
 
   return (
@@ -548,12 +555,12 @@ export default function Game({
                 </div>
               );
             })}
-            {keys && !carried && !solved && (
+            {cursor && !carried && !solved && (
               <div
-                className='key-cursor' data-on={keys.spot.on} aria-hidden
+                className='key-cursor' data-on={cursor.on} data-index={cursor.index} aria-hidden
                 style={{
                   width: cursorSize, height: cursorSize,
-                  left: pointOf(keys.spot).x, top: pointOf(keys.spot).y,
+                  left: pointOf(cursor).x, top: pointOf(cursor).y,
                 }}
               />
             )}

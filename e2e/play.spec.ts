@@ -189,12 +189,14 @@ test('a tile can be carried by keyboard', async ({page}) => {
   await press('ArrowRight'); // only shows it, on the first tile
   await expect(cursor).toHaveAttribute('data-on', 'rack');
   await press('ArrowRight');
+  await press('ArrowUp'); // nothing on the board to go to yet
+  await expect(cursor).toHaveAttribute('data-on', 'rack');
   await page.waitForTimeout(200);
   await page.screenshot({path: 'test-results/keyboard-cursor.png'});
   await press('Space');
   await expect(held).toHaveAttribute('data-tile', '1');
   await expect(page.locator('.well--open')).toHaveCount(8);
-  await expect(page.locator('.well--target [data-blank="0"]')).toHaveCount(1);
+  await expect(page.locator('.well--target [data-blank="4"]')).toHaveCount(1); // the nearest in the bottom row
   await page.waitForTimeout(300);
   await page.screenshot({path: 'test-results/keyboard-carry.png'});
   await press('z'); // not while carrying
@@ -206,14 +208,22 @@ test('a tile can be carried by keyboard', async ({page}) => {
   await expect(page.locator('.tile--placed')).toHaveCount(0);
   await press('Enter');
   await press('Enter');
-  await expectOnBlank(page, 1, 0);
+  await expectOnBlank(page, 1, 4);
   // back on the rack for the next tile, which goes to an empty square
   await expect(cursor).toHaveAttribute('data-on', 'rack');
   await press('Space');
   await press('Space');
-  await expect(page.locator('.tile--placed')).toHaveCount(2);
-  await expectOnBlank(page, 1, 0);
+  await expectOnBlank(page, 2, 5);
+  await expectOnBlank(page, 1, 4);
+  // with nothing in hand, it goes only to tiles, and off one that an undo takes away
+  await press('ArrowUp');
+  await expect(cursor).toHaveAttribute('data-on', 'board');
+  await expect(cursor).toHaveAttribute('data-index', '5');
+  await press('ArrowRight');
+  await expect(cursor).toHaveAttribute('data-index', '5');
   await press('z');
+  await expect(page.locator('.tile--placed')).toHaveCount(1);
+  await expect(cursor).toHaveAttribute('data-on', 'rack'); // the nearest tile left
   await press('z');
   await expect(page.locator('.tile--placed')).toHaveCount(0);
   // Escape pauses, and Escape again goes on

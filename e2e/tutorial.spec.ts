@@ -88,7 +88,7 @@ test('the tutorial can be done by keyboard', async ({page}) => {
   await expect(note(page)).toContainText('Swap in the 3');
   await keys('ArrowLeft', 'Space', 'Space');
   await expect(note(page)).toContainText('never wrong');
-  await keys('ArrowRight', 'Space', 'ArrowLeft', 'Space', 'Space', 'Space');
+  await keys('ArrowRight', 'Space', 'Space', 'Space', 'Space');
   await expect(page.getByRole('dialog', {name: 'Tutorial finished'})).toBeVisible();
 });
 
