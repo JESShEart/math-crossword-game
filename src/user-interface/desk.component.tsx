@@ -1,4 +1,5 @@
 import './desk.component.css';
+import FruitPicture from './fruit-picture.component';
 
 /**
  * Hand-drawn math, for the loose papers under the menu. What's near the edges is what shows. The
@@ -13,6 +14,7 @@ const NOTES = [
     <text x='56' y='146'>12 + ? = 20</text>
     <ellipse className='note-pen' cx='116' cy='178' rx='25' ry='18' transform='rotate(-8 116 178)'/>
     <text x='106' y='188'>8</text>
+    <g transform='translate(152 150) rotate(12) scale(0.62)'><FruitPicture fruit='grapes'/></g>
     <text x='58' y='240'>9² = 81</text>
     <text x='58' y='278'>√81 = 9</text>
     <path className='note-pen' d='M58 290C90 286 130 293 160 287'/>

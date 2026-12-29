@@ -30,6 +30,13 @@
 .table--hidden { visibility: hidden; }
 .table--hidden .top-bar { visibility: visible; }
 
+/* The board, rack, tiles and buttons, which are swept off together. It has no size, so it's never in the way of a press. */
+.on-table { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 50vw 50vh; }
+.screen--game.screen--leaving, .screen--tutorial.screen--leaving { animation: none; }
+.screen--leaving .on-table { animation: screen-sweep 0.48s ease-in forwards; }
+/* it isn't on the table, so it fades where it is, as home's does */
+.screen--leaving .top-bar { opacity: 0; transition: opacity 0.25s; }
+
 /* A phone on its side: the board has the full height, and the title shrinks to its icon. */
 .table--sideways .title > span { display: none; }
 .table--sideways .title-icon { display: block; width: 24px; height: 24px; }

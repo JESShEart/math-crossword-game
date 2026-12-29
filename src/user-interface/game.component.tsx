@@ -391,7 +391,7 @@ export default function Game({
           </div>
         </header>
         {size.width > 0 && (
-          <>
+          <div className='on-table'>
             <Board
               puzzle={puzzle} fruits={live} layout={layout} looks={looks} target={target}
               open={drag || (onlyMove && allDealt) ? openBlanks : undefined}
@@ -496,7 +496,7 @@ export default function Game({
                 </span>
               </GameButton>
             </div>}
-          </>
+          </div>
         )}
       </main>
 

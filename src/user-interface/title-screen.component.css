@@ -42,10 +42,27 @@
 }
 .title-square b { font: 900 0.68em/1 var(--font-ui); }
 .title-square--unused { background: #211d1a; }
+.title-square--sign i { color: #6d5a48; font: 600 0.5em/1 var(--font-ui); }
+/* a gray well with the outline of a tile, as in play */
+.title-square--blank { background: var(--well); box-shadow: inset 0 4px 7px rgb(0 0 0 / 0.35); }
+.title-square--blank i { width: 0.84em; height: 0.84em; border: max(1.5px, 0.023em) dashed rgb(255 255 255 / 0.9); border-radius: 14%; }
 .title-square svg { width: 0.62em; height: 0.62em; fill: none; stroke: var(--blue); stroke-width: 13; stroke-linecap: round; }
 
 .title-tile { position: absolute; width: 0.84em; height: 0.84em; rotate: var(--lean); translate: -50% -50%; }
 .title-tile .tile-face { font-size: 0.45em; animation: title-drop 0.4s calc(0.3s + var(--turn) * 0.09s) cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
+.title-tile, .title-sticker { pointer-events: none; }
+/* Slapped on once the tiles are down. */
+.title-sticker {
+  position: absolute;
+  overflow: visible;
+  rotate: var(--lean);
+  translate: -50% -50%;
+  animation: title-slap 0.26s calc(0.85s + var(--turn) * 0.16s) ease-in backwards;
+}
+@keyframes title-slap {
+  from { scale: 2.3; opacity: 0; }
+  60% { scale: 0.88; opacity: 1; }
+}
 @keyframes title-drop { from { translate: 0 -120%; scale: 1.4; opacity: 0; } }
 
 /* a phone on its side */
@@ -54,4 +71,4 @@
   .title-board { --square: min(15.5dvh, 10vw); }
 }
 
-@media (prefers-reduced-motion: reduce) { .title-tile .tile-face { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .title-tile .tile-face, .title-sticker { animation: none; } }
