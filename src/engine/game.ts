@@ -25,7 +25,6 @@ export type GameAction =
   /** Send one tile back to the rack. */
   | {readonly type: 'return'; readonly tile: number}
   | {readonly type: 'undo'}
-  | {readonly type: 'recall'}
   /** A hint happens in two steps, so the screen can show clashing tiles leave before the new one lands. */
   | {readonly type: 'hintLift'; readonly hint: IHint}
   | {readonly type: 'hintPlace'; readonly hint: IHint};
@@ -64,10 +63,6 @@ export function gameReducer(game: IGame, action: GameAction): IGame {
     case 'undo': {
       const before = game.history.at(-1);
       return before ? withPlacement(game, before, game.history.slice(0, -1)) : game;
-    }
-    case 'recall': {
-      const next = placement.map((tile, blank) => (pinned.includes(blank) ? tile : null));
-      return next.every((tile, blank) => tile === placement[blank]) ? game : move(game, next);
     }
     // a hint can't be undone, so it also clears the history
     case 'hintLift':

@@ -164,7 +164,7 @@ test('the scorecard counts only clean equations and the fruit that was won', asy
   await page.screenshot({path: 'test-results/score-messy.png'});
 });
 
-test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
+test('swap, missed drop, back to the rack and undo', async ({page}) => {
   await open(page);
   const home = await middle(page, '[data-tile="0"]');
   await dragToBlank(page, 0, 0);
@@ -178,17 +178,6 @@ test('swap, missed drop, back to the rack, undo and recall', async ({page}) => {
   await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
   await page.getByRole('button', {name: 'Undo'}).click();
   await expectOnBlank(page, 0, 1);
-  // asked first, and saying no changes nothing
-  await page.getByRole('button', {name: 'Recall'}).click();
-  await expect(tileAt(page, 0)).toBeHidden();
-  await page.waitForTimeout(450);
-  await page.screenshot({path: 'test-results/recall-dialog.png'});
-  await page.getByRole('button', {name: 'Keep playing'}).click();
-  await expectOnBlank(page, 0, 1);
-  await page.getByRole('button', {name: 'Recall'}).click();
-  await page.getByRole('button', {name: 'Recall 2 tiles'}).click();
-  await expect(page.getByRole('button', {name: 'Recall'})).toBeDisabled();
-  await expect.poll(async () => Math.abs((await middle(page, '[data-tile="0"]')).y - home.y)).toBeLessThan(2);
 });
 
 test('while dragging, every square a tile can go on is marked', async ({page}) => {
@@ -264,7 +253,7 @@ test('every panel is the same size, and fits a short window', async ({page}) => 
   const sheet = page.locator('.clipboard');
   for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
     await page.setViewportSize({width, height});
-    for (const name of ['Pause', 'Recall', 'Hint']) {
+    for (const name of ['Pause', 'Hint']) {
       await page.getByRole('button', {name: new RegExp(`^${name}`)}).click();
       // its size before the entrance animation moves or turns it
       const size = await sheet.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight]);
@@ -371,16 +360,6 @@ test('tiles and stickers stay on the board while the window changes size', async
   }
 });
 
-test('shuffle changes the order of the rack', async ({page}) => {
-  await open(page);
-  const order = async () => {
-    const xs = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async (tile) => (await middle(page, `[data-tile="${tile}"]`)).x));
-    return xs.map((x, tile) => ({x, tile})).sort((a, b) => a.x - b.x).map(({tile}) => tile).join();
-  };
-  await page.getByRole('button', {name: 'Shuffle'}).click();
-  await expect.poll(order).not.toBe('0,1,2,3,4,5,6,7');
-});
-
 test('a line that does not add up is marked, and stays spoiled once mended', async ({page}) => {
   await open(page, 1, 3);
   const {puzzle, solution} = board(1);
@@ -476,7 +455,7 @@ for (const [name, width, height] of SCREENS) {
     const tops = await page.locator('.actions .game-button').evaluateAll(
       (all) => all.map((el) => Math.round(el.getBoundingClientRect().top)),
     );
-    if (!['phone-side-short', 'tiny-phone'].includes(name)) { expect(new Set(tops).size).toBe(1); } // the buttons fit in one row
+    expect(new Set(tops).size).toBe(1); // the buttons fit in one row
     await page.mouse.move(1, 1);
     await page.getByRole('button', {name: 'Pause'}).click();
     await expect(page.getByRole('button', {name: 'Resume'})).toBeInViewport({ratio: 1});

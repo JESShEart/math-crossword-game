@@ -40,10 +40,8 @@ const EDGE = 4;
 const BAR = 56;
 const MARGIN = 8;
 const GAP = 12;
-/** Room for the buttons: one row, or two where they don't fit side by side. */
+/** Room for the row of buttons, or the tutorial's note. */
 const ACTIONS = 58;
-const ACTIONS_WRAPPED = 108;
-const ACTIONS_WIDTH = 350;
 const MAX_CELL = 96;
 const SLOTS = 8;
 
@@ -57,19 +55,18 @@ export function layoutTable(width: number, height: number): ILayout {
 
 /** The bar, the board, the rack and the buttons, from top to bottom. */
 function stacked(width: number, height: number): ILayout {
-  const actionsHeight = width < ACTIONS_WIDTH ? ACTIONS_WRAPPED : ACTIONS;
   const squares = SQUARES + 2 * FRAME;
   const room = height - BAR;
   const cell = Math.max(24, Math.min(
     MAX_CELL,
     (width - 2 * MARGIN) / squares,
-    (room - actionsHeight - 2 * GAP - MARGIN) / (squares + 1.3),
+    (room - ACTIONS - 2 * GAP - MARGIN) / (squares + 1.3),
   ));
   const side = cell * squares;
   const slotSize = Math.min(cell, (width - 2 * MARGIN) / (SLOTS + 0.5));
   const rackWidth = slotSize * (SLOTS + 0.5);
   const rackHeight = slotSize * 1.3;
-  const top = BAR + Math.max(0, (room - side - rackHeight - actionsHeight - 2 * GAP) / 2);
+  const top = BAR + Math.max(0, (room - side - rackHeight - ACTIONS - 2 * GAP) / 2);
   const rack = {x: (width - rackWidth) / 2, y: top + side + GAP, width: rackWidth, height: rackHeight};
   return {
     cell, rack, slotSize, sideways: false,
@@ -77,7 +74,7 @@ function stacked(width: number, height: number): ILayout {
     bar: {x: 0, y: 0, width, height: BAR},
     board: {x: (width - side) / 2, y: top, width: side, height: side},
     slots: rackSlots(rack, slotSize, SLOTS),
-    actions: {x: 0, y: rack.y + rackHeight + GAP, width, height: actionsHeight},
+    actions: {x: 0, y: rack.y + rackHeight + GAP, width, height: ACTIONS},
   };
 }
 
@@ -88,14 +85,13 @@ function sideBySide(width: number, height: number): ILayout {
   const side = cell * squares;
   const x = MARGIN + side + GAP;
   const column = width - x - MARGIN;
-  const actionsHeight = column < ACTIONS_WIDTH ? ACTIONS_WRAPPED : ACTIONS;
   const perRow = SLOTS / 2;
-  const slotSize = Math.min(cell * 1.2, column / (perRow + 0.5), (height - BAR - actionsHeight - GAP - EDGE) / 2.3);
+  const slotSize = Math.min(cell * 1.2, column / (perRow + 0.5), (height - BAR - ACTIONS - GAP - EDGE) / 2.3);
   const rackWidth = slotSize * (perRow + 0.5);
   const rackHeight = slotSize * 2.3;
   const rack = {
     x: x + (column - rackWidth) / 2,
-    y: BAR + (height - BAR - rackHeight - GAP - actionsHeight) / 2,
+    y: BAR + (height - BAR - rackHeight - GAP - ACTIONS) / 2,
     width: rackWidth, height: rackHeight,
   };
   return {
@@ -104,7 +100,7 @@ function sideBySide(width: number, height: number): ILayout {
     bar: {x, y: 0, width: column, height: BAR},
     board: {x: MARGIN, y: (height - side) / 2, width: side, height: side},
     slots: rackSlots(rack, slotSize, perRow),
-    actions: {x, y: rack.y + rackHeight + GAP, width: column, height: actionsHeight},
+    actions: {x, y: rack.y + rackHeight + GAP, width: column, height: ACTIONS},
   };
 }
 

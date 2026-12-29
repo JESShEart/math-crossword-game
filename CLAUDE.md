@@ -28,7 +28,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - `src/save.ts`: what goes in localStorage. `App.tsx` decides which screen shows, and holds the profile and the run.
 - `src/user-interface`: React components (`name.component.tsx` with its `.css`) and helpers.
 - The conventions come from Jesse's other projects, mainly `../rogue-like-deck-builder` (Dawnward), then `../hart` and `../visual-novel`. Look there for a pattern before inventing one.
-- `layout.ts` works out where everything goes, and tiles are absolutely positioned from it, so any move (drop, undo, recall, hint) slides by itself. Move a tile by changing the game state, never by animating it directly.
+- `layout.ts` works out where everything goes, and tiles are absolutely positioned from it, so any move (drop, undo, hint) slides by itself. Move a tile by changing the game state, never by animating it directly.
 - A tile has two layers: `.tile` is only ever moved, and `.tile-face` does the tilt, squash, shake and hop. Add effects to the face.
 - The tutorial is `<Game tutorial>` with the fixed board and notes in `src/engine/tutorial.ts`. Its test plays the guided moves, so keep the notes, moves and test in step.
 - Boards come from a tier and a seed. Pass the random source in; don't call `Math.random` in the generator.

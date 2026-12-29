@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {fullRack, moveToSlot, shuffleRack, syncRack} from './rack';
+import {fullRack, moveToSlot, syncRack} from './rack';
 
 test('tiles can be put in any order, and the others shuffle along', () => {
   const rack = fullRack(5);
@@ -21,14 +21,4 @@ test('tiles sent back go where they were, or to a free slot if that is taken', (
   const moved = moveToSlot(away, 0, 1);
   expect(moved.slots).toEqual([null, 0, null, 3]);
   expect(syncRack(moved, [null, null]).slots).toEqual([1, 0, 2, 3]);
-});
-
-test('shuffling always changes the order, and keeps every tile', () => {
-  const rack = syncRack(fullRack(5), [1, 4]);
-  for (let k = 0; k < 50; k++) {
-    const {slots} = shuffleRack(rack);
-    expect(slots.slice(0, 3)).not.toEqual([0, 2, 3]);
-    expect([...slots.slice(0, 3)].sort()).toEqual([0, 2, 3]);
-    expect(slots.slice(3)).toEqual([null, null]);
-  }
 });

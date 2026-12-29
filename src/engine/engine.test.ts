@@ -171,7 +171,7 @@ describe('playing', () => {
   const start = newGame(puzzle, 3);
   const place = (game: IGame, tile: number, blank: number) => gameReducer(game, {type: 'place', tile, blank});
 
-  test('place, swap, bump to the rack, return, recall and undo', () => {
+  test('place, swap, bump to the rack, return and undo', () => {
     let game = place(place(start, 0, 0), 1, 1);
     game = place(game, 0, 1);
     expect(game.placement.slice(0, 2)).toEqual([1, 0]); // swapped
@@ -179,8 +179,6 @@ describe('playing', () => {
     expect(game.placement.slice(0, 2)).toEqual([5, 0]); // 1 went back to the rack
     game = gameReducer(game, {type: 'return', tile: 0});
     expect(game.placement.slice(0, 2)).toEqual([5, null]);
-    game = gameReducer(game, {type: 'recall'});
-    expect(game.placement).toEqual(emptyPlacement(puzzle));
     for (let i = 0; i < 6; i++) { game = gameReducer(game, {type: 'undo'}); }
     expect(game.placement).toEqual(start.placement);
     expect(gameReducer(game, {type: 'undo'})).toBe(game);
@@ -199,7 +197,6 @@ describe('playing', () => {
     const hint = findHint(puzzle, start.placement, [])!;
     const game = gameReducer(start, {type: 'hintPlace', hint});
     expect(gameReducer(game, {type: 'return', tile: hint.tile})).toBe(game);
-    expect(gameReducer(game, {type: 'recall'})).toBe(game);
     expect(gameReducer(game, {type: 'undo'})).toBe(game);
     expect(place(game, (hint.tile + 1) % 8, hint.blank)).toBe(game);
     expect(game.hintsUsed).toBe(1);

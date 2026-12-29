@@ -21,7 +21,7 @@ import LcdClock from './lcd-clock.component';
 import './lesson.component.css';
 import {News, NewsPanel, TutorialDonePanel} from './lesson-panels.component';
 import {reducedMotion} from './motion';
-import {fullRack, moveToSlot, shuffleRack, syncRack} from './rack';
+import {fullRack, moveToSlot, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
 import RunMark from './run-mark.component';
 import ScorePanel from './score-panel.component';
@@ -140,7 +140,7 @@ export default function Game({
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
   /** Waiting for a yes or no. The clock stops and the board is hidden, as when paused. */
-  const [asking, setAsking] = useState<'hint' | 'recall' | 'end'>();
+  const [asking, setAsking] = useState<'hint' | 'end'>();
   const [showScore, setShowScore] = useState(false);
   /** Whether the score has been counted up, so coming back to it doesn't start again. */
   const [counted, setCounted] = useState(false);
@@ -348,20 +348,8 @@ export default function Game({
     }, HINT_MS);
   };
 
-  /** How many tiles Recall would send back. */
-  const loose = game.placement.filter((tile, blank) => tile !== null && !game.pinned.includes(blank)).length;
-  const onRecall = () => {
-    setAsking(undefined);
-    if (act({type: 'recall'}) !== game) { sounds.tumble(loose); }
-  };
   const onUndo = () => {
     if (act({type: 'undo'}) !== game) { sounds.rack(); }
-  };
-
-  const onRack = rack.slots.filter((tile) => tile !== null).length;
-  const onShuffle = () => {
-    setRack((before) => shuffleRack(before));
-    sounds.tumble(onRack);
   };
 
   const hintsLeft = hintsAllowed - game.hintsUsed;
@@ -467,20 +455,7 @@ export default function Game({
               <div className='lesson-note' style={box(layout.actions)} role='status'><p key={lesson.note}>{lesson.note}</p></div>
             )}
             {!tutorial && <div className='actions' style={box(layout.actions)}>
-              <GameButton
-                onClick={onShuffle} disabled={hinting || solved || !allDealt || !!drag || onRack < 2}
-                {...tip('Mixes up the tiles on your rack.')}
-              >
-                Shuffle
-              </GameButton>
               <GameButton onClick={onUndo} disabled={hinting || solved || !game.history.length}>Undo</GameButton>
-              <GameButton
-                // one tile is no work lost, so it isn't worth a question
-                onClick={() => { if (loose > 1) { setAsking('recall'); } else { onRecall(); } }}
-                disabled={hinting || solved || !loose} {...tip('Sends your tiles back to the rack.')}
-              >
-                Recall
-              </GameButton>
               <GameButton
                 ref={hintRef} variant='primary' onClick={() => setAsking('hint')}
                 disabled={hinting || solved || !allDealt || hintsLeft <= 0}
@@ -529,21 +504,6 @@ export default function Game({
             It adds <span className='clipboard-cost'>+{clockText(hintSeconds)}</span> to the clock.
             You have {hintsLeft} of {hintsAllowed} left on this board.
           </p>
-        </ConfirmPanel>
-      )}
-      {asking === 'recall' && (
-        <ConfirmPanel
-          title='Recall your tiles?' confirm={`Recall ${loose} tiles`} onConfirm={onRecall} onCancel={() => setAsking(undefined)}
-          picture={puzzle.tiles.map((value, tile) => {
-            const blank = game.placement.indexOf(tile);
-            return blank >= 0 && !game.pinned.includes(blank) && (
-              <div key={tile} className={`tile-face ${value === MYSTERY ? 'tile-face--mystery' : ''}`}>
-                {value === MYSTERY ? '?' : value}
-              </div>
-            );
-          })}
-        >
-          <p>This clears the {loose} tiles you&apos;ve placed. Undo can put them back.</p>
         </ConfirmPanel>
       )}
       {tutorial && showScore && <TutorialDonePanel onClose={onEnd}/>}

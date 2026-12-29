@@ -71,7 +71,7 @@
 .clipboard-cost-clock { position: relative; }
 .clipboard-plus { position: absolute; top: 50%; right: calc(100% + 9px); translate: 0 -54%; color: var(--red); font: 800 40px/1 var(--font-ui); }
 
-/* The tiles a recall would send back, four to a row. */
+/* The tiles a lesson shows. */
 .clipboard-picture .tile-face { flex: none; width: 52px; height: 52px; font-size: 24px; }
 .clipboard-picture .tile-face:nth-child(3n + 1) { rotate: -4deg; }
 .clipboard-picture .tile-face:nth-child(3n) { rotate: 3deg; }

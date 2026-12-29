@@ -41,8 +41,6 @@
 .table--sideways .title > span { display: none; }
 .table--sideways .title-icon { display: block; width: 24px; height: 24px; }
 .table--sideways .top-bar { padding: 0 4px; }
-.table--sideways .actions { gap: 8px; }
-.table--sideways .actions .game-button { padding: 0 12px; }
 
 /* While the window changes size, tiles and stickers must keep up with the board, not slide after it. */
 .table[data-resizing] .tile, .table[data-resizing] .sticker { transition: none; }
@@ -237,7 +235,3 @@
   .mystery-number { animation: none; }
 }
 
-@media (max-width: 420px) {
-  .actions { gap: 8px; }
-  .actions .game-button { padding: 0 12px; }
-}
