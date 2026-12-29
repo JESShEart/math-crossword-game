@@ -2,7 +2,7 @@
   --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --font-display: Georgia, 'Times New Roman', serif;
 
-  --table: #f4f7f7;
+  --table: #f4f7f7; /* seen only before the first table top is drawn */
   --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 1H8M0 5H8' stroke='%23fff' stroke-opacity='.35'/%3E%3Cpath d='M1 0V8M5 0V8' stroke='%23283c50' stroke-opacity='.07'/%3E%3C/svg%3E");
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='300' height='300' type='fractalNoise' baseFrequency='.14 .18' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.55' lighting-color='%23fffdf9'%3E%3CfeDistantLight azimuth='50' elevation='66'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23p%29'/%3E%3C/svg%3E");
   --cream: #f6e8c9;
@@ -43,6 +43,8 @@ body {
 
 .app {
   position: relative;
+  /* keeps the table top, which is behind everything, inside it */
+  isolation: isolate;
   /* Things fly in from past the edge, and a phone zooms out to fit whatever it finds there. Hiding it on the body doesn't stop that. */
   overflow: hidden;
   overflow: clip;
@@ -68,17 +70,6 @@ body {
 
 /* On its side, the board may run under the home bar: only the wooden frame is there. */
 @media (max-height: 500px) and (orientation: landscape) { .app { padding-bottom: 0; } }
-
-/* What the board sits on. tableTops.ts lists the colours, and App sets --table and --check. */
-.table--cloth {
-  background:
-    var(--weave),
-    repeating-linear-gradient(90deg, var(--check) 0 44px, transparent 44px 88px),
-    repeating-linear-gradient(var(--check) 0 44px, transparent 44px 88px),
-    var(--table);
-}
-.table--paper { background: var(--paper), var(--table); background-blend-mode: multiply; }
-.table--linen { background: var(--weave), var(--table); }
 
 .dev-bar {
   display: flex;

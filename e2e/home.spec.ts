@@ -78,7 +78,7 @@ test('a new player: title, home with one tier open, and a run that waits for the
   await drag(page, 2, 3);
   await page.waitForTimeout(350);
   const at = await middle(page, '[data-tile="2"]');
-  const table = await page.locator('.app').getAttribute('style');
+  const table = await page.locator('.app').getAttribute('data-table');
   await page.reload();
   await press(page, 'Play');
   const offer = page.getByRole('dialog', {name: 'Run in progress'});
@@ -88,7 +88,7 @@ test('a new player: title, home with one tier open, and a run that waits for the
   await resume(page);
   await expect(page.locator('.tile--placed')).toHaveCount(1);
   expect(await middle(page, '[data-tile="2"]')).toEqual(at);
-  expect(await page.locator('.app').getAttribute('style')).toBe(table);
+  expect(await page.locator('.app').getAttribute('data-table')).toBe(table);
   // ending it from the pause panel asks first, and saying no goes back there
   await press(page, 'Pause');
   await press(page, 'End run');

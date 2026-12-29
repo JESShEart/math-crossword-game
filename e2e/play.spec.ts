@@ -59,10 +59,10 @@ async function solve(page: Page, run: IRun) {
 const totalOnPanel = async (page: Page) => Number((await page.locator('.score-total dd').textContent())!.replaceAll(',', ''));
 
 // the slowest test, so it's first: the others run beside it
-test('a run of 5 boards: hints run out, one table top, and a medal', async ({page}) => {
+test('a run of 5 boards: hints run out, a new table top for each, and a medal', async ({page}) => {
   test.setTimeout(90_000);
   await open(page);
-  const table = await page.locator('.app').getAttribute('style');
+  const tables = [await page.locator('.app').getAttribute('data-table')];
   let run = startRun(0, SEED);
   let sum = 0;
   for (const [k, hints] of [3, 2, 1, 0, 0].entries()) {
@@ -78,6 +78,8 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
     if (k < 4) {
       await page.getByRole('button', {name: 'Next board'}).click();
       run = nextBoard(run);
+      await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', new RegExp(`^Board ${k + 2} of 5`));
+      tables.push(await page.locator('.app').getAttribute('data-table'));
     }
   }
   await expect(page.getByRole('button', {name: 'Finish'})).toHaveCount(0);
@@ -85,7 +87,8 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
   const panel = page.getByRole('dialog', {name: 'Run finished'});
   await expect(panel).toContainText('Gold medal');
   await expect(page.locator('.run-total dd')).toHaveText(pointsText(sum));
-  expect(await page.locator('.app').getAttribute('style')).toBe(table);
+  expect(await page.locator('.app').getAttribute('data-table')).toBe(tables[4]);
+  expect(new Set(tables).size).toBe(5);
   for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
     await page.setViewportSize({width, height});
     await page.waitForTimeout(700);
@@ -101,7 +104,7 @@ test('a run of 5 boards: hints run out, one table top, and a medal', async ({pag
   await expect(page.locator('.tier-best')).toHaveCount(0);
   await page.getByRole('button', {name: 'Play Numbers to 10', exact: true}).click();
   await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', /^Board 1 of 5/);
-  expect(await page.locator('.app').getAttribute('style')).not.toBe(table);
+  expect(await page.locator('.app').getAttribute('data-table')).not.toBe(tables[4]);
 });
 
 test('solve a board by dragging, and see a clean score', async ({page}) => {

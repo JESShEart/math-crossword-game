@@ -1,4 +1,4 @@
-import {CSSProperties, useCallback, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {emptyPlacement} from './engine/board';
 import {newGame} from './engine/game';
 import {findSolutions} from './engine/hint';
@@ -16,6 +16,7 @@ import {reducedMotion} from './user-interface/motion';
 import {fullRack, syncRack} from './user-interface/rack';
 import {sounds} from './user-interface/sound';
 import {nextTableTop, TABLE_TOPS} from './user-interface/tableTops';
+import TableTop from './user-interface/table-top.component';
 import TitleScreen from './user-interface/title-screen.component';
 import TooltipLayer from './user-interface/tooltip.component';
 
@@ -64,7 +65,6 @@ export default function App() {
   const [leaving, setLeaving] = useState(false);
   /** Changes to start a screen afresh. */
   const [visit, setVisit] = useState(0);
-  const top = TABLE_TOPS[table];
   const run = session?.run;
 
   const keep = (next: ISession | undefined, own = counts) => {
@@ -109,10 +109,11 @@ export default function App() {
     setVisit(visit + 1);
     setScreen('home');
   });
+  /** Puts down the board waiting to be played: the one left part way, or the run's next, on a new table top. */
   const resume = () => {
     if (!session) { return; }
     // closed on its scorecard, so on to the next one
-    const next = isCleared(session.run) ? {run: nextBoard(session.run), table} : session;
+    const next = isCleared(session.run) ? {run: nextBoard(session.run), table: nextTableTop(table)} : session;
     sweep(() => {
       sounds.boardDown();
       play(next);
@@ -136,6 +137,7 @@ export default function App() {
     setOffering(false);
     sweep(() => {
       sounds.boardDown();
+      setTable(nextTableTop(table));
       setVisit(visit + 1);
       setScreen('tutorial');
     });
@@ -177,8 +179,9 @@ export default function App() {
 
   return (
     <div
-      className={`app table--${top.kind}`} style={{'--table': top.color, '--check': top.check} as CSSProperties} inert={leaving}
+      className='app' data-table={TABLE_TOPS[table].name} inert={leaving}
     >
+      <TableTop table={table}/>
       <div key={screen} className={`screen screen--${screen} ${leaving ? 'screen--leaving' : ''}`}>
         {screen === 'title' && (
           <>
@@ -208,7 +211,7 @@ export default function App() {
             progress={session.progress}
             onSave={save}
             onSolved={(score) => keep({run: clearBoard(run, score), table})}
-            onNext={() => keep({run: nextBoard(run), table})}
+            onNext={resume}
             onEnd={endRun}
             news={news}
             onNewsRead={() => { if (news) { learn(news); } }}

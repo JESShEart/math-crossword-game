@@ -1,0 +1,66 @@
+/* What everything sits on. tableTops.ts lists the tops, and the component sets --color, --mark and --line. */
+.table-top { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.table-top--new { animation: table-top-in 0.45s ease-out; }
+@keyframes table-top-in { from { opacity: 0; } }
+
+.table-top--checks {
+  background:
+    var(--weave),
+    repeating-linear-gradient(90deg, var(--mark) 0 44px, transparent 44px 88px),
+    repeating-linear-gradient(var(--mark) 0 44px, transparent 44px 88px),
+    var(--color);
+}
+.table-top--plaid {
+  background:
+    var(--weave),
+    repeating-linear-gradient(90deg, var(--line) 0 5px, transparent 5px 92px),
+    repeating-linear-gradient(var(--line) 0 5px, transparent 5px 92px),
+    repeating-linear-gradient(90deg, transparent 0 30px, var(--mark) 30px 67px, transparent 67px 92px),
+    repeating-linear-gradient(transparent 0 30px, var(--mark) 30px 67px, transparent 67px 92px),
+    var(--color);
+}
+.table-top--gingham {
+  background:
+    var(--weave),
+    repeating-linear-gradient(90deg, var(--mark) 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(var(--mark) 0 18px, transparent 18px 36px),
+    var(--color);
+}
+.table-top--stripes {
+  background:
+    var(--weave),
+    repeating-linear-gradient(
+      90deg, transparent 0 58px, var(--mark) 58px 62px, transparent 62px 68px, var(--mark) 68px 82px,
+      transparent 82px 88px, var(--mark) 88px 92px, transparent 92px 150px
+    ),
+    var(--color);
+}
+.table-top--dots {
+  background:
+    var(--weave),
+    radial-gradient(circle, var(--mark) 9px, transparent 10px) 0 0 / 52px 52px,
+    radial-gradient(circle, var(--mark) 9px, transparent 10px) 26px 26px / 52px 52px,
+    var(--color);
+}
+.table-top--graph {
+  background:
+    repeating-linear-gradient(90deg, var(--mark) 0 2px, transparent 2px 100px),
+    repeating-linear-gradient(var(--mark) 0 2px, transparent 2px 100px),
+    repeating-linear-gradient(90deg, var(--mark) 0 1px, transparent 1px 20px),
+    repeating-linear-gradient(var(--mark) 0 1px, transparent 1px 20px),
+    var(--color);
+}
+.table-top--planks {
+  background:
+    repeating-linear-gradient(transparent 0 94px, var(--mark) 94px 96px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence x='0' y='0' width='600' height='600' type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .34 .6 .3 0 0 -.3'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url%28%23g%29'/%3E%3C/svg%3E"),
+    var(--color);
+}
+.table-top--linen, .table-top--fruit { background: var(--weave), var(--color); }
+.table-top--paper { background: var(--paper), var(--color); background-blend-mode: multiply; }
+
+/* Printed on the cloth, and faint, so it's never taken for fruit to win. */
+.table-top-print { display: block; width: 100%; height: 100%; opacity: 0.2; }
+.table-top-print .fruit { filter: none; }
+
+@media (prefers-reduced-motion: reduce) { .table-top--new { animation: none; } }
