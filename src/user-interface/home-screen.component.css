@@ -64,4 +64,16 @@
   .tiers { flex: 1; }
 }
 
+/* bigger windows have room for a bigger title */
+@media (min-width: 700px) and (min-height: 501px) {
+  .home-bar .title { font-size: 32px; }
+}
+/* and with height to spare, it's a heading just above the papers, the two centered together */
+@media (min-width: 700px) and (min-height: 740px) {
+  .home-bar { position: relative; align-items: flex-end; justify-content: center; height: calc(50vh - 215px); padding-bottom: 6vh; }
+  .home-desk { margin-top: 0; }
+  .home-bar .title { font-size: clamp(44px, min(6.4vh, 6.4vw), 76px); }
+  .home-buttons { position: absolute; top: 8px; right: 2px; }
+}
+
 @media (prefers-reduced-motion: reduce) { .tier--new, .tier--new .game-button { animation: none; } }
