@@ -269,6 +269,19 @@ test('closing a panel puts focus back on the button that opened it', async ({pag
   await expect(pause).toBeFocused();
 });
 
+test('Tab goes from the tiles to the nearest button, whichever had focus before', async ({page}) => {
+  await open(page);
+  const hint = page.getByRole('button', {name: /^Hint/});
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await expect(page.getByRole('button', {name: 'Undo'})).toBeDisabled();
+  await hint.focus();
+  for (const key of ['ArrowLeft', 'Tab']) { await page.keyboard.press(key); }
+  await expect(hint).toBeFocused();
+  // with a tile down, Undo comes first
+  for (const key of ['ArrowLeft', 'Space', 'Space', 'Tab']) { await page.keyboard.press(key); }
+  await expect(page.getByRole('button', {name: 'Undo'})).toBeFocused();
+});
+
 test('the mouse can take over a tile carried by keyboard', async ({page}) => {
   await open(page);
   const tile = '[data-tile="0"]';

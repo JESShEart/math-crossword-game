@@ -35,6 +35,9 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+/* Has focus while the arrow keys move between tiles. The cursor shows where. */
+.on-table:focus-visible { outline: none; }
+
 /*
  * A game button stands on a lip drawn by its shadow, which an outline doesn't go round. So its ring is on a
  * box that reaches down over the lip, and shrinks with it as the button sinks: the bottom of the ring stays put.

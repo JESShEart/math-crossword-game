@@ -160,6 +160,7 @@ export default function Game({
   const tableRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLButtonElement>(null);
+  const onTableRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const tiltTimer = useRef<number>(undefined);
 
@@ -397,8 +398,8 @@ export default function Game({
   };
 
   const onArrow = (key: Arrow) => {
-    // so Space goes to the tiles, not to the button pressed last
-    if (document.activeElement instanceof HTMLElement) { document.activeElement.blur(); }
+    // so Space goes to the tiles, not to the button pressed last, and Tab goes on from here to Undo and Hint
+    onTableRef.current?.focus({preventScroll: true});
     if (!cursor) {
       // the first press only shows where the cursor is
       const onRack = tilePlaces.filter(({on}) => on === 'rack');
@@ -506,7 +507,7 @@ export default function Game({
           </div>
         </header>
         {size.width > 0 && (
-          <div className='on-table'>
+          <div ref={onTableRef} className='on-table' role='group' aria-label='Board and tiles' tabIndex={-1}>
             <Board
               puzzle={puzzle} fruits={live} layout={layout} looks={looks} target={target}
               open={heldTile !== undefined || (onlyMove && allDealt) ? openBlanks : undefined}
