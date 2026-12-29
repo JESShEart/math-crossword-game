@@ -1,5 +1,6 @@
-.title-screen {
-  position: relative;
+.title-screen { position: relative; display: flex; flex: 1; min-height: 0; }
+/* What gets swept off the table: the board and Play. */
+.title-table {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -9,6 +10,12 @@
   min-height: 0;
 }
 .title-about { position: absolute; right: 12px; bottom: 14px; }
+
+/* About is in the window's corner, not on the table, so it drops out of sight instead of being swept off. */
+.screen--title.screen--leaving { animation: none; }
+.screen--leaving .title-table { animation: screen-sweep 0.48s ease-in forwards; }
+.screen--leaving .title-about { animation: title-about-fall 0.25s ease-in forwards; }
+@keyframes title-about-fall { to { translate: 0 80px; opacity: 0; } }
 
 /* The same wooden board as the game's. Everything on it is sized in em, from the size of one square. */
 .title-board {
@@ -43,7 +50,7 @@
 
 /* a phone on its side */
 @media (max-height: 500px) and (orientation: landscape) {
-  .title-screen { flex-direction: row; gap: 9vw; }
+  .title-table { flex-direction: row; gap: 9vw; }
   .title-board { --square: min(15.5dvh, 10vw); }
 }
 

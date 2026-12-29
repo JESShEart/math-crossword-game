@@ -25,24 +25,26 @@ export default function TitleScreen({onPlay}: {onPlay: () => void}) {
   useEffect(() => { playRef.current?.focus({focusVisible: false}); }, []);
   return (
     <main className='title-screen'>
-      <h1 className='title-board' aria-label={GAME_NAME}>
-        {ROWS.flatMap((row, i) => [...row].map((letter, j) => (
-          <span key={`${i} ${j}`} className={letter === '.' ? 'title-square title-square--unused' : 'title-square'} aria-hidden>
-            {letter === '+' ? (
-              <svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><path d='M50 27V73M27 50H73'/></svg>
-            ) : letter !== '.' && <b>{letter}</b>}
-          </span>
-        )))}
-        {LOOSE.map(({text, x, y, lean}, k) => (
-          <span
-            key={text} className='title-tile' aria-hidden
-            style={{left: `${x}%`, top: `${y}%`, '--lean': `${lean}deg`, '--turn': k} as CSSProperties}
-          >
-            <span className='tile-face'>{text}</span>
-          </span>
-        ))}
-      </h1>
-      <GameButton ref={playRef} variant='primary' size='large' onClick={onPlay}>Play</GameButton>
+      <div className='title-table'>
+        <h1 className='title-board' aria-label={GAME_NAME}>
+          {ROWS.flatMap((row, i) => [...row].map((letter, j) => (
+            <span key={`${i} ${j}`} className={letter === '.' ? 'title-square title-square--unused' : 'title-square'} aria-hidden>
+              {letter === '+' ? (
+                <svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='43'/><path d='M50 27V73M27 50H73'/></svg>
+              ) : letter !== '.' && <b>{letter}</b>}
+            </span>
+          )))}
+          {LOOSE.map(({text, x, y, lean}, k) => (
+            <span
+              key={text} className='title-tile' aria-hidden
+              style={{left: `${x}%`, top: `${y}%`, '--lean': `${lean}deg`, '--turn': k} as CSSProperties}
+            >
+              <span className='tile-face'>{text}</span>
+            </span>
+          ))}
+        </h1>
+        <GameButton ref={playRef} variant='primary' size='large' onClick={onPlay}>Play</GameButton>
+      </div>
       <GameButton variant='plain' size='small' className='title-about' onClick={() => setAbout(true)}>About · v{VERSION}</GameButton>
       {about && <AboutPanel onClose={() => setAbout(false)}/>}
     </main>
