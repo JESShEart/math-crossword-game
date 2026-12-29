@@ -233,7 +233,9 @@ test('a tile can be carried by keyboard', async ({page}) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await press('h');
   await expect(page.getByRole('dialog', {name: 'Use a hint?'})).toBeVisible();
-  await press('Enter'); // Keep playing has focus, and nothing is picked up behind it
+  await expect(page.getByRole('button', {name: 'Use a hint'})).toBeFocused();
+  await press('Shift+Tab');
+  await press('Enter'); // on Keep playing, and nothing is picked up behind it
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(held).toHaveCount(0);
   // the mouse takes over
@@ -589,8 +591,16 @@ test('a run can stop early, without a medal', async ({page}) => {
   await solve(page, startRun(0, SEED));
   const total = await totalOnPanel(page);
   // asked first, and Escape goes back to the score, already counted up
-  await page.getByRole('button', {name: 'Finish'}).click();
+  await expect(page.getByRole('button', {name: 'Next board'})).toBeFocused();
+  // Enter held down opens the question, but doesn't answer it
+  await page.getByRole('button', {name: 'Finish'}).focus();
+  await page.keyboard.down('Enter');
+  const keepPlaying = page.getByRole('button', {name: 'Keep playing'});
+  await expect(keepPlaying).toBeFocused();
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
   await page.waitForTimeout(450);
+  await expect(keepPlaying).toBeFocused();
   await page.screenshot({path: 'test-results/end-run-xp.png'});
   await page.keyboard.press('Escape');
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 300});

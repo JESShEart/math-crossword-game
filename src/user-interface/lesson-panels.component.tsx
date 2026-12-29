@@ -1,5 +1,5 @@
 /** The panels that teach: the offer of the tutorial, its last page, and what is new on a board. Each is shown once. */
-import {ReactNode, useRef} from 'react';
+import {ReactNode} from 'react';
 import {RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import GameButton from './game-button.component';
@@ -9,15 +9,14 @@ const Tile = ({children}: {children: ReactNode}) => <div className='tile-face'>{
 
 /** Asks a new player whether they want the tutorial. Escape goes back to the title. */
 export function FirstTimePanel({onShow, onSkip, onClose}: {onShow: () => void; onSkip: () => void; onClose: () => void}) {
-  const showRef = useRef<HTMLButtonElement>(null);
   return (
     <Clipboard
-      title='First time here?' label='First time here?' onClose={onClose} initialFocus={showRef}
+      title='First time here?' label='First time here?' onClose={onClose}
       picture={<div className='lesson-sum'><Tile>2</Tile>+<Tile>3</Tile>=<Tile>5</Tile></div>}
       buttons={
         <>
           <GameButton variant='plain' onClick={onSkip}>Skip</GameButton>
-          <GameButton ref={showRef} variant='primary' onClick={onShow}>Show me how</GameButton>
+          <GameButton variant='primary' onClick={onShow}>Show me how</GameButton>
         </>
       }
     >

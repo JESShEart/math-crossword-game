@@ -1,4 +1,3 @@
-import {useRef} from 'react';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
 import GameButton from './game-button.component';
@@ -11,14 +10,13 @@ interface IProps {
 }
 
 export default function PausePanel({seconds, onResume, onEnd}: IProps) {
-  const resumeRef = useRef<HTMLButtonElement>(null);
   return (
     <Clipboard
-      title='Paused' label='Paused' onClose={onResume} initialFocus={resumeRef} picture={<LcdClock seconds={seconds} rushing={false}/>}
+      title='Paused' label='Paused' onClose={onResume} picture={<LcdClock seconds={seconds} rushing={false}/>}
       buttons={
         <>
           <GameButton variant='plain' onClick={onEnd}>End run</GameButton>
-          <GameButton ref={resumeRef} variant='primary' onClick={onResume}>Resume</GameButton>
+          <GameButton variant='primary' onClick={onResume}>Resume</GameButton>
         </>
       }
     >

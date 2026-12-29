@@ -17,7 +17,7 @@ interface IProps {
   readonly children: ReactNode;
 }
 
-/** Asks before doing something. Focus starts on the way out, so a stray Enter changes nothing. */
+/** Asks before doing something. Focus starts on the primary button, which is the way out if it's discouraged. */
 export default function ConfirmPanel({
   title, confirm, onConfirm, onCancel, onKeepPlaying = onCancel, discouraged, picture, children,
 }: IProps) {

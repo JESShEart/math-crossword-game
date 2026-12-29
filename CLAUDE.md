@@ -38,7 +38,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 ## Interface
 - **Buttons:** every button is a `<GameButton>` (lint enforces it): `primary` for a screen's main action, `plain` (white) for the way out of a question, `icon` for round ones (needs an `aria-label`), otherwise `standard`.
 - **Tooltips:** spread `tip(text, title?)` onto an element; never use `title`. `TooltipLayer` shows it on hover, keyboard focus or long press.
-- **Overlays:** put them on a `<Clipboard>`, as the pause and score panels are. It handles focus, Escape, the backdrop, the size and the paper sound. Buttons go in `buttons`, and an optional drawing in `picture`. For a yes or no, use `<ConfirmPanel>` (`discouraged` if the player shouldn't be nudged into it: that makes Keep playing the `primary` button).
+- **Overlays:** put them on a `<Clipboard>`, as the pause and score panels are. It handles focus (which starts on the `primary` button, so never make that one destructive), Escape, the backdrop, the size and the paper sound. Buttons go in `buttons`, and an optional drawing in `picture`. For a yes or no, use `<ConfirmPanel>` (`discouraged` if the player shouldn't be nudged into it: that makes Keep playing the `primary` button).
 - **Focus:** `focus-ring.css` draws the one ring. Don't write `:focus` or `outline` rules.
 - **Changing screens:** go through `sweep` in `App.tsx`, which clears the table to the left first.
 - Never show a state by colour alone; change the shape or add a mark too.
