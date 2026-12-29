@@ -244,6 +244,26 @@ test('a tile can be carried by keyboard', async ({page}) => {
   await expect(cursor).toHaveCount(0);
 });
 
+test('closing a panel puts focus back on the button that opened it', async ({page}) => {
+  await open(page);
+  const pause = page.getByRole('button', {name: 'Pause', exact: true});
+  const hint = page.getByRole('button', {name: /^Hint/});
+  for (const [opener, cancel] of [[pause, 'Resume'], [hint, 'Keep playing']] as const) {
+    await opener.click();
+    await page.getByRole('button', {name: cancel}).click();
+    await expect(opener).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
+  // by way of a second question
+  await pause.click();
+  await page.getByRole('button', {name: 'End run'}).click();
+  await page.getByRole('button', {name: 'Keep playing'}).click();
+  await expect(pause).toBeFocused();
+});
+
 test('the mouse can take over a tile carried by keyboard', async ({page}) => {
   await open(page);
   const tile = '[data-tile="0"]';

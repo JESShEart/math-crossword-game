@@ -38,7 +38,8 @@ export interface IRect {
   readonly height: number;
 }
 
-export const TIP_GAP = 8;
+/** Enough to clear the focus ring, which reaches 10px below a button. */
+export const TIP_GAP = 13;
 export const TIP_MARGIN = 6;
 
 /**

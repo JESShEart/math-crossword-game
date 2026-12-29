@@ -34,3 +34,21 @@
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
+
+/*
+ * A game button stands on a lip drawn by its shadow, which an outline doesn't go round. So its ring is on a
+ * box that reaches down over the lip, and shrinks with it as the button sinks: the bottom of the ring stays put.
+ */
+.game-button:focus-visible { outline: none; }
+.game-button:focus-visible::after {
+  position: absolute;
+  inset: calc(-1 * var(--edge)) calc(-1 * var(--edge)) calc(-1 * var(--edge) - var(--lip));
+  border-radius: inherit;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  pointer-events: none;
+  content: '';
+  transition: bottom 0.08s;
+}
+/* a circle's radius, not half of a box that is taller than it's wide */
+.game-button--icon:focus-visible::after { border-radius: 99px; }

@@ -41,11 +41,14 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; });
   const closable = !!onClose;
+  /** What had focus before it opened. Kept, because in development React runs the effect below twice. */
+  const beforeRef = useRef<Element>(null);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) { return undefined; }
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    beforeRef.current ??= document.activeElement;
+    const before = beforeRef.current instanceof HTMLElement ? beforeRef.current : null;
     const back = returnFocus?.current ?? before;
     const restoreInert = inertAllBut(dialog);
 

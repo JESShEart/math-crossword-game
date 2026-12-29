@@ -3,7 +3,9 @@
   --face: #3a8582;
   --base: #245c5a;
   --ink-on: #fff;
+  /* how far it stands off the table, and its border: the focus ring goes round both */
   --lip: 4px;
+  --edge: 0px;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -47,7 +49,8 @@
   --face: #fff;
   --base: #cdc5b8;
   --ink-on: #3b3129;
-  border: 1.5px solid #d8d1c5;
+  --edge: 1.5px;
+  border: var(--edge) solid #d8d1c5;
 }
 
 .game-button--icon {
