@@ -68,12 +68,17 @@
 @media (min-width: 700px) and (min-height: 501px) {
   .home-bar .title { font-size: 32px; }
 }
-/* and with height to spare, it's a heading just above the papers, the two centered together */
-@media (min-width: 700px) and (min-height: 740px) {
-  .home-bar { position: relative; align-items: flex-end; justify-content: center; height: calc(50vh - 215px); padding-bottom: 6vh; }
+/* and with height to spare, it's a heading above the papers, the two centered together */
+@media (min-width: 901px) and (min-height: 740px), (min-width: 700px) and (min-height: 860px) {
+  .home { --title-gap: clamp(58px, 16vh - 60px, 110px); }
+  .home-bar { position: relative; align-items: flex-end; justify-content: center; height: calc(50vh - 235px + var(--title-gap) / 2); padding-bottom: var(--title-gap); }
   .home-desk { margin-top: 0; }
   .home-bar .title { font-size: clamp(44px, min(6.4vh, 6.4vw), 76px); }
   .home-buttons { position: absolute; top: 8px; right: 2px; }
+}
+/* where the notes peek out above the menu (desk.component.css), the title clears them too */
+@media (min-width: 700px) and (max-width: 900px) and (min-height: 860px) {
+  .home { --title-gap: clamp(112px, 16vh - 25px, 145px); }
 }
 
 @media (prefers-reduced-motion: reduce) { .tier--new, .tier--new .game-button { animation: none; } }
