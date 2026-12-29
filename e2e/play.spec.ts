@@ -85,7 +85,7 @@ test('a run of 5 boards: hints run out, a new table top for each, and a medal', 
   await expect(page.getByRole('button', {name: 'Finish'})).toHaveCount(0);
   await page.getByRole('button', {name: 'See your run'}).click();
   const panel = page.getByRole('dialog', {name: 'Run finished'});
-  await expect(panel).toContainText('Gold medal');
+  await expect(panel.getByRole('img', {name: 'Gold medal'})).toBeVisible();
   await expect(page.locator('.run-total dd')).toHaveText(pointsText(sum));
   expect(await page.locator('.app').getAttribute('data-table')).toBe(tables[4]);
   expect(new Set(tables).size).toBe(5);

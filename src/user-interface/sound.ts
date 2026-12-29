@@ -248,6 +248,8 @@ export const sounds = {
     for (let k = 0; k < 12; k++) { knock(seconds * (k / 12) ** 1.4, 392 * 2 ** (k / 12), 0.16, 0.12, 0.3); }
   },
   levelUp: levelFanfare,
+  /** The medal landing at the end of a run: one warm chord. */
+  medal: () => [392, 523, 784].forEach((pitch) => knock(0.6, pitch, 0.25, 0.7, 0.2)),
   solved: () => {
     [523, 659, 784, 1047, 1319].forEach((pitch, k) => knock(0.25 + k * 0.11, pitch, 0.32, 0.6, 0.2));
   },

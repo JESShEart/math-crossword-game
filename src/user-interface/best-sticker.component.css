@@ -1,8 +1,8 @@
-/* In the bottom corner of the paper, beside the button, where it covers nothing. */
+/* In the bottom corner of the paper, beside the button, where it covers nothing. Placed from the clipboard's edge, which is 16px outside the paper's, and 18px below. */
 .best-sticker {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: 28px;
+  bottom: 30px;
   width: 88px;
   overflow: visible;
   rotate: 12deg;
@@ -19,10 +19,10 @@
 @keyframes best-sticker-in { from { scale: 2.2; rotate: -8deg; opacity: 0; } }
 
 /* a narrow phone, where there is less room beside the button */
-@media (max-width: 380px) { .best-sticker { right: 8px; width: 66px; } }
+@media (max-width: 380px) { .best-sticker { right: 24px; width: 66px; } }
 
 /* a phone on its side */
-@media (max-height: 430px) { .best-sticker { bottom: 8px; width: 76px; } }
+@media (max-height: 430px) { .best-sticker { right: 26px; bottom: 18px; width: 76px; } }
 
 /* not none: the thump waits for it to end */
 @media (prefers-reduced-motion: reduce) { .best-sticker { animation-duration: 1ms; } }

@@ -16,6 +16,8 @@ interface IProps {
   readonly picture?: ReactNode;
   /** The button focus starts on. Defaults to the first. */
   readonly initialFocus?: RefObject<HTMLElement | null>;
+  /** Stuck on top of the sheet. Outside the paper, so landing on it can't make it scroll. */
+  readonly sticker?: ReactNode;
   /** Always at the foot of the sheet. */
   readonly buttons: ReactNode;
   readonly children: ReactNode;
@@ -39,7 +41,9 @@ function Clip() {
 }
 
 /** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it, at the same size. */
-export default function Clipboard({title, subtitle, label, onClose, onPointerDown, picture, initialFocus, buttons, children}: IProps) {
+export default function Clipboard({
+  title, subtitle, label, onClose, onPointerDown, picture, initialFocus, sticker, buttons, children,
+}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {onClose, initialFocus, quiet: true});
   useEffect(() => {
@@ -59,6 +63,7 @@ export default function Clipboard({title, subtitle, label, onClose, onPointerDow
           </div>
           <div className='clipboard-buttons'>{buttons}</div>
         </div>
+        {sticker}
       </section>
     </div>
   );

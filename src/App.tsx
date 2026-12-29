@@ -13,6 +13,8 @@ import Game from './user-interface/game.component';
 import HomeScreen from './user-interface/home-screen.component';
 import {FirstTimePanel} from './user-interface/lesson-panels.component';
 import {reducedMotion} from './user-interface/motion';
+import PanelPreview from './user-interface/panel-preview.component';
+import {IPreview} from './user-interface/panelPreviews';
 import {fullRack, syncRack} from './user-interface/rack';
 import {sounds} from './user-interface/sound';
 import {nextTableTop, TABLE_TOPS} from './user-interface/tableTops';
@@ -65,6 +67,8 @@ export default function App() {
   const [leaving, setLeaving] = useState(false);
   /** Changes to start a screen afresh. */
   const [visit, setVisit] = useState(0);
+  /** The panel being looked at from the developer bar. */
+  const [preview, setPreview] = useState<IPreview>();
   const run = session?.run;
 
   const keep = (next: ISession | undefined, own = counts) => {
@@ -227,6 +231,7 @@ export default function App() {
             // home starts afresh, but a board in play is left alone
             if (screen === 'home') { setVisit(visit + 1); }
           }}
+          onPreview={setPreview}
           onReset={() => {
             changeProfile(newProfile());
             setSession(undefined);
@@ -239,6 +244,7 @@ export default function App() {
           }}
         />
       )}
+      {preview && <PanelPreview preview={preview} onClose={() => setPreview(undefined)}/>}
       <TooltipLayer />
     </div>
   );

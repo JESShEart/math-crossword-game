@@ -68,8 +68,8 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
    | 4 | 0 | 250 | cherries, orange, grapes (600) | No help |
    | 5 | 0 | 300 | all four (1,000) | Mystery tile |
 2. **A finale:** board 5 is the fun one, and the richest.
-3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 34 (about three slips, since one often spoils two equations), and gold only for all 40, so it stays rare once a player learns to be careful. The run panel names the medal without saying why: players can work it out. It is as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
-- **The end of a run** is a clipboard of its own: each board's score, with the gold star and "Clean" on those where no line was ever wrong, the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
+3. **A medal:** only a finished run of 5 earns bronze, silver or gold and counts toward the best-run record. It goes by clean equations, out of the run's 40: bronze for finishing, silver for 34 (about three slips, since one often spoils two equations), and gold only for all 40, so it stays rare once a player learns to be careful. The run panel shows the medal alone, centered, with its name in a tooltip, and doesn't say why it was earned: players can work it out. It is as fair on every tier; time and hints only affect the score. Bronze, silver and gold have one, two and three stars.
+- **The end of a run** is a clipboard of its own: each board's score, with a plain "Clean" on those where no line was ever wrong (a gold star on each was too busy), the total, and the medal. Stopping early shows the same panel without a medal. It lies over the home screen's papers, and its button collects the run's XP.
 - Under the title are the tier ("Numbers to 10", with "x² √" if it has powers and roots) and dots that show how far into the run this board is, beside the clean star and what each clean equation earns.
 - One seed decides a whole run: each board's seed follows from the last.
 
@@ -165,7 +165,7 @@ Title → (Tutorial) → Home → Board → Score tally → Next board, or the r
 - Hosting: this repo's GitHub Pages, at https://jessheart.github.io/math-crossword-game/, deployed by a GitHub Action on every push to `main`.
 
 ## Developer panel
-Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier or board, load a puzzle by seed, fill all but one tile, change the table, reset the profile. Its runs are real: they're saved, replace the run in play, and earn XP. A board opened with `?tier`, `?board` or `?seed` isn't saved and earns nothing.
+Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier or board, load a puzzle by seed, fill all but one tile, change the table, preview the scorecard and the end of a run with made-up scores, reset the profile. Its runs are real: they're saved, replace the run in play, and earn XP. A board opened with `?tier`, `?board` or `?seed` isn't saved and earns nothing.
 
 ## Build order
 1. Engine port, multi-solution rules, scoring, tests.

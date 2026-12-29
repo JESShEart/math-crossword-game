@@ -1,7 +1,9 @@
+import {Fragment} from 'react';
 import {levelStart} from '../engine/profile';
 import {IRun} from '../engine/run';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import GameButton from './game-button.component';
+import {IPreview, RUN_PREVIEWS, SCORE_PREVIEWS} from './panelPreviews';
 import {TABLE_TOPS} from './tableTops';
 
 interface IProps {
@@ -14,11 +16,13 @@ interface IProps {
   readonly onFill: () => void;
   readonly onTable: () => void;
   readonly onXp: (xp: number) => void;
+  /** Shows a panel with made-up scores. */
+  readonly onPreview: (preview: IPreview) => void;
   readonly onReset: () => void;
 }
 
 /** Shortcuts for testing, shown with ?dev. */
-export default function DevBar({xp, run, table, onStart, onFill, onTable, onXp, onReset}: IProps) {
+export default function DevBar({xp, run, table, onStart, onFill, onTable, onXp, onPreview, onReset}: IProps) {
   const tier = run?.puzzle.tier ?? 0;
   const board = run?.board ?? 0;
   const askXp = () => {
@@ -51,6 +55,16 @@ export default function DevBar({xp, run, table, onStart, onFill, onTable, onXp, 
       <GameButton size='small' onClick={askXp}>XP: {xp}</GameButton>
       <GameButton size='small' onClick={() => onXp(levelStart(TIERS.length))}>Unlock all</GameButton>
       <GameButton size='small' onClick={() => onXp(0)}>Relock all</GameButton>
+      {([['Score', SCORE_PREVIEWS], ['Final score', RUN_PREVIEWS]] as const).map(([label, previews]) => (
+        <Fragment key={label}>
+          <span>{label}</span>
+          {previews.map((preview) => (
+            <GameButton key={preview.name} size='small' aria-label={`${label}: ${preview.name}`} onClick={() => onPreview(preview)}>
+              {preview.name}
+            </GameButton>
+          ))}
+        </Fragment>
+      ))}
       <GameButton size='small' onClick={() => { if (window.confirm('Erase the profile and the saved run?')) { onReset(); } }}>
         Reset profile
       </GameButton>

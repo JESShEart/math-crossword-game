@@ -4,10 +4,10 @@
 .run-total { display: flex; justify-content: space-between; padding: 9px 2px 5px; border-bottom: 4px double #2b2621; font-size: 22px; font-weight: 800; }
 .run-total dd { font-weight: 800; }
 /* A board with nothing ever wrong. */
-.run-clean { margin-left: 12px; font-size: 14px; font-weight: 700; }
-.run-clean svg { width: 20px; height: 20px; margin: -4px 4px -4px 0; vertical-align: middle; }
+.run-clean { margin-left: 12px; font-size: 14px; font-style: italic; }
 
-.run-medal { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; font-size: 18px; }
+.run-medal { display: flex; justify-content: center; margin-bottom: 14px; }
+.run-medal .medal { display: block; width: 56px; }
 
 .medal { flex: none; width: 54px; filter: drop-shadow(0 2px 2px rgb(50 35 20 / 0.35)); animation: medal-in 0.35s 0.3s ease-in backwards; }
 .medal-ribbon { fill: var(--blue); }
@@ -24,6 +24,8 @@
 @media (max-height: 430px) {
   .run-line { padding: 3px 2px 2px; }
   .run-total { padding: 5px 2px 3px; }
+  .run-medal { margin-bottom: 8px; }
+  .run-medal .medal { width: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .medal { animation: none; } }

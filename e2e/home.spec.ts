@@ -148,7 +148,7 @@ test('finishing a run collects its XP, goes up two levels, and opens two tiers',
   await drag(page, last, 7);
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
   await press(page, 'See your run');
-  await expect(page.getByRole('dialog', {name: 'Run finished'})).toContainText('Gold medal');
+  await expect(page.getByRole('dialog', {name: 'Run finished'}).getByRole('img', {name: 'Gold medal'})).toBeVisible();
   await page.waitForTimeout(700);
   await page.screenshot({path: 'test-results/home-run-panel.png'});
   await press(page, 'Collect XP');
@@ -200,10 +200,14 @@ for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as cons
     await expect(page.locator('.run-total dd')).toHaveText(pointsText(total));
     await expect(page.locator('.best-sticker')).toHaveCount(0);
     await expect(page.locator('.run-line dt')).toHaveText(['Board 1Clean', 'Board 2', 'Board 3Clean', 'Board 4', 'Board 5Clean']);
+    const contents = () => page.locator('.clipboard-paper').evaluate((el) => el.scrollHeight);
+    const plain = await contents();
     const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
     await visit(page, {profile: withBest(total - 1), run});
     await press(page, 'Play');
     await expect(page.getByRole('img', {name: 'New best!'})).toBeVisible();
+    // while it waits to land it's drawn bigger, which mustn't give the paper a scrollbar
+    expect(await contents()).toBe(plain);
     await page.waitForTimeout(1400); // it has landed
     await page.screenshot({path: `test-results/new-best-${name}.png`});
     expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(tall);
@@ -213,7 +217,7 @@ for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as cons
     const paper = (await page.locator('.clipboard-paper').boundingBox())!;
     expect(x + radius).toBeLessThan(paper.x + paper.width);
     expect(y + radius).toBeLessThan(paper.y + paper.height);
-    for (const selector of ['.run-medal strong', '.clipboard-buttons button']) {
+    for (const selector of ['.run-medal .medal', '.clipboard-buttons button']) {
       const box = (await page.locator(selector).boundingBox())!;
       const across = x - Math.min(Math.max(x, box.x), box.x + box.width);
       const down = y - Math.min(Math.max(y, box.y), box.y + box.height);
@@ -251,6 +255,21 @@ test('an address with a board in it leaves the saved run alone', async ({page}) 
   await press(page, 'End it');
   await expect(page.getByRole('dialog', {name: 'Run in progress'})).toContainText('Board 2 of 5');
   expect(await saved(page, 'run')).toEqual(before);
+});
+
+test('the developer bar previews the score panels, and saves nothing', async ({page}) => {
+  await visit(page, {profile: newProfile()});
+  await page.goto('/?dev');
+  await press(page, 'Score: Clean');
+  await expect(page.getByRole('dialog', {name: 'Board solved'})).toContainText('Board 3 of 5');
+  await press(page, 'Next board');
+  await press(page, 'Final score: Silver, new best');
+  await expect(page.getByRole('img', {name: 'Silver medal'})).toBeVisible();
+  await expect(page.getByRole('img', {name: 'New best!'})).toBeVisible();
+  await press(page, 'Collect XP');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect((await saved(page, 'profile')).xp).toBe(0);
+  expect(await saved(page, 'run')).toBeNull();
 });
 
 test('the developer bar fills a board and sets XP', async ({page}) => {
