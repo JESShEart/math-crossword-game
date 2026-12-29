@@ -58,6 +58,31 @@ async function solve(page: Page, run: IRun) {
 }
 const totalOnPanel = async (page: Page) => Number((await page.locator('.score-total dd').textContent())!.replaceAll(',', ''));
 
+/** The pause panel gives the run's score, once there is one, and still fits. */
+async function checkPausedScore(page: Page, board: number, sum: number) {
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await page.getByRole('button', {name: 'Pause', exact: true}).click();
+  const panel = page.getByRole('dialog', {name: 'Paused'});
+  await expect(panel).toBeVisible();
+  const line = panel.getByText('Run so far');
+  if (sum === 0) {
+    await expect(line).toHaveCount(0);
+  } else {
+    await expect(line).toHaveText(`Board ${board + 1} of 5 · Run so far: ${pointsText(sum)}`);
+    const before = page.viewportSize()!;
+    for (const [screen, width, height] of [['desktop', 1280, 720], ['phone', 390, 844], ['sideways', 844, 390]] as const) {
+      await page.setViewportSize({width, height});
+      await page.waitForTimeout(700);
+      await page.screenshot({path: `test-results/paused-score-${screen}.png`});
+      const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
+      if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
+    }
+    await page.setViewportSize(before);
+  }
+  await panel.getByRole('button', {name: 'Resume'}).click();
+  await expect(panel).toHaveCount(0);
+}
+
 // the slowest test, so it's first: the others run beside it
 test('a run of 5 boards: hints run out, a new table top for each, and a medal', async ({page}) => {
   test.setTimeout(90_000);
@@ -69,6 +94,7 @@ test('a run of 5 boards: hints run out, a new table top for each, and a medal', 
     await expect(page.locator('.run-mark')).toHaveAttribute('aria-label', new RegExp(`^Board ${k + 1} of 5`));
     await expect(page.locator('.hint-pips i')).toHaveCount(hints);
     await expect(page.locator('.sticker')).toHaveCount([1, 2, 2, 3, 4][k]);
+    if (k === 0 || k === 2) { await checkPausedScore(page, k, sum); }
     await solve(page, run);
     sum += await totalOnPanel(page);
     if (k > 0 && k < 4) { await expect(page.locator('.score-so-far')).toHaveText(`Run so far: ${pointsText(sum)}`); }

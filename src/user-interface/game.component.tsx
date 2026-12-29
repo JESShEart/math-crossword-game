@@ -615,7 +615,10 @@ export default function Game({
 
       {news && <NewsPanel key={news} news={news} onClose={() => onNewsRead?.()}/>}
       {paused && !asking && !news && (
-        <PausePanel seconds={elapsed + penalty} onResume={() => setPaused(false)} onEnd={() => setAsking('end')}/>
+        <PausePanel
+          seconds={elapsed + penalty} board={board} earlier={earlier}
+          onResume={() => setPaused(false)} onEnd={() => setAsking('end')}
+        />
       )}
       {asking === 'end' && (
         <EndRunPanel
