@@ -186,11 +186,11 @@ test('a finished run closed before its XP was collected still pays', async ({pag
 });
 
 for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as const) {
-  test(`a new best score is stamped on the run panel: ${name}`, async ({page}) => {
+  test(`a new best score gets a sticker on the run panel, and clean boards are marked: ${name}`, async ({page}) => {
     await page.setViewportSize({width, height});
     const score = {...SCORE, total: 1650};
     let run = clearBoard(startRun(0, 7), score);
-    for (let k = 0; k < 4; k++) { run = clearBoard(nextBoard(run), score); }
+    for (let k = 1; k < 5; k++) { run = clearBoard(nextBoard(run), {...score, cleanCount: k % 2 ? 5 : 8}); }
     const total = runTotal(run.results);
     const withBest = (points: number): IProfile => ({
       xp: 0, best: newProfile().best.map((_, tier) => (tier ? null : {score: points, medal: 'gold'})),
@@ -198,17 +198,27 @@ for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as cons
     await visit(page, {profile: withBest(total), run}); // only as good as the best
     await press(page, 'Play');
     await expect(page.locator('.run-total dd')).toHaveText(pointsText(total));
-    await expect(page.locator('.run-best')).toHaveCount(0);
+    await expect(page.locator('.best-sticker')).toHaveCount(0);
+    await expect(page.locator('.run-line dt')).toHaveText(['Board 1Clean', 'Board 2', 'Board 3Clean', 'Board 4', 'Board 5Clean']);
     const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
     await visit(page, {profile: withBest(total - 1), run});
     await press(page, 'Play');
-    await expect(page.locator('.run-best')).toHaveText('NEW BEST!');
+    await expect(page.getByRole('img', {name: 'New best!'})).toBeVisible();
     await page.waitForTimeout(1400); // it has landed
     await page.screenshot({path: `test-results/new-best-${name}.png`});
     expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(tall);
-    // clear of the total
-    const [stamp, points] = [(await page.locator('.run-best').boundingBox())!, (await page.locator('.run-total dd').boundingBox())!];
-    expect(stamp.x + stamp.width).toBeLessThan(points.x);
+    // on the paper, and clear of the medal and the button. It's round, so its tilted box is bigger than it is
+    const [x, y] = await middle(page, '.best-sticker');
+    const radius = 0.475 * await page.locator('.best-sticker').evaluate((el) => el.clientWidth);
+    const paper = (await page.locator('.clipboard-paper').boundingBox())!;
+    expect(x + radius).toBeLessThan(paper.x + paper.width);
+    expect(y + radius).toBeLessThan(paper.y + paper.height);
+    for (const selector of ['.run-medal strong', '.clipboard-buttons button']) {
+      const box = (await page.locator(selector).boundingBox())!;
+      const across = x - Math.min(Math.max(x, box.x), box.x + box.width);
+      const down = y - Math.min(Math.max(y, box.y), box.y + box.height);
+      expect(Math.hypot(across, down)).toBeGreaterThan(radius);
+    }
   });
 }
 

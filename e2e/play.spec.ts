@@ -97,7 +97,7 @@ test('a run of 5 boards: hints run out, a new table top for each, and a medal', 
     if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
   }
   // a board opened from the address earns nothing, and can't be a best
-  await expect(page.locator('.run-best')).toHaveCount(0);
+  await expect(page.locator('.best-sticker')).toHaveCount(0);
   await page.getByRole('button', {name: 'Home', exact: true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', {name: 'Level 1'})).toBeVisible();

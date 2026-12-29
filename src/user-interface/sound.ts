@@ -219,7 +219,7 @@ export const sounds = {
     papers.forEach((at) => paperSlide(at));
     pencils.forEach((at) => { for (let k = 0; k < 6; k++) { knock(at + 0.07 * k + 0.008 * k * k, 900, 0.09 - k * 0.01, 0.03, 0.5); } });
   },
-  /** An ink stamp landing: CLEAN! or NEW BEST! */
+  /** The CLEAN! stamp or the NEW BEST! sticker landing. */
   stamp: stampThump,
   /** A lost fruit. */
   squish: squishFruit,

@@ -1,0 +1,28 @@
+/* In the bottom corner of the paper, beside the button, where it covers nothing. */
+.best-sticker {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 88px;
+  overflow: visible;
+  rotate: 12deg;
+  filter: drop-shadow(0 2px 2px rgb(50 35 20 / 0.4));
+  /* after the medal. The sound plays as this ends */
+  animation: best-sticker-in 0.25s 0.9s ease-in backwards;
+}
+
+.best-sticker-edge { fill: #fff; stroke: #fff; stroke-width: 13; stroke-linejoin: round; }
+.best-sticker-face { fill: #c03325; stroke: #c03325; stroke-width: 3; stroke-linejoin: round; }
+.best-sticker-ring { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.7; }
+.best-sticker text { fill: #fff; font: 900 18px/1 var(--font-ui); text-anchor: middle; }
+
+@keyframes best-sticker-in { from { scale: 2.2; rotate: -8deg; opacity: 0; } }
+
+/* a narrow phone, where there is less room beside the button */
+@media (max-width: 380px) { .best-sticker { right: 8px; width: 66px; } }
+
+/* a phone on its side */
+@media (max-height: 430px) { .best-sticker { bottom: 8px; width: 76px; } }
+
+/* not none: the thump waits for it to end */
+@media (prefers-reduced-motion: reduce) { .best-sticker { animation-duration: 1ms; } }
