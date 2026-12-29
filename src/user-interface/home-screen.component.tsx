@@ -162,6 +162,7 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
       ) : run && (asking ? (
         <EndRunPanel
           key='ask' board={isCleared(run) ? run.board + 1 : run.board} cleared={run.results.length} onCancel={() => setAsking(false)}
+          onKeepPlaying={onResume}
           onConfirm={() => {
             setAsking(false);
             // with no board cleared there is nothing to show

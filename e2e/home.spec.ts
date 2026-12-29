@@ -89,16 +89,21 @@ test('a new player: title, home with one tier open, and a run that waits for the
   await expect(page.locator('.tile--placed')).toHaveCount(1);
   expect(await middle(page, '[data-tile="2"]')).toEqual(at);
   expect(await page.locator('.app').getAttribute('data-table')).toBe(table);
-  // ending it from the pause panel asks first, and saying no goes back there
+  // ending it from the pause panel asks first, Escape goes back there, and Keep playing goes on with the board
   await press(page, 'Pause');
   await press(page, 'End run');
   await expect(page.getByRole('dialog', {name: 'End this run?'})).toContainText('earns no XP');
   await page.waitForTimeout(450);
   await page.screenshot({path: 'test-results/end-run.png'});
-  await press(page, 'Keep playing');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', {name: 'Paused'})).toBeVisible();
   await press(page, 'End run');
+  await press(page, 'Keep playing');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.tile--placed')).toHaveCount(1);
+  await press(page, 'Pause');
   await press(page, 'End run');
+  await press(page, 'End it');
   // home, with nothing to answer
   await expect(page.locator('.screen--home')).toBeVisible();
   await page.waitForTimeout(1500);
@@ -212,10 +217,14 @@ test('ending a waiting run from home asks first, then pays', async ({page}) => {
   await press(page, 'Play');
   await press(page, 'End run');
   await expect(page.getByRole('dialog')).toContainText('collect the XP from the board');
-  await press(page, 'Keep playing');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', {name: 'Run in progress'})).toBeVisible();
   await press(page, 'End run');
+  await press(page, 'Keep playing'); // straight to the board
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await press(page, 'Pause');
   await press(page, 'End run');
+  await press(page, 'End it');
   await press(page, 'Collect XP');
   await expect.poll(async () => (await saved(page, 'profile')).xp).toBe(7);
   expect(await saved(page, 'run')).toBeNull();
@@ -229,7 +238,7 @@ test('an address with a board in it leaves the saved run alone', async ({page}) 
   await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
   await press(page, 'Pause');
   await press(page, 'End run');
-  await press(page, 'End run');
+  await press(page, 'End it');
   await expect(page.getByRole('dialog', {name: 'Run in progress'})).toContainText('Board 2 of 5');
   expect(await saved(page, 'run')).toEqual(before);
 });

@@ -486,17 +486,49 @@ for (const [name, width, height] of SCREENS) {
   });
 }
 
+for (const [name, width, height] of [
+  ['desktop', 1280, 800], ['phone', 390, 844], ['tiny-phone', 320, 568], ['sideways', 844, 390],
+] as const) {
+  test(`a double tap on End run can't end it: ${name}`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    await open(page);
+    await page.getByRole('button', {name: 'Pause'}).click();
+    await page.waitForTimeout(450); // the panel has landed
+    const first = (await page.getByRole('button', {name: 'End run'}).boundingBox())!;
+    await page.getByRole('button', {name: 'End run'}).click();
+    await page.waitForTimeout(450);
+    await page.screenshot({path: `test-results/end-run-${name}.png`});
+    const second = (await page.getByRole('button', {name: 'End it'}).boundingBox())!;
+    const keep = (await page.getByRole('button', {name: 'Keep playing'}).boundingBox())!;
+    expect(Math.abs(second.y - keep.y)).toBeLessThan(5); // in one row
+    expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+  });
+}
+
+test('Keep playing, asked from a scorecard, deals the next board', async ({page}) => {
+  await open(page);
+  await solve(page, startRun(0, SEED));
+  await totalOnPanel(page);
+  await page.getByRole('button', {name: 'Finish'}).click();
+  await page.getByRole('button', {name: 'Keep playing'}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await expect(page.locator('.tile--placed')).toHaveCount(0);
+});
+
 test('a run can stop early, without a medal', async ({page}) => {
   await open(page);
   await solve(page, startRun(0, SEED));
   const total = await totalOnPanel(page);
-  // asked first, and saying no goes back to the score, already counted up
+  // asked first, and Escape goes back to the score, already counted up
   await page.getByRole('button', {name: 'Finish'}).click();
-  await page.getByRole('button', {name: 'Keep playing'}).click();
+  await page.waitForTimeout(450);
+  await page.screenshot({path: 'test-results/end-run-xp.png'});
+  await page.keyboard.press('Escape');
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 300});
   await expect(page.locator('.score-total dd')).toHaveText(pointsText(total));
   await page.getByRole('button', {name: 'Finish'}).click();
-  await page.getByRole('button', {name: 'End run'}).click();
+  await page.getByRole('button', {name: 'End it'}).click();
   const panel = page.getByRole('dialog', {name: 'Run finished'});
   await expect(panel).toContainText('to earn a medal');
   await expect(page.locator('.run-total dd')).toHaveText(pointsText(total));

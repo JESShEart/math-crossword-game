@@ -86,6 +86,11 @@
   .clipboard-backdrop, .clipboard { animation: none; }
 }
 
+/* the narrowest phones: room for two buttons side by side */
+@media (max-width: 340px) {
+  .clipboard-paper { padding-inline: 16px; }
+}
+
 /* a phone on its side */
 @media (max-height: 430px) {
   .clipboard { padding: 26px 14px 10px; }

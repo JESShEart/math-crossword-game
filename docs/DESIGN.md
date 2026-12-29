@@ -77,7 +77,7 @@ There is one mode. Every board belongs to a run of up to 5, and a single board i
 - The next run starts again at 100 for each clean equation.
 - If runs feel too easy, try more blanks on later boards next.
 - The run is saved as it's played, including the board in play, so closing the page is how to leave it for later. The next visit's home opens with a question that has to be answered: Resume, or End run. So there is never more than one run, and none is replaced by accident.
-- **Ending a run early always asks first**, wherever it's done: End run on the pause panel or on that question, or Finish on a scorecard. Then home shows the run panel, to collect the XP. The pause panel has no plain "Home", since that only led straight to being asked about the run.
+- **Ending a run early always asks first**, wherever it's done: End run on the pause panel or on that question, or Finish on a scorecard. Then home shows the run panel, to collect the XP. In that question Keep playing is the main button and goes straight on with the run (from a scorecard, to the next board), while Escape goes back to the panel that asked. The button that ends it is a short "End it", so the two fit in a row and it isn't where End run was: a double tap can't end a run. The pause panel has no plain "Home", since that only led straight to being asked about the run.
 - Resume goes straight back to the board, with no pause panel, since the player has just pressed a button. A run closed on a scorecard resumes at the next board.
 
 ## The mystery tile

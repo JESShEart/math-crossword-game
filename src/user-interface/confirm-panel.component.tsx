@@ -7,20 +7,27 @@ interface IProps {
   /** The button that goes ahead. */
   readonly confirm: string;
   readonly onConfirm: () => void;
+  /** Closes the question, going back to whatever asked it. */
   readonly onCancel: () => void;
+  /** What Keep playing does, where the game isn't right behind the question. Defaults to onCancel. */
+  readonly onKeepPlaying?: () => void;
+  /** Makes Keep playing the main button, for something the player shouldn't be nudged into. */
+  readonly discouraged?: boolean;
   readonly picture: ReactNode;
   readonly children: ReactNode;
 }
 
 /** Asks before doing something. Focus starts on the way out, so a stray Enter changes nothing. */
-export default function ConfirmPanel({title, confirm, onConfirm, onCancel, picture, children}: IProps) {
+export default function ConfirmPanel({
+  title, confirm, onConfirm, onCancel, onKeepPlaying = onCancel, discouraged, picture, children,
+}: IProps) {
   return (
     <Clipboard
       title={title} label={title} onClose={onCancel} picture={picture}
       buttons={
         <>
-          <GameButton variant='plain' onClick={onCancel}>Keep playing</GameButton>
-          <GameButton variant='primary' onClick={onConfirm}>{confirm}</GameButton>
+          <GameButton variant={discouraged ? 'primary' : 'plain'} onClick={onKeepPlaying}>Keep playing</GameButton>
+          <GameButton variant={discouraged ? 'plain' : 'primary'} onClick={onConfirm}>{confirm}</GameButton>
         </>
       }
     >

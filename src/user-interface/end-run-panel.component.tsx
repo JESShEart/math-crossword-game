@@ -8,14 +8,21 @@ interface IProps {
   /** How many boards have been cleared. */
   readonly cleared: number;
   readonly onConfirm: () => void;
+  /** Goes back to the panel that asked. */
   readonly onCancel: () => void;
+  /** Goes straight on with the run. */
+  readonly onKeepPlaying: () => void;
 }
 
-/** Asks before ending a run early. */
-export default function EndRunPanel({board, cleared, onConfirm, onCancel}: IProps) {
+/**
+ * Asks before ending a run early. The label that ends it is short so the buttons fit in one row:
+ * on two, a double tap on End run would land on it.
+ */
+export default function EndRunPanel({board, cleared, onConfirm, onCancel, onKeepPlaying}: IProps) {
   return (
     <ConfirmPanel
-      title='End this run?' confirm='End run' onConfirm={onConfirm} onCancel={onCancel}
+      title='End this run?' confirm='End it' discouraged
+      onConfirm={onConfirm} onCancel={onCancel} onKeepPlaying={onKeepPlaying}
       picture={<div className='run-mark-large'><RunMark board={board}/></div>}
     >
       <p>
