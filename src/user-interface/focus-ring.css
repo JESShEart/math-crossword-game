@@ -27,7 +27,8 @@
 
 /*
  * :where keeps this at the specificity of a lone :focus-visible, so a screen's tokens win.
- * Focus the game moves on its own shows the ring only if the player last used the keyboard (lastInput.ts).
+ * When to show it is left to the browser. Don't pass focusVisible to focus(): false keeps the ring off even
+ * once the player uses the keyboard.
  */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);

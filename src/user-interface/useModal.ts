@@ -1,5 +1,4 @@
 import {RefObject, useEffect, useRef} from 'react';
-import {usingKeyboard} from './lastInput';
 
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -52,7 +51,7 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
     const restoreInert = inertAllBut(dialog);
 
     const target = (initialFocus && dialog.querySelector<HTMLElement>(initialFocus)) || dialog.querySelector<HTMLElement>(FOCUSABLE);
-    target?.focus({preventScroll: true, focusVisible: usingKeyboard()});
+    target?.focus({preventScroll: true});
 
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable) { closeRef.current?.(); } };
     const onFocusIn = (e: FocusEvent) => {

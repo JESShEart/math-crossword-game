@@ -55,7 +55,7 @@ export default function TitleScreen({onPlay}: {onPlay: () => void}) {
   const [{numbers, fruits}] = useState(mixUp);
   const playRef = useRef<HTMLButtonElement>(null);
   // so Enter plays. The ring stays off until the keyboard is used, as with all focus the game moves itself
-  useEffect(() => { playRef.current?.focus({focusVisible: false}); }, []);
+  useEffect(() => { playRef.current?.focus(); }, []);
   return (
     <main className='title-screen'>
       <div className='title-table'>
