@@ -622,7 +622,8 @@ export default function Game({
       )}
       {asking === 'end' && (
         <EndRunPanel
-          board={board} cleared={solved ? board + 1 : board} onConfirm={onEnd} onCancel={() => setAsking(undefined)}
+          board={board} cleared={solved ? board + 1 : board} points={earlier + (final?.score.total ?? 0)}
+          onConfirm={onEnd} onCancel={() => setAsking(undefined)}
           onKeepPlaying={() => {
             // asked from the scorecard, going on means the next board
             if (solved) { onNext(); } else {

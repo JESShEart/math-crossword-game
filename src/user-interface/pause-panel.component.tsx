@@ -1,9 +1,8 @@
-import {RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import {clockText} from './clock';
 import GameButton from './game-button.component';
 import LcdClock from './lcd-clock.component';
-import {pointsText} from './points';
+import RunProgress from './run-progress.component';
 
 interface IProps {
   readonly seconds: number;
@@ -19,7 +18,7 @@ export default function PausePanel({seconds, board, earlier, onResume, onEnd}: I
   return (
     <Clipboard
       title='Paused' label='Paused' onClose={onResume} picture={<LcdClock seconds={seconds} rushing={false}/>}
-      subtitle={earlier > 0 && <>Board {board + 1} of {RUN_BOARDS.length} · Run so far: <b>{pointsText(earlier)}</b></>}
+      subtitle={<RunProgress board={board} points={earlier}/>}
       buttons={
         <>
           <GameButton variant='plain' onClick={onEnd}>End run</GameButton>

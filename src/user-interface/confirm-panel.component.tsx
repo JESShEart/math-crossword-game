@@ -4,6 +4,8 @@ import GameButton from './game-button.component';
 
 interface IProps {
   readonly title: string;
+  /** A line under the title. */
+  readonly subtitle?: ReactNode;
   /** The button that goes ahead. */
   readonly confirm: string;
   readonly onConfirm: () => void;
@@ -19,11 +21,11 @@ interface IProps {
 
 /** Asks before doing something. Focus starts on the primary button, which is the way out if it's discouraged. */
 export default function ConfirmPanel({
-  title, confirm, onConfirm, onCancel, onKeepPlaying = onCancel, discouraged, picture, children,
+  title, subtitle, confirm, onConfirm, onCancel, onKeepPlaying = onCancel, discouraged, picture, children,
 }: IProps) {
   return (
     <Clipboard
-      title={title} label={title} onClose={onCancel} picture={picture}
+      title={title} subtitle={subtitle} label={title} onClose={onCancel} picture={picture}
       buttons={
         <>
           <GameButton variant={discouraged ? 'primary' : 'plain'} onClick={onKeepPlaying}>Keep playing</GameButton>

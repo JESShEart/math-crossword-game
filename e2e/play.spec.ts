@@ -64,9 +64,9 @@ async function checkPausedScore(page: Page, board: number, sum: number) {
   await page.getByRole('button', {name: 'Pause', exact: true}).click();
   const panel = page.getByRole('dialog', {name: 'Paused'});
   await expect(panel).toBeVisible();
-  const line = panel.getByText('Run so far');
+  const line = panel.locator('.clipboard-subtitle');
   if (sum === 0) {
-    await expect(line).toHaveCount(0);
+    await expect(line).toHaveText('Board 1 of 5');
   } else {
     await expect(line).toHaveText(`Board ${board + 1} of 5 · Run so far: ${pointsText(sum)}`);
     const before = page.viewportSize()!;
@@ -98,6 +98,13 @@ test('a run of 5 boards: hints run out, a new table top for each, and a medal', 
     await solve(page, run);
     sum += await totalOnPanel(page);
     if (k > 0 && k < 4) { await expect(page.locator('.score-so-far')).toHaveText(`Run so far: ${pointsText(sum)}`); }
+    if (k === 1) { // asked from a scorecard, the question counts the board just cleared
+      await page.getByRole('button', {name: 'Finish'}).click();
+      await expect(page.getByRole('dialog', {name: 'End this run?'}).locator('.clipboard-subtitle'))
+        .toHaveText(`Board 2 of 5 · Run so far: ${pointsText(sum)}`);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true');
+    }
     await page.waitForTimeout(800); // the stamp has landed
     await page.screenshot({path: `test-results/run-board-${k + 1}.png`});
     expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(448);

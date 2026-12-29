@@ -226,11 +226,27 @@ for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as cons
   });
 }
 
+/** Every panel about a run in play says where it has got to in the same words, and still fits. */
+async function expectProgress(page: Page, name: string, picture: string) {
+  await expect(page.getByRole('dialog', {name}).locator('.clipboard-subtitle')).toHaveText('Board 2 of 5 · Run so far: 1,000');
+  const before = page.viewportSize()!;
+  for (const [screen, width, height] of SIZES) {
+    await page.setViewportSize({width, height});
+    await page.waitForTimeout(500);
+    await page.screenshot({path: `test-results/${picture}-${screen}.png`});
+    const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
+    if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
+  }
+  await page.setViewportSize(before);
+}
+
 test('ending a waiting run from home asks first, then pays', async ({page}) => {
   await visit(page, {run: nextBoard(clearBoard(startRun(0, 7), SCORE))});
   await press(page, 'Play');
+  await expectProgress(page, 'Run in progress', 'resume-run');
   await press(page, 'End run');
   await expect(page.getByRole('dialog')).toContainText('collect the XP from the board');
+  await expectProgress(page, 'End this run?', 'end-run-score');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', {name: 'Run in progress'})).toBeVisible();
   await press(page, 'End run');

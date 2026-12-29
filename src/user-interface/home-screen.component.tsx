@@ -1,6 +1,6 @@
 import {CSSProperties, useEffect, useState} from 'react';
 import {IProfile, isNewBest, levelAt, levelCost, levelStart, openTiers} from '../engine/profile';
-import {IRun, isCleared, isLastBoard} from '../engine/run';
+import {IRun, isCleared, isLastBoard, runTotal} from '../engine/run';
 import {TIERS} from '../engine/tuning';
 import {useRolling} from './clock';
 import {MathNote, Pen, Pencil} from './desk.component';
@@ -161,8 +161,8 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
         />
       ) : run && (asking ? (
         <EndRunPanel
-          key='ask' board={isCleared(run) ? run.board + 1 : run.board} cleared={run.results.length} onCancel={() => setAsking(false)}
-          onKeepPlaying={onResume}
+          key='ask' board={isCleared(run) ? run.board + 1 : run.board} cleared={run.results.length}
+          points={runTotal(run.results)} onCancel={() => setAsking(false)} onKeepPlaying={onResume}
           onConfirm={() => {
             setAsking(false);
             // with no board cleared there is nothing to show
