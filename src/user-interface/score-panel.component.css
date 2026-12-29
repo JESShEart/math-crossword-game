@@ -1,5 +1,7 @@
 /* A ruled scorecard. */
-.score-card { position: relative; }
+/* Starts under the heading, so its first line is in the same place on every board. Spare paper goes above the buttons. */
+.clipboard-body:has(.score-card) { justify-content: flex-start; }
+.score-card { position: relative; margin-top: 4px; }
 .score-lines { margin: 0 0 13px; }
 
 .score-line, .score-total { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
