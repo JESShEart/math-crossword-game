@@ -47,7 +47,7 @@ export default function Clipboard({
   title, subtitle, label, onClose, onPointerDown, picture, sticker, buttons, children,
 }: IProps) {
   const ref = useRef<HTMLDivElement>(null);
-  useModal(ref, {onClose, initialFocus: '.clipboard-buttons .game-button--primary', quiet: true});
+  useModal(ref, {onClose, initialFocus: '.clipboard-buttons .game-button--primary'});
   useEffect(() => {
     // leaving the page pauses the game, and that should be silent
     if (!document.hidden) { sounds.paper(); }

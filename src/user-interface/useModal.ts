@@ -1,4 +1,5 @@
 import {RefObject, useEffect, useRef} from 'react';
+import {usingKeyboard} from './lastInput';
 
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -20,8 +21,6 @@ interface IModalOptions {
   onClose?: () => void;
   /** A selector for where focus goes when it opens. Defaults to the first thing in it that takes focus. */
   initialFocus?: string;
-  /** Moves focus in without showing the ring (focusVisible: false), for a dialog the game opens on its own. */
-  quiet?: boolean;
   /**
    * Where focus goes when it closes, such as the button that opened it. Defaults to
    * whatever had focus before, but Safari doesn't focus a button you click, so pass it.
@@ -36,7 +35,7 @@ interface IModalOptions {
  * - if it can be closed, Escape closes it, and so does keyboard focus landing
  *   outside it (a click elsewhere doesn't).
  */
-export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFocus, quiet = false, returnFocus}: IModalOptions = {}) {
+export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFocus, returnFocus}: IModalOptions = {}) {
   // read the latest without reopening the dialog when the parent passes a new function
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; });
@@ -53,9 +52,7 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
     const restoreInert = inertAllBut(dialog);
 
     const target = (initialFocus && dialog.querySelector<HTMLElement>(initialFocus)) || dialog.querySelector<HTMLElement>(FOCUSABLE);
-    // focusVisible: false keeps the ring off for focus the game moves on its own, until the player uses the keyboard;
-    // otherwise the browser decides, as it does for any focus
-    target?.focus(quiet ? {preventScroll: true, focusVisible: false} : {preventScroll: true});
+    target?.focus({preventScroll: true, focusVisible: usingKeyboard()});
 
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable) { closeRef.current?.(); } };
     const onFocusIn = (e: FocusEvent) => {

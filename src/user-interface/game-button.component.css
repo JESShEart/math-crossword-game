@@ -3,8 +3,10 @@
   --face: #3a8582;
   --base: #245c5a;
   --ink-on: #fff;
-  /* how far it stands off the table, and its border: the focus ring goes round both */
-  --lip: 4px;
+  /* how far it stands off the table, and how much of that shows: less when it's pressed */
+  --height: 4px;
+  --lip: var(--height);
+  /* its border. The focus ring goes round this and the lip */
   --edge: 0px;
   position: relative;
   display: inline-flex;
@@ -31,7 +33,8 @@
 .game-button:active:not(:disabled),
 .game-button[aria-pressed='true'] {
   --lip: 1px;
-  transform: translateY(3px);
+  /* down by as much as the lip loses, so its foot stays where it is */
+  transform: translateY(calc(var(--height) - var(--lip)));
 }
 
 /* A paler block rather than see-through, so it keeps its place on any table top. */
@@ -59,9 +62,8 @@
   border-radius: 50%;
 }
 
-.game-button--small { --lip: 3px; min-height: 30px; padding: 0 10px; font-size: 13px; }
-.game-button--small:active:not(:disabled), .game-button--small[aria-pressed='true'] { --lip: 0px; transform: translateY(2px); }
+.game-button--small { --height: 3px; min-height: 30px; padding: 0 10px; font-size: 13px; }
 
-.game-button--large { --lip: 6px; min-height: 60px; padding: 0 44px; border-radius: 15px; font-size: 24px; }
+.game-button--large { --height: 6px; min-height: 60px; padding: 0 44px; border-radius: 15px; font-size: 24px; }
 
 .game-button svg { width: 20px; height: 20px; }

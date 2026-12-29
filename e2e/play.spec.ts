@@ -250,10 +250,13 @@ test('closing a panel puts focus back on the button that opened it', async ({pag
   const hint = page.getByRole('button', {name: /^Hint/});
   for (const [opener, cancel] of [[pause, 'Resume'], [hint, 'Keep playing']] as const) {
     await opener.click();
+    await expect(page.locator('.clipboard :focus')).toHaveCount(1);
+    await expect(page.locator(':focus-visible')).toHaveCount(0); // no ring for the mouse
     await page.getByRole('button', {name: cancel}).click();
     await expect(opener).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('.clipboard :focus-visible')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
@@ -612,6 +615,7 @@ test('a run can stop early, without a medal', async ({page}) => {
   const total = await totalOnPanel(page);
   // asked first, and Escape goes back to the score, already counted up
   await expect(page.getByRole('button', {name: 'Next board'})).toBeFocused();
+  await expect(page.locator(':focus-visible')).toHaveCount(0); // it opened by itself, for a player using the mouse
   // Enter held down opens the question, but doesn't answer it
   await page.getByRole('button', {name: 'Finish'}).focus();
   await page.keyboard.down('Enter');
