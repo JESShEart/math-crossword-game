@@ -309,9 +309,11 @@ export default function Game({
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const pointer = pointerSpot(e);
-    const home = homeOf(tile);
+    // one carried by keyboard is taken from where it's held, which is already a little raised
+    const taken = keys && carried?.tile === tile;
+    const home = taken ? carriedAt(keys.spot) : homeOf(tile);
     // under a finger, hold the tile higher so it can be seen
-    const raise = e.pointerType === 'mouse' ? 0 : layout.cell * 0.75;
+    const raise = e.pointerType === 'mouse' ? 0 : layout.cell * (0.75 - (taken ? CARRY_RAISE : 0));
     const grip = {x: home.x - pointer.x, y: home.y - pointer.y - raise};
     setDrag({tile, pointerId: e.pointerId, grip, at: {x: pointer.x + grip.x, y: pointer.y + grip.y}, tilt: 0});
     sounds.lift();

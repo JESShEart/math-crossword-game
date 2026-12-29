@@ -242,6 +242,33 @@ test('a tile can be carried by keyboard', async ({page}) => {
   await expect(cursor).toHaveCount(0);
 });
 
+test('the mouse can take over a tile carried by keyboard', async ({page}) => {
+  await open(page);
+  const tile = '[data-tile="0"]';
+  const carry = async (...keys: string[]) => {
+    for (const key of keys) { await page.keyboard.press(key); }
+    await page.waitForTimeout(320);
+    const at = await middle(page, tile);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.waitForTimeout(320);
+    const now = await middle(page, tile);
+    expect(Math.hypot(now.x - at.x, now.y - at.y)).toBeLessThan(2); // it stays where it was held
+  };
+  // let go at once, it lands on the square it was held over
+  await carry('ArrowRight', 'Space', 'ArrowRight');
+  await page.mouse.up();
+  await expectOnBlank(page, 0, 5);
+  // or it's dragged on from there
+  await page.keyboard.press('Escape'); // pauses, since nothing is held
+  await page.keyboard.press('Escape');
+  await carry('ArrowRight', 'ArrowUp', 'Space', 'ArrowRight');
+  const to = await middle(page, '[data-blank="0"]');
+  await page.mouse.move(to.x, to.y, {steps: 4});
+  await page.mouse.up();
+  await expectOnBlank(page, 0, 0);
+});
+
 test('while dragging, every square a tile can go on is marked', async ({page}) => {
   await open(page);
   await dragToBlank(page, 1, 1);
