@@ -163,10 +163,13 @@
 .book-wrong { color: #6d5a48; }
 .book-wrong > div { position: relative; padding: 0 7px; }
 /* behind the numbers, so they can still be read */
-.book-wrong svg { position: absolute; inset: -3px 0; width: 100%; height: calc(100% + 6px); }
-.book-wrong path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; opacity: 0.6; vector-effect: non-scaling-stroke; }
+.book-wrong > div svg { position: absolute; inset: -3px 0; width: 100%; height: calc(100% + 6px); }
+.book-wrong > div path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; opacity: 0.6; vector-effect: non-scaling-stroke; }
 .book-wrong span { position: relative; }
-.book-wrong b { padding: 3px 8px; border-radius: 5px; background: var(--red); color: #fff; font-size: 13px; }
+.book-end { width: 26px; height: 26px; overflow: visible; }
+/* beside the answer, which stays centered under its step */
+.book-right { position: relative; }
+.book-right .book-end { position: absolute; right: calc(50% + 19px); bottom: 0; }
 
 .book-power { display: flex; align-items: center; gap: 16px; text-align: left; }
 .book-shape { flex: none; width: 60px; height: 60px; }
