@@ -195,6 +195,11 @@ export const sounds = {
     knock(0, 340, 0.55, 0.11);
     knock(0.055, 420, 0.13, 0.05);
   },
+  /** A tile on the title screen dropping back onto the board, then its small bounce. */
+  settle: () => {
+    knock(0, 390, 0.45, 0.1);
+    knock(0.13, 470, 0.14, 0.05);
+  },
   rack: () => knock(0, 520, 0.28, 0.07),
   /** One tile dealt onto the rack. */
   deal: () => knock(0.12, 500 + Math.random() * 90, 0.2, 0.06),

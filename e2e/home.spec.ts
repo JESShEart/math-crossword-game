@@ -63,6 +63,37 @@ test('a fruit on the title is squashed when pressed, and another takes its place
   await expect(fruit).not.toHaveAttribute('data-fruit', before);
 });
 
+test('a loose tile on the title hops when pressed, higher if pressed again in mid-air, and settles', async ({page}) => {
+  await page.goto('/');
+  await page.waitForTimeout(1200); // everything has landed
+  for (const tile of await page.locator('.title-tile').all()) {
+    const face = tile.locator('.tile-face');
+    const top = async () => (await face.boundingBox())!.y;
+    const before = await top();
+    const peak = (presses: number) => tile.evaluate(async (el, times) => {
+      const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+      const press = () => el.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+      for (let k = 1; k < times; k++) { press(); await wait(80); }
+      press();
+      const hop = el.firstElementChild!.getAnimations().at(-1)!;
+      hop.pause();
+      hop.currentTime = 124;
+      const y = el.firstElementChild!.getBoundingClientRect().y;
+      hop.play();
+      return y;
+    }, presses);
+    const once = await peak(1);
+    expect(once).toBeLessThan(before - 10);
+    await page.waitForTimeout(600);
+    expect(await top()).toBeCloseTo(before, 0);
+    expect(await peak(4)).toBeLessThan(once - 10);
+    await page.waitForTimeout(600);
+    expect(await top()).toBeCloseTo(before, 0);
+    await tile.click(); // nothing is in the way of a real press
+    expect(await face.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+  }
+});
+
 test('a new player: title, home with one tier open, and a run that waits for them', async ({page}) => {
   test.setTimeout(30_000);
   const errors: string[] = [];

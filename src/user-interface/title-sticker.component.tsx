@@ -1,9 +1,13 @@
 import {CSSProperties, useEffect, useState} from 'react';
 import {Fruit} from '../engine/tuning';
-import {anotherFruit, SQUASH_MS, SQUASHED_MS} from './fruit';
+import {anotherFruit} from './fruit';
 import {reducedMotion} from './motion';
 import {sounds} from './sound';
 import StickerPicture from './sticker-picture.component';
+
+/** When it's squashed flat, and when it's all over. Both match title-screen.component.css. */
+const SQUASH_MS = 90;
+const SQUASHED_MS = 650;
 
 interface IProps {
   readonly first: Fruit;
@@ -42,7 +46,7 @@ export default function TitleSticker({first, x, y, size, lean, turn}: IProps) {
     <svg
       // a new one each time, so it's slapped on too
       key={count} className={`title-sticker ${count ? 'title-sticker--next' : ''} ${lost ? 'sticker--lost' : ''}`}
-      data-fruit={fruit} viewBox='0 0 100 100' aria-hidden onClick={squash}
+      data-fruit={fruit} viewBox='0 0 100 100' aria-hidden onPointerDown={squash}
       style={{
         left: `${x}%`, top: `${y}%`, width: `${size}em`, height: `${size}em`, '--lean': `${lean}deg`, '--turn': turn,
       } as CSSProperties}

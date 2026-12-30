@@ -7,9 +7,8 @@ export const FRUIT_NAME: Record<Fruit, string> = {cherries: 'Cherries', orange: 
 /** What it's worth, as "+100 points". */
 export const fruitWorth = (fruit: Fruit) => `+${FRUIT_POINTS[fruit]} points`;
 
-/** When the fruit is squashed flat, after it swells, and when it's all over. Both match sticker-picture.component.css. */
+/** When a fruit on the board is squashed flat, after it swells. It matches sticker-picture.component.css. */
 export const SQUASH_MS = 480;
-export const SQUASHED_MS = 1200;
 
 const FRUITS = Object.keys(FRUIT_POINTS) as Fruit[];
 

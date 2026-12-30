@@ -50,7 +50,8 @@
 
 .title-tile { position: absolute; width: 0.84em; height: 0.84em; rotate: var(--lean); translate: -50% -50%; }
 .title-tile .tile-face { font-size: 0.45em; animation: title-drop 0.4s calc(0.3s + var(--turn) * 0.09s) cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
-.title-tile { pointer-events: none; }
+/* pressed over and over, for fun, so a phone mustn't take it for a double tap to zoom */
+.title-tile, .title-sticker { cursor: pointer; touch-action: manipulation; }
 /* Slapped on once the tiles are down. */
 .title-sticker {
   position: absolute;
@@ -61,6 +62,23 @@
 }
 .title-sticker--next { animation-delay: 0s; }
 .title-sticker.sticker--lost { z-index: 1; }
+/* Much quicker than in play, where it swells first to be noticed: here it answers a press. */
+.title-sticker.sticker--lost .sticker-fruit { animation: title-squash 0.65s forwards; }
+.title-sticker.sticker--lost .sticker-splat { animation: title-splat 0.65s both; }
+@keyframes title-squash {
+  0% { transform: none; animation-timing-function: ease-out; }
+  6% { transform: scale(1.15, 1.25); animation-timing-function: ease-in; }
+  14% { transform: scale(2.3, 0.45); opacity: 1; }
+  55% { transform: scale(2.2, 0.5); opacity: 1; }
+  85%, 100% { transform: scale(2.3, 0.4); opacity: 0; }
+}
+@keyframes title-splat {
+  0%, 12% { transform: scale(0.3); opacity: 0; }
+  13% { transform: scale(0.6); opacity: 1; animation-timing-function: ease-out; }
+  28% { transform: scale(1.9); }
+  60% { transform: scale(1.9); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
 @keyframes title-slap {
   from { scale: 2.3; opacity: 0; }
   60% { scale: 0.88; opacity: 1; }

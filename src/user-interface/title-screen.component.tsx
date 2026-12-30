@@ -1,4 +1,4 @@
-import {CSSProperties, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {VERSION} from '../build';
 import {GAME_NAME} from '../name';
 import AboutPanel from './about-panel.component';
@@ -6,6 +6,7 @@ import {anotherFruit} from './fruit';
 import GameButton from './game-button.component';
 import './title-screen.component.css';
 import TitleSticker from './title-sticker.component';
+import TitleTile from './title-tile.component';
 
 /**
  * The name as a crossword: CROSS and MY across, and MATH down from the M they share. A dot is a
@@ -61,14 +62,7 @@ export default function TitleScreen({onPlay}: {onPlay: () => void}) {
       <div className='title-table'>
         <h1 className='title-board' aria-label={GAME_NAME}>
           {ROWS.flatMap((row, i) => [...row].map((mark, j) => <Square key={`${i} ${j}`} mark={mark}/>))}
-          {LOOSE.map(({x, y, lean}, k) => (
-            <span
-              key={x} className='title-tile' aria-hidden
-              style={{left: `${x}%`, top: `${y}%`, '--lean': `${lean}deg`, '--turn': k} as CSSProperties}
-            >
-              <span className='tile-face'>{numbers[k]}</span>
-            </span>
-          ))}
+          {LOOSE.map(({x, y, lean}, k) => <TitleTile key={x} number={numbers[k]} x={x} y={y} lean={lean} turn={k}/>)}
           {STICKERS.map((spot, k) => <TitleSticker key={spot.x} first={fruits[k]} turn={k} {...spot}/>)}
         </h1>
         <GameButton ref={playRef} variant='primary' size='large' onClick={onPlay}>Play</GameButton>
