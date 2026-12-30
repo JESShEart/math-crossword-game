@@ -1,0 +1,59 @@
+/* The developer tools, in a corner over the table. Plain and dark, so they're never taken for part of the game. */
+.dev {
+  position: absolute;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: calc(8px + env(safe-area-inset-left));
+  /* over the table, and under any clipboard */
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  /* only its buttons and panel can be pressed, not the gaps */
+  pointer-events: none;
+}
+.dev > * { pointer-events: auto; }
+/* a phone on its side has the board on the left, so the free corner is on the right */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dev { right: calc(8px + env(safe-area-inset-right)); left: auto; align-items: flex-end; }
+}
+
+.dev-panel {
+  display: grid;
+  gap: 8px;
+  width: 330px;
+  max-width: 100%;
+  max-height: calc(100dvh - 60px);
+  padding: 10px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: rgb(32 36 42 / 0.94);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  color: #aeb7c2;
+  font-size: 12px;
+}
+
+.dev-row { display: grid; grid-template-columns: 70px 1fr; align-items: baseline; }
+.dev-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* flat, unlike the game's own buttons */
+.dev .game-button {
+  --face: #434b56;
+  --ink-on: #fff;
+  --height: 0px;
+  --focus-ring-color: #ffd54a;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 1px;
+  background: var(--face);
+  box-shadow: none;
+  transform: none;
+}
+.dev-panel .game-button { min-height: 26px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.dev .game-button:disabled { --ink-on: #8b95a1; --face: #2f353d; }
+/* the one in play: pale, and ringed */
+.dev .game-button[aria-pressed='true'] { --face: #fff; --ink-on: #20242a; box-shadow: inset 0 0 0 2px #20242a, 0 0 0 1px #fff; }
+
+.dev .dev-toggle { --face: #20242a; width: 32px; min-height: 32px; opacity: 0.55; }
+.dev .dev-toggle:is(:hover, :focus-visible, [aria-expanded='true']) { opacity: 1; }
+.dev-toggle svg { width: 17px; height: 17px; }

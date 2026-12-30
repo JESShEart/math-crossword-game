@@ -71,17 +71,6 @@ body {
 /* On its side, the board may run under the home bar: only the wooden frame is there. */
 @media (max-height: 500px) and (orientation: landscape) { .app { padding-bottom: 0; } }
 
-.dev-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px;
-  background: rgb(80 50 20 / 0.14);
-  font-size: 13px;
-}
-
 @keyframes shake {
   20% { translate: -7% 0; }
   40% { translate: 6% 0; }

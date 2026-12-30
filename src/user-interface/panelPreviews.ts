@@ -1,4 +1,4 @@
-/** The panels the developer bar can show with made-up scores. */
+/** The panels the developer tools can show with made-up scores. */
 export interface IPreview {
   readonly name: string;
   /** How many of each board's 8 equations were clean, first board to last. */

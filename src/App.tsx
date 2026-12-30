@@ -8,7 +8,7 @@ import {clearBoard, isCleared, nextBoard, runTotal, startRun} from './engine/run
 import {RUN_BOARDS, TIERS} from './engine/tuning';
 import {TUTORIAL_FRUITS, TUTORIAL_PUZZLE} from './engine/tutorial';
 import {IProgress, ISession, Lesson, loadLearned, loadProfile, loadRun, saveLearned, saveProfile, saveRun} from './save';
-import DevBar from './user-interface/dev-bar.component';
+import DevPanel from './user-interface/dev-panel.component';
 import Game from './user-interface/game.component';
 import HomeScreen from './user-interface/home-screen.component';
 import {FirstTimePanel} from './user-interface/lesson-panels.component';
@@ -24,7 +24,7 @@ import TooltipLayer from './user-interface/tooltip.component';
 
 /**
  * ?tier=1 to 8, ?board=1 to 5 and ?seed=<number> open a given board, for a look or a test: it isn't
- * saved and earns nothing, so it can't disturb the player's own run. ?dev shows the developer bar.
+ * saved and earns nothing, so it can't disturb the player's own run. ?dev shows the developer tools.
  */
 const params = new URLSearchParams(window.location.search);
 const LINKED = ['tier', 'board', 'seed'].some((name) => params.has(name));
@@ -67,7 +67,7 @@ export default function App() {
   const [leaving, setLeaving] = useState(false);
   /** Changes to start a screen afresh. */
   const [visit, setVisit] = useState(0);
-  /** The panel being looked at from the developer bar. */
+  /** The panel being looked at from the developer tools. */
   const [preview, setPreview] = useState<IPreview>();
   const run = session?.run;
 
@@ -233,7 +233,7 @@ export default function App() {
         )}
       </div>
       {params.has('dev') && (
-        <DevBar
+        <DevPanel
           xp={profile.xp} run={screen === 'game' ? run : undefined} table={table}
           onStart={start} onFill={fillBoard} onTable={() => setTable((table + 1) % TABLE_TOPS.length)}
           onXp={(xp) => {

@@ -14,7 +14,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - XP already earned is never taken away.
 
 ## Commands
-- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8`, `?board=1`–`5` (its place in a run) and `?seed=<n>` open a given board, which isn't saved and earns no XP; `?dev` shows the developer bar, whose runs do count.
+- `npm run dev`: play at http://localhost:5173 (also on the LAN, for phones). `?tier=1`–`8`, `?board=1`–`5` (its place in a run) and `?seed=<n>` open a given board, which isn't saved and earns no XP; `?dev` adds the developer tools (the wrench in the corner, or the `` ` `` key), whose runs do count.
 - `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e` (uses the installed Chrome; saves screenshots in `test-results/`, so look at them after visual changes). They don't depend on each other, so run them in parallel.
 - Before every commit, run lint, typecheck and the unit tests. Run browser tests only as needed: the related ones (`npm run test:e2e -- -g "<name>"`) when a change affects what they cover, all of them for something broad or risky (dragging, layout, saving), and none for wording or docs that no test checks. GitHub runs them all on every push, and a failure there stops the deploy.
 - `npm run build`: a static folder in `dist/`.

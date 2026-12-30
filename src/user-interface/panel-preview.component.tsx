@@ -16,7 +16,7 @@ function sampleScore(cleanCount: number, board: number): IScore {
   return {cleanCount, clean, fruits, fruit, time: TIME_POINTS, total: clean + fruit + TIME_POINTS};
 }
 
-/** A scorecard or the end of a run with made-up scores, opened from the developer bar. Any button closes it, and nothing is saved. */
+/** A scorecard or the end of a run with made-up scores, opened from the developer tools. Any button closes it, and nothing is saved. */
 export default function PanelPreview({preview, onClose}: {preview: IPreview; onClose: () => void}) {
   const {clean, newBest = false} = preview;
   const scores = clean.map(sampleScore);

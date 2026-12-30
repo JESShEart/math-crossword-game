@@ -9,6 +9,7 @@ import {IRack} from './user-interface/rack';
 const PROFILE_KEY = 'cross-my-math/v2/profile';
 const RUN_KEY = 'cross-my-math/v2/run';
 const LEARNED_KEY = 'cross-my-math/v2/learned';
+const DEV_OPEN_KEY = 'cross-my-math/dev-open';
 
 /** What the game explains once. */
 export type Lesson = 'tutorial' | 'powers' | 'mystery';
@@ -99,3 +100,6 @@ export const saveLearned = (learned: readonly Lesson[]) => write(LEARNED_KEY, JS
 export const loadRun = () => unpackRun(read(RUN_KEY));
 /** Saves the run in play, or forgets it if there is none. */
 export const saveRun = (session: ISession | undefined) => write(RUN_KEY, session ? packRun(session) : null);
+/** Whether the developer tools were left open. */
+export const loadDevOpen = () => read(DEV_OPEN_KEY) === 'true';
+export const saveDevOpen = (open: boolean) => write(DEV_OPEN_KEY, open ? 'true' : null);

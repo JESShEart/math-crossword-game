@@ -171,7 +171,7 @@ Title → Home (or the tutorial, then straight to a first board) → Board → S
 - Hosting: this repo's GitHub Pages, at https://jessheart.github.io/math-crossword-game/, deployed by a GitHub Action on every push to `main`.
 
 ## Developer panel
-Opened with `?dev`: set XP to any amount, unlock or relock all tiers, jump to a tier or board, load a puzzle by seed, fill all but one tile, change the table, preview the scorecard and the end of a run with made-up scores, reset the profile. Its runs are real: they're saved, replace the run in play, and earn XP. A board opened with `?tier`, `?board` or `?seed` isn't saved and earns nothing.
+With `?dev`, a wrench in the bottom left corner (bottom right on a phone held sideways), or the `` ` `` key, opens and closes it, and it stays as it was left. It floats over the table, so the game is laid out as a player sees it. It can set XP to any amount, unlock or relock all tiers, jump to a tier or board, load a puzzle by seed, fill all but one tile, change the table, preview the scorecard and the end of a run with made-up scores, reset the profile. Its runs are real: they're saved, replace the run in play, and earn XP. A board opened with `?tier`, `?board` or `?seed` isn't saved and earns nothing.
 
 ## Build order
 1. Engine port, multi-solution rules, scoring, tests.

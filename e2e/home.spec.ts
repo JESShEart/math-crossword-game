@@ -305,9 +305,10 @@ test('an address with a board in it leaves the saved run alone', async ({page}) 
   expect(await saved(page, 'run')).toEqual(before);
 });
 
-test('the developer bar previews the score panels, and saves nothing', async ({page}) => {
+test('the developer tools preview the score panels, and save nothing', async ({page}) => {
   await visit(page, {profile: newProfile()});
   await page.goto('/?dev');
+  await press(page, 'Developer tools');
   await press(page, 'Score: Clean');
   await expect(page.getByRole('dialog', {name: 'Board solved'})).toContainText('Board 3 of 5');
   await press(page, 'Next board');
@@ -320,8 +321,10 @@ test('the developer bar previews the score panels, and saves nothing', async ({p
   expect(await saved(page, 'run')).toBeNull();
 });
 
-test('the developer bar fills a board and sets XP', async ({page}) => {
+test('the developer tools fill a board and set XP', async ({page}) => {
   await page.goto('/?dev');
+  await expect(page.getByRole('button', {name: 'Developer tools'})).toBeVisible();
+  await page.keyboard.press('`');
   await press(page, 'Play');
   await press(page, 'Skip');
   await expect(page.locator('.screen--home')).toBeVisible();
