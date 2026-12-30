@@ -98,7 +98,7 @@ function OrderOfOperations() {
         <li><b>+ −</b> from left to right</li>
       </ol>
       <p>So here, the × goes before the +:</p>
-      <Steps steps={['2 + *3 × 4*', '*2 + 12*', '14']} wrong='5 × 4 = 20'/>
+      <Steps steps={['2 + *3 × 4*', '*2 + 12*', '14']} wrong='5 × 4'/>
       <p>Parentheses change that. Now the + goes first:</p>
       <BoardLine line='20 = (2 + 3) × 4'/>
       <p>They&apos;re only for the row. Going down a column, pay them no attention.</p>
@@ -113,7 +113,7 @@ function OrderGoingDown() {
       <p>The same order works going down. The ÷ is lower, but it still goes first.</p>
       <div className='book-beside'>
         <BoardLine line='20 − 12 ÷ 4 = 17' down/>
-        <Steps steps={['20 − *12 ÷ 4*', '*20 − 3*', '17']} wrong='8 ÷ 4 = 2'/>
+        <Steps steps={['20 − *12 ÷ 4*', '*20 − 3*', '17']} wrong='8 ÷ 4'/>
       </div>
       <p>× and ÷ are equals, so take them in the order you meet them. So are + and −: 10 − 4 + 3 is 9, not 3.</p>
     </>

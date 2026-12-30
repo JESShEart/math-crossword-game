@@ -137,7 +137,7 @@
 .book-sides span:last-child { grid-column: 3; }
 .book-page .book-sides--early { grid-template-columns: 1fr 1fr 5fr; }
 
-.book-order { display: grid; gap: 4px; text-align: left; counter-reset: order; }
+.book-order { display: grid; gap: 7px; text-align: left; counter-reset: order; }
 .book-page .book-order li { display: grid; grid-template-columns: 36px 62px auto; align-items: center; counter-increment: order; }
 /* In a badge, so the number isn't read as part of the math beside it. */
 .book-order li::before {
@@ -152,24 +152,21 @@
   content: counter(order);
 }
 .book-order b { font-size: 18px; }
-.book-steps { display: grid; gap: 4px; font-size: 21px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.book-steps { font-size: 21px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; }
 .book-steps mark { padding: 1px 5px; border-radius: 5px; background: #ffe59a; color: inherit; }
-/* In a box of its own, so it isn't read as the next step. */
-.book-wrong {
-  display: flex;
-  align-items: center;
-  justify-self: center;
-  gap: 9px;
-  margin-top: 7px;
-  padding-right: 11px;
-  overflow: hidden;
-  border: 1.5px solid var(--red);
-  border-radius: 7px;
-  background: #fdeae6;
-  color: var(--red);
-  font-size: 15px;
-}
-.book-wrong b { padding: 4px 8px; background: var(--red); color: #fff; font-size: 13px; }
+/* The right way goes on down the left. The wrong one is slashed, and stops. */
+.book-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.book-ways > div { display: grid; gap: 4px; justify-items: center; align-content: start; }
+.book-fork { display: block; width: 100%; height: 14px; margin: 4px 0; }
+.book-fork path { fill: none; stroke: #6d5a48; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.book-fork .book-fork-wrong { stroke: var(--red); stroke-dasharray: 4 5; }
+.book-wrong { color: #6d5a48; }
+.book-wrong > div { position: relative; padding: 0 7px; }
+/* behind the numbers, so they can still be read */
+.book-wrong svg { position: absolute; inset: -3px 0; width: 100%; height: calc(100% + 6px); }
+.book-wrong path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; opacity: 0.6; vector-effect: non-scaling-stroke; }
+.book-wrong span { position: relative; }
+.book-wrong b { padding: 3px 8px; border-radius: 5px; background: var(--red); color: #fff; font-size: 13px; }
 
 .book-power { display: flex; align-items: center; gap: 16px; text-align: left; }
 .book-shape { flex: none; width: 60px; height: 60px; }

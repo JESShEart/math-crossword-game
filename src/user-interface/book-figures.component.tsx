@@ -63,15 +63,33 @@ export function ReadDown({line}: {line: string}) {
   );
 }
 
-/** An equation worked out one step to a line. `*2 × 3*` marks what is worked out next. */
-export function Steps({steps, wrong}: {steps: readonly string[]; wrong?: string}) {
+/** One step of working out an equation. `*2 × 3*` marks what is worked out next. */
+const Step = ({children}: {children: string}) => (
+  <div>{children.split('*').map((part, k) => (k % 2 ? <mark key={k}>{part}</mark> : part))}</div>
+);
+
+/**
+ * An equation worked out one step to a line. After the first step it forks: the right way goes on
+ * down the left, and beside it a wrong one is a dead end.
+ */
+export function Steps({steps, wrong}: {steps: readonly string[]; wrong: string}) {
+  const [first, ...rest] = steps;
   return (
     <div className='book-steps'>
-      {steps.map((step) => (
-        <div key={step}>{step.split('*').map((part, k) => (k % 2 ? <mark key={k}>{part}</mark> : part))}</div>
-      ))}
-      {/* a word, since a cross would look like a times sign */}
-      {wrong && <div className='book-wrong'><b>Wrong</b> {wrong}</div>}
+      <Step>{first}</Step>
+      <svg className='book-fork' viewBox='0 0 100 14' preserveAspectRatio='none' aria-hidden>
+        <path d='M48 1 25 13'/><path className='book-fork-wrong' d='M52 1 75 13'/>
+      </svg>
+      <div className='book-ways'>
+        <div>{rest.map((step) => <Step key={step}>{step}</Step>)}</div>
+        <div className='book-wrong'>
+          <div>
+            <svg viewBox='0 0 100 40' preserveAspectRatio='none' aria-hidden><path d='M4 37 96 3'/></svg>
+            <span>{wrong}</span>
+          </div>
+          <b>Wrong</b>
+        </div>
+      </div>
     </div>
   );
 }
