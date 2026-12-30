@@ -6,6 +6,7 @@ import {IPuzzle} from '../engine/generator';
 import {findHint} from '../engine/hint';
 import {MYSTERY} from '../engine/mystery';
 import {isLastBoard} from '../engine/run';
+import {IEffort, IStats} from '../engine/stats';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import {retryLastTiles, tutorialLesson} from '../engine/tutorial';
 import {IProgress} from '../save';
@@ -116,12 +117,14 @@ interface IProps {
   readonly fruits: Fruits;
   /** The points from the run's earlier boards. */
   readonly earlier: number;
+  /** For the math book. */
+  readonly stats: IStats;
   /** Where a saved board had got to. Only read at the start. */
   readonly progress?: IProgress;
   /** Called after every move, and every second. */
   readonly onSave: (progress: IProgress) => void;
   /** Called once, as soon as the board is solved. */
-  readonly onSolved: (score: IScore) => void;
+  readonly onSolved: (score: IScore, effort: IEffort) => void;
   /** On to the run's next board, or on from the finished tutorial. */
   readonly onNext: () => void;
   /** Ends the run, or skips the tutorial. The player has already been asked. */
@@ -141,7 +144,7 @@ interface IFinal {
 
 /** One board, from first tile to score. Give it a new key for each board. */
 export default function Game({
-  puzzle, board, fruits, earlier, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial,
+  puzzle, board, fruits, earlier, stats, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial,
 }: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState<IGame>(() => {
@@ -285,7 +288,7 @@ export default function Game({
       sounds.solved();
       const score = scoreGame(next, elapsed + next.hintsUsed * hintSeconds, board);
       setFinal({score, seconds: elapsed});
-      onSolved(score);
+      onSolved(score, {seconds: elapsed, hintsUsed: next.hintsUsed});
       later(() => setShowScore(true), SCORE_DELAY_MS);
     } else if (became('bad')) {
       sounds.lineFalse();
@@ -667,7 +670,7 @@ export default function Game({
           onResume={() => setPaused(false)} onEnd={() => setAsking('end')}
         />
       )}
-      {asking === 'book' && <MathBook onClose={() => setAsking(undefined)}/>}
+      {asking === 'book' && <MathBook stats={stats} onClose={() => setAsking(undefined)}/>}
       {asking === 'end' && (
         <EndRunPanel
           board={board} cleared={solved ? board + 1 : board} points={earlier + (final?.score.total ?? 0)}

@@ -1,4 +1,5 @@
 /** What the math book says, one component for each page. */
+import {IStats} from '../engine/stats';
 import {Fruit, FRUIT_POINTS, RUN_BOARDS} from '../engine/tuning';
 import {BlockCube, BoardLine, DotSquare, ReadDown, Steps, TileSquare} from './book-figures.component';
 import {FRUIT_NAME} from './fruit';
@@ -6,9 +7,11 @@ import FruitPicture from './fruit-picture.component';
 import GameButton from './game-button.component';
 import {pointsText} from './points';
 import StudPicture from './stud-picture.component';
+import {ForTheRecord, MyStickers} from './sticker-pages.component';
 import {StudLook} from './studs';
 
 interface IPageProps {
+  readonly stats: IStats;
   /** Left out during a run, since the tutorial would leave the board. */
   readonly onTutorial?: () => void;
 }
@@ -21,7 +24,7 @@ const MARKERS: readonly (readonly [StudLook, string])[] = [
   ['mended', 'True now, but was wrong once'],
 ];
 
-function TheGoal({onTutorial}: IPageProps) {
+function TheGoal({onTutorial}: Pick<IPageProps, 'onTutorial'>) {
   return (
     <>
       <h3>The goal</h3>
@@ -174,6 +177,7 @@ function UsingIt() {
 /** Two for each chapter, in the order of BOOK_CHAPTERS. */
 const PAGES = [
   TheGoal, Scoring, RowsAndColumns, EqualsAnywhere, OrderOfOperations, OrderGoingDown, Powers, Roots, MysteryTile, UsingIt,
+  MyStickers, ForTheRecord,
 ];
 
 export default function BookPage({page, ...props}: IPageProps & {page: number}) {

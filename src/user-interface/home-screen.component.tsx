@@ -1,6 +1,7 @@
 import {CSSProperties, useEffect, useState} from 'react';
 import {IProfile, isNewBest, levelAt, levelCost, levelStart, openTiers} from '../engine/profile';
 import {IRun, isCleared, isLastBoard, runTotal} from '../engine/run';
+import {IStats} from '../engine/stats';
 import {TIERS} from '../engine/tuning';
 import BookButton from './book-button.component';
 import {useRolling} from './clock';
@@ -32,6 +33,7 @@ const landsAt = (at: number) => ({'--at': `${at}s`}) as CSSProperties;
 
 interface IProps {
   readonly profile: IProfile;
+  readonly stats: IStats;
   /** A run left part way, or one that has just ended. */
   readonly run?: IRun;
   /** Whether the run has ended, so only its XP is left to collect. */
@@ -46,7 +48,7 @@ interface IProps {
 }
 
 /** The player's level and the tiers. A run's XP is collected here, where it can be seen filling the bar. */
-export default function HomeScreen({profile, run, ended, counts, onPlay, onResume, onCollect, onTutorial}: IProps) {
+export default function HomeScreen({profile, stats, run, ended, counts, onPlay, onResume, onCollect, onTutorial}: IProps) {
   /** The level on show. It lags behind the profile's while the bar fills, going up one at a time. */
   const [level, setLevel] = useState(() => levelAt(profile.xp));
   /** The tiers open when the screen did. Any after these are new. */
@@ -172,6 +174,7 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
       ) : <ResumePanel key='resume' run={run} onResume={onResume} onEnd={() => setAsking(true)}/>))}
       {reading && (
         <MathBook
+          stats={stats}
           onClose={() => setReading(false)}
           onTutorial={() => {
             setReading(false);

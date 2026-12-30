@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-29):** build steps 1 to 7 are done: Jesse has played the game on desktop and on a real phone (Brave) and likes it, and every push to `main` updates it online. **Version 1.1** brought the new scoring: fruit instead of the ×2 and ×3 squares, points for clean equations only, worth more on each board, a time bonus that counts for more, and gold for a perfect run. **Version 1.2** added play by keyboard and tidied the scorecard and the end of a run. The **math book** is in, and its sticker page is next (see The math book). **After that: step 8,** the last checks and tuning.
+**Status (2026-12-29):** build steps 1 to 7 are done: Jesse has played the game on desktop and on a real phone (Brave) and likes it, and every push to `main` updates it online. **Version 1.1** brought the new scoring: fruit instead of the ×2 and ×3 squares, points for clean equations only, worth more on each board, a time bonus that counts for more, and gold for a perfect run. **Version 1.2** added play by keyboard and tidied the scorecard and the end of a run. The **math book** and its sticker page are in too. **Next: step 8,** the last checks and tuning.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -105,12 +105,13 @@ Only on board 5, so new players learn the normal rules first. It is one of the 8
 
 ## The math book
 A school math book to look things up in, opened by the book button in the top right, on home and on every board (`math-book.component.tsx`; the words are in `book-pages.component.tsx`).
-- **Chapters:** how to play, reading the board, the order of operations, powers and roots, and the mystery tile. Each is two pages: side by side on a wide window, one at a time on a phone. Paper tabs jump to a chapter, arrows (or the arrow keys) turn the pages, and it opens where it was left.
+- **Chapters:** how to play, reading the board, the order of operations, powers and roots, the mystery tile, and My stickers. Each is two pages: side by side on a wide window, one at a time on a phone. Paper tabs jump to a chapter, arrows (or the arrow keys) turn the pages, and it opens where it was left.
 - **Reading down a column** gets the most room, since most people have never read math that way: a finger moves down a column while a ring moves along the same equation written out.
 - **During a board** it stops the clock and hides the board, as pausing does, or it would be free thinking time. The tutorial button is left out there, since it would leave the board. The tutorial itself has no book.
 - Every chapter is open from the start, and the table of squares and cubes is there during a board: looking up 7² is how people learn it.
 - It replaced the tooltips on power and root squares, which looked sloppy. A fruit there still says what it's worth.
-- **Next: My stickers,** a page with the fruit won, a count of each, and a few silly stats. They stay in the book and off home. No goals or rewards for now.
+- **My stickers,** the last chapter, shows each fruit won with a count, and a faded one in a dashed ring for any still to win. Facing it is For the record: boards solved, clean lines, hints, time, fruit squashed (and the juice that makes) and medals. It's only for fun, with no goals or rewards, and stays in the book and off home.
+  - The counts (`src/engine/stats.ts`) are saved as each board is solved, so a run stopped early still counts. They began at zero with version 1.2, since the fruit won before wasn't recorded. Boards opened by the address don't count.
 
 ## Tiers and unlocks
 Unlocked in this order with XP; only the first is open at the start. Unlocked tiers always stay playable.

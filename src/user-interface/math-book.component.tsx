@@ -1,6 +1,8 @@
 import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
+import {IStats} from '../engine/stats';
 import BookPage from './book-pages.component';
 import {BOOK_CHAPTERS, PAGE_COUNT, PAGES_EACH} from './bookChapters';
+import FruitPicture from './fruit-picture.component';
 import GameButton from './game-button.component';
 import './math-book.component.css';
 import {sounds} from './sound';
@@ -18,13 +20,14 @@ const onWideChange = (run: () => void) => {
 let bookmark = 0;
 
 interface IProps {
+  readonly stats: IStats;
   readonly onClose: () => void;
   /** Starts the tutorial. Leave out during a run. */
   readonly onTutorial?: () => void;
 }
 
 /** A school math book laid over the table: the rules, and the math behind them. Arrow keys turn its pages. */
-export default function MathBook({onClose, onTutorial}: IProps) {
+export default function MathBook({stats, onClose, onTutorial}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
   const wide = useSyncExternalStore(onWideChange, () => WIDE.matches);
   const [page, setPage] = useState(() => bookmark);
@@ -60,7 +63,7 @@ export default function MathBook({onClose, onTutorial}: IProps) {
               key={name} type='button' className='book-tab' aria-label={name} aria-current={k === chapter ? 'page' : undefined}
               {...tip(name)} onClick={() => turnTo(k * PAGES_EACH)}
             >
-              {tab}
+              {tab ?? <svg viewBox='0 0 100 100' aria-hidden><FruitPicture fruit='cherries'/></svg>}
             </button>
           ))}
         </nav>
@@ -68,7 +71,7 @@ export default function MathBook({onClose, onTutorial}: IProps) {
           {shown.map((k) => (
             <article key={k} className='book-page'>
               <h2>{BOOK_CHAPTERS[chapter].name}</h2>
-              <BookPage page={k} onTutorial={onTutorial}/>
+              <BookPage page={k} stats={stats} onTutorial={onTutorial}/>
               <footer>{k + 1}</footer>
             </article>
           ))}

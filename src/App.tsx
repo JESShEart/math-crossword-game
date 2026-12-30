@@ -1,13 +1,16 @@
 import {useCallback, useState} from 'react';
 import {emptyPlacement} from './engine/board';
-import {newGame} from './engine/game';
+import {IScore, newGame} from './engine/game';
 import {findSolutions} from './engine/hint';
 import {cashIn, IProfile, newProfile} from './engine/profile';
 import {newSeed} from './engine/random';
 import {clearBoard, isCleared, nextBoard, runTotal, startRun} from './engine/run';
+import {countBoard, IEffort, IStats, newStats} from './engine/stats';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
 import {TUTORIAL_FRUITS, TUTORIAL_PUZZLE} from './engine/tutorial';
-import {IProgress, ISession, Lesson, loadLearned, loadProfile, loadRun, saveLearned, saveProfile, saveRun} from './save';
+import {
+  IProgress, ISession, Lesson, loadLearned, loadProfile, loadRun, loadStats, saveLearned, saveProfile, saveRun, saveStats,
+} from './save';
 import DevPanel from './user-interface/dev-panel.component';
 import Game from './user-interface/game.component';
 import HomeScreen from './user-interface/home-screen.component';
@@ -51,6 +54,8 @@ const ignore = () => {};
 
 export default function App() {
   const [profile, setProfile] = useState(loadProfile);
+  /** For the math book's sticker page. */
+  const [stats, setStats] = useState(loadStats);
   /** The run in play, or waiting to be resumed or collected. */
   const [session, setSession] = useState(() => (LINKED ? linkedRun() : loadRun()));
   /** Whether the run is the player's own, and so is saved and earns XP. */
@@ -170,6 +175,16 @@ export default function App() {
     setProfile(next);
     saveProfile(next);
   };
+  const changeStats = (next: IStats) => {
+    setStats(next);
+    saveStats(next);
+  };
+  const solve = (score: IScore, effort: IEffort) => {
+    if (!run) { return; }
+    const cleared = clearBoard(run, score);
+    keep({run: cleared, table});
+    if (counts) { changeStats(countBoard(stats, cleared, score, effort)); }
+  };
   const collect = () => {
     if (counts && run) {
       changeProfile(cashIn(profile, run.puzzle.tier, run.results));
@@ -205,13 +220,13 @@ export default function App() {
         {screen === 'tutorial' && (
           <Game
             key={`tutorial ${visit}`} tutorial={isNewPlayer ? 'first' : 'again'}
-            puzzle={TUTORIAL_PUZZLE} board={0} fruits={TUTORIAL_FRUITS} earlier={0}
+            puzzle={TUTORIAL_PUZZLE} board={0} fruits={TUTORIAL_FRUITS} earlier={0} stats={stats}
             onSave={ignore} onSolved={ignore} onNext={finishTutorial} onEnd={leaveTutorial}
           />
         )}
         {screen === 'home' && (
           <HomeScreen
-            key={`home ${visit}`} profile={profile} run={run} ended={ended} counts={counts}
+            key={`home ${visit}`} profile={profile} stats={stats} run={run} ended={ended} counts={counts}
             onPlay={startSwept} onResume={resume} onCollect={collect} onTutorial={startTutorial}
           />
         )}
@@ -222,9 +237,10 @@ export default function App() {
             board={run.board}
             fruits={run.fruits}
             earlier={runTotal(run.results.filter(({board}) => board < run.board))}
+            stats={stats}
             progress={session.progress}
             onSave={save}
-            onSolved={(score) => keep({run: clearBoard(run, score), table})}
+            onSolved={solve}
             onNext={resume}
             onEnd={endRun}
             news={news}
@@ -244,6 +260,7 @@ export default function App() {
           onPreview={setPreview}
           onReset={() => {
             changeProfile(newProfile());
+            changeStats(newStats());
             setSession(undefined);
             saveRun(undefined);
             setLearned([]);

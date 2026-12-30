@@ -2,7 +2,8 @@ import {expect, test} from 'vitest';
 import {IScore} from './engine/game';
 import {newProfile} from './engine/profile';
 import {clearBoard, nextBoard, startRun} from './engine/run';
-import {IProgress, packRun, unpackLearned, unpackProfile, unpackRun} from './save';
+import {newStats} from './engine/stats';
+import {IProgress, packRun, unpackLearned, unpackProfile, unpackRun, unpackStats} from './save';
 import {fullRack, syncRack} from './user-interface/rack';
 
 const score: IScore = {cleanCount: 8, clean: 800, fruits: ['cherries'], fruit: 100, time: 750, total: 1650};
@@ -35,4 +36,11 @@ test('anything unreadable is ignored', () => {
   expect(unpackProfile('{"xp":90}').xp).toBe(90);
   for (const text of [null, '{', '5']) { expect(unpackLearned(text)).toEqual([]); }
   expect(unpackLearned('["powers"]')).toEqual(['powers']);
+});
+
+test('the counts survive saving, and anything odd in them is 0', () => {
+  const stats = {...newStats(), boards: 3, fruits: {...newStats().fruits, grapes: 2}};
+  expect(unpackStats(JSON.stringify(stats))).toEqual(stats);
+  expect(unpackStats('{"boards": "x", "hints": -4, "fruits": 7, "seconds": 5}')).toEqual({...newStats(), seconds: 5});
+  for (const text of [null, 'oops', '[]']) { expect(unpackStats(text)).toEqual(newStats()); }
 });

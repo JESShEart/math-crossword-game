@@ -2,6 +2,7 @@
 import {IGame} from './engine/game';
 import {IProfile, newProfile} from './engine/profile';
 import {IResult, IRun, makeRunBoard} from './engine/run';
+import {IStats, newStats} from './engine/stats';
 import {RUN_BOARDS, TIERS} from './engine/tuning';
 import {IRack} from './user-interface/rack';
 
@@ -9,6 +10,7 @@ import {IRack} from './user-interface/rack';
 const PROFILE_KEY = 'cross-my-math/v2/profile';
 const RUN_KEY = 'cross-my-math/v2/run';
 const LEARNED_KEY = 'cross-my-math/v2/learned';
+const STATS_KEY = 'cross-my-math/v2/stats';
 const DEV_OPEN_KEY = 'cross-my-math/dev-open';
 
 /** What the game explains once. */
@@ -75,6 +77,23 @@ export function unpackProfile(text: string | null): IProfile {
   } catch { return empty; }
 }
 
+/** The same shape as `empty`, with each count that was saved. Anything missing or odd is 0. */
+function counts<Name extends string>(saved: object | null | undefined, empty: Record<Name, number>): Record<Name, number> {
+  const names = Object.keys(empty) as Name[];
+  return Object.fromEntries(names.map((name) => {
+    const value = Number((saved as Partial<Record<Name, unknown>> | null)?.[name]);
+    return [name, Number.isFinite(value) ? Math.max(0, value) : 0];
+  })) as Record<Name, number>;
+}
+
+export function unpackStats(text: string | null): IStats {
+  const {fruits, medals, ...rest} = newStats();
+  try {
+    const saved = JSON.parse(text ?? 'null') as Partial<IStats> | null;
+    return {...counts(saved, rest), fruits: counts(saved?.fruits, fruits), medals: counts(saved?.medals, medals)};
+  } catch { return newStats(); }
+}
+
 export function unpackLearned(text: string | null): readonly Lesson[] {
   try {
     const saved: unknown = JSON.parse(text ?? 'null');
@@ -97,6 +116,8 @@ export const saveProfile = (profile: IProfile) => write(PROFILE_KEY, JSON.string
 /** What has already been explained, or skipped. */
 export const loadLearned = () => unpackLearned(read(LEARNED_KEY));
 export const saveLearned = (learned: readonly Lesson[]) => write(LEARNED_KEY, JSON.stringify(learned));
+export const loadStats = () => unpackStats(read(STATS_KEY));
+export const saveStats = (stats: IStats) => write(STATS_KEY, JSON.stringify(stats));
 export const loadRun = () => unpackRun(read(RUN_KEY));
 /** Saves the run in play, or forgets it if there is none. */
 export const saveRun = (session: ISession | undefined) => write(RUN_KEY, session ? packRun(session) : null);
