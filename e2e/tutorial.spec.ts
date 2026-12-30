@@ -5,6 +5,7 @@ import {packRun} from '../src/save';
 const press = (page: Page, name: string) => page.getByRole('button', {name, exact: true}).click();
 const learned = (page: Page) => page.evaluate(() => localStorage.getItem('cross-my-math/v2/learned'));
 const note = (page: Page) => page.locator('.lesson-note');
+const card = (page: Page) => page.locator('.lesson-card');
 
 async function middle(page: Page, selector: string) {
   const box = (await page.locator(selector).boundingBox())!;
@@ -35,11 +36,23 @@ for (const [name, width, height] of [
     await page.setViewportSize({width, height});
     await startTutorial(page);
     const moves = [
-      [3, 0, 'Drag the 6'], [4, 1, '× and ÷'], [2, 2, 'try the 5'], [0, 2, 'Swap in the 3'], [2, 3, 'never wrong'], [1, 4, 'orange'],
+      [3, 0, 'Drag the 6', 'Make the math work'], [4, 1, 'Drag the 8', '× and ÷'], [2, 2, 'Drag the 5', 'make a mistake'],
+      [0, 2, 'Drag the 3', 'Red means wrong'], [2, 3, 'last two tiles', 'never wrong'], [1, 4, 'orange', ''],
     ] as const;
-    for (const [k, [tile, blank, says]] of moves.entries()) {
+    for (const [k, [tile, blank, says, first]] of moves.entries()) {
+      if (first) {
+        // read in the middle of the screen, then kept at the bottom
+        await expect(card(page)).toContainText(first);
+        await expect(note(page)).toHaveCount(0);
+        await page.waitForTimeout(450);
+        await page.screenshot({path: `test-results/tutorial-${name}-${k + 1}-card.png`});
+        await expect(page.getByRole('button', {name: 'Got it'})).toBeInViewport({ratio: 1});
+        await press(page, 'Got it');
+        await expect(card(page)).toHaveCount(0);
+      }
+      await expect(page.locator('.lesson-dark')).toHaveCount(k < 4 ? 1 : 0);
       await expect(note(page)).toContainText(says);
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(650);
       await page.screenshot({path: `test-results/tutorial-${name}-${k + 1}.png`});
       // the note must cover neither the board nor the rack, nor run off the screen
       const paper = (await note(page).locator('p').boundingBox())!;
@@ -76,18 +89,26 @@ for (const [name, width, height] of [
 
 test('the tutorial can be done by keyboard', async ({page}) => {
   await startTutorial(page);
+  const gotIt = async (title: string) => {
+    await expect(card(page)).toContainText(title);
+    await page.keyboard.press('Enter');
+    await expect(card(page)).toHaveCount(0);
+  };
   const keys = async (...names: string[]) => { for (const name of names) { await page.keyboard.press(name); } };
   const placed = page.locator('.tile--placed');
+  await gotIt('Make the math work');
   await keys('ArrowRight'); // starts on the tile it asks for
   await keys('ArrowLeft', 'Space'); // not that tile
   await expect(page.locator('.tile--held')).toHaveCount(0);
   await keys('ArrowRight', 'Space', 'Space');
   await expect(placed).toHaveCount(1);
-  await expect(note(page)).toContainText('× and ÷');
-  await keys('Space', 'Space', 'Space', 'Space');
-  await expect(note(page)).toContainText('Swap in the 3');
+  await gotIt('× and ÷');
+  await keys('Space', 'Space');
+  await gotIt('make a mistake');
+  await keys('Space', 'Space');
+  await gotIt('Red means wrong');
   await keys('ArrowLeft', 'Space', 'Space');
-  await expect(note(page)).toContainText('never wrong');
+  await gotIt('never wrong');
   await keys('ArrowRight', 'Space', 'Space', 'Space', 'Space');
   await expect(page.getByRole('dialog', {name: 'Tutorial finished'})).toBeVisible();
 });
@@ -101,8 +122,10 @@ test('the tutorial is offered until it is answered, and stays on the home screen
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await press(page, 'Play');
   await press(page, 'Show me how');
+  await press(page, 'Got it');
   await press(page, 'Skip');
   await press(page, 'How to play');
+  await press(page, 'Got it');
   await expect(note(page)).toContainText('Drag the 6');
   await press(page, 'Skip');
   await expect(page.locator('.screen--home')).toBeVisible();

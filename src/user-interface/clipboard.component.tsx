@@ -1,7 +1,7 @@
-import {KeyboardEvent, ReactNode, useEffect, useRef} from 'react';
+import {ReactNode, useEffect, useRef} from 'react';
 import './clipboard.component.css';
 import {sounds} from './sound';
-import {useModal} from './useModal';
+import {ignoreHeldEnter, useModal} from './useModal';
 
 interface IProps {
   readonly title: string;
@@ -38,9 +38,6 @@ function Clip() {
     </svg>
   );
 }
-
-/** Keeps Enter, still held from opening the panel, from pressing its button too. */
-const ignoreHeldEnter = (e: KeyboardEvent) => { if (e.repeat && e.key === 'Enter') { e.preventDefault(); } };
 
 /** A sheet of paper on a wooden clipboard, laid over the table. Every overlay uses it, at the same size. */
 export default function Clipboard({

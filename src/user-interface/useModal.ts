@@ -1,6 +1,9 @@
-import {RefObject, useEffect, useRef} from 'react';
+import {KeyboardEvent as ReactKeyboardEvent, RefObject, useEffect, useRef} from 'react';
 
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/** Keeps Enter, still held from opening the panel, from pressing its button too. */
+export const ignoreHeldEnter = (e: ReactKeyboardEvent) => { if (e.repeat && e.key === 'Enter') { e.preventDefault(); } };
 
 /** Makes everything on the page inert except the dialog. Returns a function that undoes it. */
 function inertAllBut(dialog: Element): () => void {

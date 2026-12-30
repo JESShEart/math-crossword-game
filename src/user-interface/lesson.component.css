@@ -1,5 +1,57 @@
-/* The tutorial's note: a scrap of yellow pad over the buttons, which it doesn't need. */
-.lesson-note { position: absolute; z-index: 4; display: grid; place-items: center; padding: 0 8px; pointer-events: none; }
+/* A step of the tutorial: read in the middle of the screen first, over the board. */
+.lesson-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(50 36 24 / 0.45);
+  animation: lesson-fade 0.25s;
+}
+.lesson-card {
+  width: min(350px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  overflow: hidden auto;
+  padding: 24px 24px 22px;
+  border-radius: 3px;
+  rotate: -0.8deg;
+  background: #fbf0ae;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 44px rgb(40 25 10 / 0.5);
+  color: #2b2621;
+  text-align: center;
+  animation: lesson-in 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.lesson-card h2 { margin: 0 0 10px; font: 700 25px/1.1 var(--font-display); }
+.lesson-card p { margin: 0 0 18px; font-size: 17px; line-height: 1.4; text-wrap: balance; }
+@keyframes lesson-fade { from { opacity: 0; } }
+
+/* Dark everywhere but the square, by the shadow of a box around it. Later things at the same height are drawn over it. */
+.lesson-dark {
+  position: absolute;
+  z-index: 4;
+  border-radius: 14%;
+  box-shadow: 0 0 0 300vmax rgb(30 20 12 / 0.58);
+  pointer-events: none;
+  animation: lesson-fade 0.35s;
+}
+.lesson-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  animation: lesson-fade 0.35s 0.2s backwards;
+}
+.lesson-arrow path { fill: none; stroke: #ffc02e; stroke-width: 0.11em; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-arrow .lesson-arrow-edge { stroke: #6e3e00; stroke-width: 0.19em; }
+/* Skip and the sound button still work, so they stay out of the dark */
+.screen--tutorial .top-right { position: relative; z-index: 5; }
+
+/* Then it's a note over the buttons, which the tutorial doesn't need. */
+.lesson-note { position: absolute; z-index: 6; display: grid; place-items: center; padding: 0 8px; pointer-events: none; }
 .lesson-note p {
   max-width: 620px;
   margin: 0;
@@ -16,9 +68,13 @@
   text-wrap: balance;
   animation: lesson-in 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
+.lesson-note--read p { animation: lesson-settle 0.45s cubic-bezier(0.3, 0.9, 0.4, 1); }
 @keyframes lesson-in { from { translate: 0 24px; rotate: 4deg; opacity: 0; } }
+/* from the middle of the screen, where the card was */
+@keyframes lesson-settle { from { translate: var(--from-x) var(--from-y); scale: 1.3; } }
 
-/* The tile to pick up: ringed like the square it goes on, and hopping now and then. */
+/* The tile to pick up: above the dark, ringed like the square it goes on, and hopping now and then. */
+.tile--wanted { z-index: 5; }
 .tile--wanted::after {
   content: '';
   position: absolute;
@@ -39,4 +95,6 @@
 .lesson-sum sup { align-self: flex-start; margin-left: -4px; font-size: 22px; }
 
 @media (max-width: 420px) { .lesson-note p { padding: 7px 12px; font-size: 16px; } }
-@media (prefers-reduced-motion: reduce) { .lesson-note p, .tile--wanted:not(.tile--held) { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lesson-backdrop, .lesson-card, .lesson-dark, .lesson-arrow, .lesson-note p, .tile--wanted:not(.tile--held) { animation: none; }
+}

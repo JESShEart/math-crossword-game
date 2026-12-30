@@ -25,19 +25,59 @@ export const TUTORIAL_PUZZLE: IPuzzle = {
 export const TUTORIAL_FRUITS: Fruits = [null, null, 'cherries', null, 'orange'];
 
 export interface ILesson {
-  /** Keep it short: it has to fit two lines on a small phone. */
+  /** Kept at the bottom while the player does it. Keep it short: it has to fit two lines on a small phone. */
   readonly note: string;
+  /** Shown first in the middle of the screen, until the player presses Got it. Left out when the note is enough. */
+  readonly card?: {readonly title: string; readonly text: string};
   /** The only tile that can be moved, and the only blank it can go on. Left out when the player is on their own. */
   readonly move?: {readonly tile: number; readonly blank: number};
 }
 
 /** The guided moves, in order. The third is wrong on purpose, and the fourth mends it. */
 const GUIDED: readonly ILesson[] = [
-  {note: 'Make the math work in every row and column. Drag the 6 into place.', move: {tile: 3, blank: 0}},
-  {note: '2 + 3 × 2 is 8, since × and ÷ go before + and −.', move: {tile: 4, blank: 1}},
-  {note: 'You can guess. See what a wrong one does: try the 5.', move: {tile: 2, blank: 2}},
-  {note: 'Red is wrong, and it squashed the cherries! Swap in the 3.', move: {tile: 0, blank: 2}},
+  {
+    card: {
+      title: 'Make the math work',
+      text: 'Every row and column has to be true. The top row needs a 6, since 6 + 10 − 7 = 9.',
+    },
+    note: 'Drag the 6 to the glowing square.',
+    move: {tile: 3, blank: 0},
+  },
+  {
+    card: {
+      title: '× and ÷ go first',
+      text: 'They go before + and −. So 2 + 3 × 2 is 2 + 6, which makes 8.',
+    },
+    note: 'Drag the 8 to the glowing square.',
+    move: {tile: 4, blank: 1},
+  },
+  {
+    card: {
+      title: 'Now make a mistake',
+      text: 'The 5 is the wrong tile for the next square. Put it there anyway, to see what a mistake looks like.',
+    },
+    note: 'Drag the 5 to the glowing square. It’s wrong on purpose.',
+    move: {tile: 2, blank: 2},
+  },
+  {
+    card: {
+      title: 'Red means wrong',
+      text: '1 × 5 − 1 isn’t 2, so the row turned red. Its column is wrong too, and the mistake squashed the '
+        + 'cherries. The 3 will fix it.',
+    },
+    note: 'Drag the 3 onto the 5 to swap them.',
+    move: {tile: 0, blank: 2},
+  },
 ];
+
+/** After the guided moves, the player finishes the board alone. */
+const ON_YOUR_OWN: ILesson = {
+  card: {
+    title: 'Fixed!',
+    text: 'You can always fix a mistake, but only rows and columns that were never wrong score points. The last two tiles are up to you.',
+  },
+  note: 'Place the last two tiles on your own.',
+};
 
 /** What to tell the player now. Each guided move adds one to the history, and there is no undo here, so that counts the steps. */
 export function tutorialLesson({puzzle, placement, history}: IGame): ILesson {
@@ -46,6 +86,6 @@ export function tutorialLesson({puzzle, placement, history}: IGame): ILesson {
   const states = lineStates(puzzle, placement);
   if (states.every((state) => state === 'ok')) { return {note: 'Every row and column is correct!'}; }
   if (states.includes('bad')) { return {note: 'Not quite. Move or swap your tiles until nothing is red.'}; }
-  if (history.length === GUIDED.length) { return {note: 'Fixed, but only lines never wrong score points. Now finish it.'}; }
+  if (history.length === GUIDED.length) { return ON_YOUR_OWN; }
   return {note: 'Win the orange by getting its row and column right first time.'};
 }

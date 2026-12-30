@@ -19,7 +19,9 @@ import './game.component.css';
 import EndRunPanel from './end-run-panel.component';
 import {inside, IPoint, layoutTable, nearest, squareCentre, TILE, tileSpot} from './layout';
 import LcdClock from './lcd-clock.component';
+import LessonCard from './lesson-card.component';
 import './lesson.component.css';
+import LessonSpotlight from './lesson-spotlight.component';
 import {News, NewsPanel, TutorialDonePanel} from './lesson-panels.component';
 import {reducedMotion} from './motion';
 import {fullRack, moveToSlot, syncRack} from './rack';
@@ -40,6 +42,8 @@ const REACH = 0.8;
 const HINT_MS = 600;
 /** A moment to see the finished board before the score covers it. */
 const SCORE_DELAY_MS = 1500;
+/** Before the tutorial's next card, so what the last move did can be seen. */
+const LESSON_DELAY_MS = 1300;
 /** Between one tile and the next as they are dealt. */
 const DEAL_MS = 75;
 /** A tile leans this many degrees at most as it's dragged, and straightens after resting this long. */
@@ -178,6 +182,11 @@ export default function Game({
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
   const lesson = tutorial ? tutorialLesson(game) : undefined;
+  /** The notes of the last tutorial cards to be opened and read. */
+  const [openedNote, setOpenedNote] = useState<string>();
+  const [readNote, setReadNote] = useState<string>();
+  /** The tutorial has something to be read before the next move. */
+  const unread = !!lesson?.card && readNote !== lesson.note;
 
   const {placement, history, pinned, spoiled, hintsUsed} = game;
   const wholeSeconds = Math.floor(elapsed);
@@ -215,6 +224,14 @@ export default function Game({
     }, dealt ? DEAL_MS : 250);
     return () => window.clearTimeout(timer);
   }, [dealt, allDealt, paused, news]);
+
+  const nextNote = unread && allDealt ? lesson?.note : undefined;
+  const firstNote = !history.length;
+  useEffect(() => {
+    if (!nextNote) { return undefined; }
+    const timer = window.setTimeout(() => setOpenedNote(nextNote), firstNote ? 350 : LESSON_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [nextNote, firstNote]);
 
   // leaving the page pauses the game, so coming back shows the pause panel rather than a running clock
   useEffect(() => {
@@ -274,6 +291,8 @@ export default function Game({
   /** The one move the tutorial is asking for. */
   const onlyMove = lesson?.move;
   const onlyBlank = onlyMove?.blank;
+  /** The same move, once its card has been read and it can be made. */
+  const shownMove = allDealt && !unread ? onlyMove : undefined;
   /** The blanks a tile can go on. */
   const openBlanks = useMemo(() => (
     puzzle.blanks.map((_, blank) => blank).filter((blank) => !game.pinned.includes(blank) && (onlyBlank ?? blank) === blank)
@@ -305,7 +324,7 @@ export default function Game({
   };
 
   const onDown = (e: PointerEvent<HTMLElement>, tile: number) => {
-    const busy = drag || hinting || solved || !allDealt || (onlyMove && onlyMove.tile !== tile);
+    const busy = drag || hinting || solved || !allDealt || unread || (onlyMove && onlyMove.tile !== tile);
     if (e.button !== 0 || busy || game.pinned.includes(game.placement.indexOf(tile))) { return; }
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -441,7 +460,7 @@ export default function Game({
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (stopped || solved || hinting || drag || !allDealt || e.altKey) { return; }
+    if (stopped || solved || hinting || drag || !allDealt || unread || e.altKey) { return; }
     const letter = e.key.toLowerCase();
     if (letter === 'z' && !tutorial) {
       // Ctrl+Z and ⌘Z too, out of habit
@@ -482,6 +501,8 @@ export default function Game({
   });
 
   const tileSize = layout.cell * TILE;
+  /** Where a tile is now, in its place or in the player's hand. */
+  const spotOf = (tile: number) => (heldTile !== tile ? homeOf(tile) : drag ? drag.at : carriedAt(keys!.spot));
   const cursorSize = cursor?.on === 'board' ? tileSize * blanks[cursor.index].scale : layout.slotSize * TILE;
   const box = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => ({left: x, top: y, width, height});
 
@@ -510,7 +531,7 @@ export default function Game({
           <div ref={onTableRef} className='on-table' role='group' aria-label='Board and tiles' tabIndex={-1}>
             <Board
               puzzle={puzzle} fruits={live} layout={layout} looks={looks} target={target}
-              open={heldTile !== undefined || (onlyMove && allDealt) ? openBlanks : undefined}
+              open={heldTile !== undefined || shownMove ? openBlanks : undefined}
             />
             <div className='rack' style={box(layout.rack)}>
               {layout.slots.map((slot, k) => (
@@ -523,10 +544,11 @@ export default function Game({
                 />
               ))}
             </div>
+            {shownMove && <LessonSpotlight from={spotOf(shownMove.tile)} to={blanks[shownMove.blank]} cell={layout.cell}/>}
             {puzzle.tiles.map((value, tile) => {
               const held = heldTile === tile;
               const blank = game.placement.indexOf(tile);
-              const at = !held ? homeOf(tile) : drag ? drag.at : carriedAt(keys!.spot);
+              const at = spotOf(tile);
               const scale = held ? 1.14 : blank < 0 ? layout.slotSize / layout.cell : blanks[blank].scale;
               const wrong = blank >= 0 && linesOf(puzzle, blank).some((line) => states[line] === 'bad');
               const wave = blank >= 0 ? puzzle.blanks[blank][0] * 2 + puzzle.blanks[blank][1] * 2 : 0;
@@ -538,7 +560,7 @@ export default function Game({
                   className={[
                     'tile', held && 'tile--held', held && carried && 'tile--carried',
                     !held && blank >= 0 && 'tile--placed', !held && wrong && 'tile--wrong',
-                    pinned && 'tile--pinned', solved && 'tile--solved', allDealt && onlyMove?.tile === tile && 'tile--wanted',
+                    pinned && 'tile--pinned', solved && 'tile--solved', shownMove?.tile === tile && 'tile--wanted',
                   ].filter(Boolean).join(' ')}
                   style={{
                     width: tileSize, height: tileSize, fontSize: layout.cell * 0.47,
@@ -590,8 +612,17 @@ export default function Game({
                 />
               );
             })}
-            {lesson && (
-              <div className='lesson-note' style={box(layout.actions)} role='status'><p key={lesson.note}>{lesson.note}</p></div>
+            {lesson && !unread && (
+              <div
+                className={`lesson-note ${lesson.card ? 'lesson-note--read' : ''}`} role='status'
+                style={{
+                  ...box(layout.actions),
+                  '--from-x': `${size.width / 2 - layout.actions.x - layout.actions.width / 2}px`,
+                  '--from-y': `${size.height / 2 - layout.actions.y - layout.actions.height / 2}px`,
+                } as CSSProperties}
+              >
+                <p key={lesson.note}>{lesson.note}</p>
+              </div>
             )}
             {!tutorial && <div className='actions' style={box(layout.actions)}>
               <GameButton onClick={onUndo} disabled={!canUndo}>Undo</GameButton>
@@ -648,6 +679,9 @@ export default function Game({
             You have {hintsLeft} of {hintsAllowed} left on this board.
           </p>
         </ConfirmPanel>
+      )}
+      {unread && lesson?.card && openedNote === lesson.note && (
+        <LessonCard key={lesson.note} {...lesson.card} onClose={() => setReadNote(lesson.note)}/>
       )}
       {tutorial && showScore && <TutorialDonePanel onClose={onEnd}/>}
       {!tutorial && showScore && final && !asking && (

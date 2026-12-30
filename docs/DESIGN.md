@@ -93,7 +93,9 @@ Only on board 5, so new players learn the normal rules first. It is one of the 8
 
 ## Learning to play
 - **The tutorial** (`src/engine/tutorial.ts`) is one fixed tier 1 board with 5 blanks, about a minute long, played on the real game screen. The first four moves are guided: only the ringed tile moves, and only onto the ringed square. They cover dragging, × before +, a wrong guess made on purpose, which squashes some cherries, and mending it. Then the player places the last two tiles alone, one of them to win an orange.
-- What it says is a short note, two lines at most on a small phone, lying where the buttons usually are. The clock and buttons are left out, since it needs neither.
+- **Each step is read first, then done.** It opens as a card in the middle of the screen. Got it sends it down to where the buttons usually are, as a short reminder of what to do, two lines at most on a small phone. The next card waits a moment after each move, so what the move did can be seen. (The first tester didn't know which tiles to use, or that the wrong move was meant to be wrong.)
+- **During a guided move the table goes dark** except for the tile and its square, with an arrow from one to the other that shortens as the tile is dragged. This starts before the tile is picked up, since the first question is which tile. The dark is light enough to read the equations through.
+- The clock and buttons are left out, since it needs neither.
 - It has no score, earns no XP and isn't saved, so it never touches a run.
 - **Offered once,** when a player with no XP and no run first presses Play: Show me how, or Skip. It can be skipped at any point, and the ? on the home screen replays it.
 - **Powers and roots, and the mystery tile, aren't in it.** Each has a panel of its own, shown once, before the first board that has one, with the clock stopped. In the tutorial they'd be forgotten long before they were needed. Boards opened by the address don't show these.
