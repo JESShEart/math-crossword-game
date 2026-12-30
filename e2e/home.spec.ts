@@ -63,13 +63,14 @@ test('a fruit on the title is squashed when pressed, and another takes its place
   await expect(fruit).not.toHaveAttribute('data-fruit', before);
 });
 
-test('a loose tile on the title hops when pressed, higher if pressed again in mid-air, and settles', async ({page}) => {
+test('a loose tile on the title hops when pressed, no higher if pressed again in mid-air, and settles', async ({page}) => {
   await page.goto('/');
   await page.waitForTimeout(1200); // everything has landed
   for (const tile of await page.locator('.title-tile').all()) {
     const face = tile.locator('.tile-face');
-    const top = async () => (await face.boundingBox())!.y;
-    const before = await top();
+    // its middle, which tilting doesn't move
+    const height = async () => { const box = (await face.boundingBox())!; return box.y + box.height / 2; };
+    const before = await height();
     const peak = (presses: number) => tile.evaluate(async (el, times) => {
       const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
       const press = () => el.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
@@ -78,17 +79,17 @@ test('a loose tile on the title hops when pressed, higher if pressed again in mi
       const hop = el.firstElementChild!.getAnimations().at(-1)!;
       hop.pause();
       hop.currentTime = 124;
-      const y = el.firstElementChild!.getBoundingClientRect().y;
+      const box = el.firstElementChild!.getBoundingClientRect();
       hop.play();
-      return y;
+      return box.y + box.height / 2;
     }, presses);
     const once = await peak(1);
     expect(once).toBeLessThan(before - 10);
     await page.waitForTimeout(600);
-    expect(await top()).toBeCloseTo(before, 0);
-    expect(await peak(4)).toBeLessThan(once - 10);
+    expect(await height()).toBeCloseTo(before, 0);
+    expect(Math.abs(await peak(4) - once)).toBeLessThan(1);
     await page.waitForTimeout(600);
-    expect(await top()).toBeCloseTo(before, 0);
+    expect(await height()).toBeCloseTo(before, 0);
     await tile.click(); // nothing is in the way of a real press
     expect(await face.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
   }

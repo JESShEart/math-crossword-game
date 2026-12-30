@@ -5,10 +5,8 @@ import {sounds} from './sound';
 /** The whole hop, and when in it the tile first touches down. A small bounce follows, which sounds.settle is timed to. */
 const HOP_MS = 460;
 const LANDS = 0.6;
-/** How high it goes in % of its size, how much each press in mid-air adds, and the most it can reach. */
+/** How high it goes, in % of its size. */
 const HEIGHT = 50;
-const HIGHER = 18;
-const HIGHEST = 125;
 
 interface IProps {
   readonly number: number;
@@ -25,7 +23,7 @@ export default function TitleTile({number, x, y, lean, turn}: IProps) {
   const faceRef = useRef<HTMLSpanElement>(null);
   const hopRef = useRef<Animation>(undefined);
   const landingRef = useRef<number>(undefined);
-  /** Presses since it was last on the table. */
+  /** Presses since it was last on the table. It tilts the other way on each. */
   const pressesRef = useRef(0);
 
   useEffect(() => () => window.clearTimeout(landingRef.current), []);
@@ -38,13 +36,12 @@ export default function TitleTile({number, x, y, lean, turn}: IProps) {
     hopRef.current?.cancel();
     window.clearTimeout(landingRef.current);
 
-    const height = Math.min(HEIGHT + HIGHER * pressesRef.current, HIGHEST);
     const side = pressesRef.current % 2 ? -1 : 1;
     const tilt = side * (7 + Math.random() * 9);
     pressesRef.current++;
     hopRef.current = face.animate([
       {translate, rotate, scale, easing: 'ease-out'},
-      {offset: 0.27, translate: `0 -${height}%`, rotate: `${tilt}deg`, scale: '1.1', easing: 'ease-in'},
+      {offset: 0.27, translate: `0 -${HEIGHT}%`, rotate: `${tilt}deg`, scale: '1.1', easing: 'ease-in'},
       {offset: LANDS, translate: '0 0%', rotate: `${-tilt / 3}deg`, scale: '1.08 0.88', easing: 'ease-out'},
       {offset: 0.74, translate: '0 -8%', rotate: `${tilt / 5}deg`, scale: '1', easing: 'ease-in'},
       {offset: 0.88, translate: '0 0%', rotate: '0deg', scale: '1.03 0.96'},
