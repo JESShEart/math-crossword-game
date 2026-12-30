@@ -36,8 +36,8 @@ export interface ILessonCard {
 export interface ILesson {
   /** Kept at the bottom while the player does it. Keep it short: it has to fit two lines on a small phone. */
   readonly note: string;
-  /** Shown first in the middle of the screen, until the player presses Got it. Left out when the note is enough. */
-  readonly card?: ILessonCard;
+  /** Read first, one after another in the middle of the screen. No two have the same title. Left out when the note is enough. */
+  readonly cards?: readonly ILessonCard[];
   /** The only tile that can be moved, and the only blank it can go on. Left out when the player is on their own. */
   readonly move?: {readonly tile: number; readonly blank: number};
 }
@@ -45,41 +45,52 @@ export interface ILesson {
 /** The guided moves, in order. The third is wrong on purpose, and the fourth mends it. */
 const GUIDED: readonly ILesson[] = [
   {
-    card: {
-      title: 'Make the math work',
-      math: '6 + 10 − 7 = 9',
-      text: 'Every row and column has to be true. A 6 finishes the top row.',
-    },
+    cards: [
+      {
+        title: 'Make the math work',
+        math: '6 + 10 − 7 = 9',
+        text: 'Every row and column has to be true. A 6 finishes the top row.',
+      },
+    ],
     note: 'Drag the 6 to the glowing square.',
     move: {tile: 3, blank: 0},
   },
   {
-    card: {
-      title: 'Order of operations',
-      math: '2 + 3 × 2 = 2 + 6 = 8',
-      // the spaces inside each pair don't break
-      text: 'Do ×\u00a0and\u00a0÷ before +\u00a0and\u00a0−. When they rank the same, go left to right, or top to bottom in a column.',
-    },
+    cards: [
+      {
+        title: 'Order of operations',
+        math: '2 + 3 × 2 = 2 + 6 = 8',
+        // the spaces inside each pair don't break
+        text: 'Do ×\u00a0and\u00a0÷ before +\u00a0and\u00a0−. When they rank the same, go left to right, or top to bottom in a column.',
+      },
+    ],
     note: 'Drag the 8 to the glowing square.',
     move: {tile: 4, blank: 1},
   },
   {
-    card: {
-      title: 'Now make a mistake',
-      picture: 'clean',
-      text: 'A gold star means a row or column is clean: it was never wrong. To see what a mistake does, '
-        + 'put the 5 where it doesn’t belong.',
-    },
+    cards: [
+      {
+        title: 'Gold stars',
+        picture: 'clean',
+        text: 'You’ve earned some! A gold star means a row or column is clean: it’s right, and it was never wrong.',
+      },
+      {
+        title: 'Now make a mistake',
+        text: 'Let’s see what a wrong tile does. The 5 doesn’t belong in the next square, but put it there anyway.',
+      },
+    ],
     note: 'Drag the 5 to the glowing square. It’s wrong on purpose.',
     move: {tile: 2, blank: 2},
   },
   {
-    card: {
-      title: 'Red means wrong',
-      picture: 'bad',
-      math: '1 × 5 − 1 = 4, not 2',
-      text: 'This row and column aren’t clean any more, and the cherries got squashed. A 3 will fix the math.',
-    },
+    cards: [
+      {
+        title: 'Red means wrong',
+        picture: 'bad',
+        math: '1 × 5 − 1 = 4, not 2',
+        text: 'This row and column aren’t clean any more, and the cherries got squashed. A 3 will fix the math.',
+      },
+    ],
     note: 'Drag the 3 onto the 5 to swap them.',
     move: {tile: 0, blank: 2},
   },
@@ -87,12 +98,14 @@ const GUIDED: readonly ILesson[] = [
 
 /** After the guided moves, the player finishes the board alone. */
 const ON_YOUR_OWN: ILesson = {
-  card: {
-    title: 'Fixed!',
-    picture: 'orange',
-    text: 'Clean rows and columns are the best way to score, and they save the fruit for extra points. '
-      + 'The last two tiles are up to you, so take your time.',
-  },
+  cards: [
+    {
+      title: 'Fixed!',
+      picture: 'orange',
+      text: 'Clean rows and columns are the best way to score, and they save the fruit for extra points. '
+        + 'The last two tiles are up to you, so take your time.',
+    },
+  ],
   note: 'Place the last two tiles on your own.',
 };
 

@@ -182,11 +182,13 @@ export default function Game({
   const shownPenalty = useRolling(penalty);
   const rushing = shownPenalty !== penalty;
   const lesson = tutorial ? tutorialLesson(game) : undefined;
-  /** The notes of the last tutorial cards to be opened and read. */
+  /** The note of the last step whose cards were opened. */
   const [openedNote, setOpenedNote] = useState<string>();
-  const [readNote, setReadNote] = useState<string>();
-  /** The tutorial has something to be read before the next move. */
-  const unread = !!lesson?.card && readNote !== lesson.note;
+  /** The titles of the cards that have been read. */
+  const [readCards, setReadCards] = useState<readonly string[]>([]);
+  /** The next thing to read before this step's move. */
+  const card = lesson?.cards?.find(({title}) => !readCards.includes(title));
+  const unread = !!card;
 
   const {placement, history, pinned, spoiled, hintsUsed} = game;
   const wholeSeconds = Math.floor(elapsed);
@@ -614,7 +616,7 @@ export default function Game({
             })}
             {lesson && !unread && (
               <div
-                className={`lesson-note ${lesson.card ? 'lesson-note--read' : ''}`} role='status'
+                className={`lesson-note ${lesson.cards ? 'lesson-note--read' : ''}`} role='status'
                 style={{
                   ...box(layout.actions),
                   '--from-x': `${size.width / 2 - layout.actions.x - layout.actions.width / 2}px`,
@@ -680,12 +682,12 @@ export default function Game({
           </p>
         </ConfirmPanel>
       )}
-      {unread && lesson?.card && openedNote === lesson.note && (
+      {card && openedNote === lesson?.note && (
         <LessonCard
-          key={lesson.note} title={lesson.card.title} picture={lesson.card.picture} math={lesson.card.math}
-          onClose={() => setReadNote(lesson.note)}
+          key={card.title} title={card.title} picture={card.picture} math={card.math}
+          onClose={() => setReadCards([...readCards, card.title])}
         >
-          <p>{lesson.card.text}</p>
+          <p>{card.text}</p>
         </LessonCard>
       )}
       {tutorial && showScore && <TutorialDonePanel isFirst={tutorial === 'first'} onClose={onNext}/>}

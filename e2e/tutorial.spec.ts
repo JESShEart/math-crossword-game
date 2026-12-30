@@ -40,6 +40,13 @@ for (const [name, width, height] of [
       [0, 2, 'Drag the 3', 'Red means wrong'], [2, 3, 'last two tiles', 'Fixed!'], [1, 4, 'orange', ''],
     ] as const;
     for (const [k, [tile, blank, says, first]] of moves.entries()) {
+      if (k === 2) {
+        await expect(card(page)).toContainText('Gold stars');
+        await page.waitForTimeout(450);
+        await page.screenshot({path: `test-results/tutorial-${name}-stars.png`});
+        await expect(page.getByRole('button', {name: 'Got it'})).toBeInViewport({ratio: 1});
+        await press(page, 'Got it');
+      }
       if (first) {
         // read in the middle of the screen, then kept at the bottom
         await expect(card(page)).toContainText(first);
@@ -93,11 +100,11 @@ for (const [name, width, height] of [
 
 test('the tutorial can be done by keyboard', async ({page}) => {
   await startTutorial(page);
-  const gotIt = async (title: string) => {
+  const gotIt = async (title: string, next?: string) => {
     await expect(card(page)).toContainText(title);
     await expect(page.getByRole('button', {name: 'Got it'})).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(card(page)).toHaveCount(0);
+    if (next) { await expect(card(page)).toContainText(next); } else { await expect(card(page)).toHaveCount(0); }
   };
   const keys = async (...names: string[]) => { for (const name of names) { await page.keyboard.press(name); } };
   const placed = page.locator('.tile--placed');
@@ -109,6 +116,7 @@ test('the tutorial can be done by keyboard', async ({page}) => {
   await expect(placed).toHaveCount(1);
   await gotIt('Order of operations');
   await keys('Space', 'Space');
+  await gotIt('Gold stars', 'make a mistake');
   await gotIt('make a mistake');
   await keys('Space', 'Space');
   await gotIt('Red means wrong');
