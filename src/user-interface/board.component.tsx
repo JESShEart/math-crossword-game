@@ -3,9 +3,9 @@ import {Mod, MODS, SYMBOLS} from '../engine/equation';
 import {Fruits} from '../engine/fruit';
 import {IPuzzle} from '../engine/generator';
 import './board.component.css';
-import CleanMark from './clean-mark.component';
 import {ILayout, squareCentre, TILE, tileSpot} from './layout';
 import {FRUIT_NAME, fruitWorth} from './fruit';
+import StudPicture from './stud-picture.component';
 import {STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
@@ -48,10 +48,7 @@ function ModMark({mod}: {mod: NonNullable<Mod>}) {
   );
 }
 
-/** The marker at the end of a row or column. Its shape changes along with its colour. */
-/** Radius of the round studs. The clean one is a star instead. */
-const STUD_RADIUS = {open: 5, cracked: 7, mended: 9.5, bad: 9.5};
-
+/** The marker at the end of a row or column. */
 function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
   return (
     <svg
@@ -60,14 +57,7 @@ function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
       aria-label={`This ${line}: ${STUD_TIP[look]}`}
       {...tip(STUD_TIP[look])}
     >
-      <g key={look} className={`stud-face stud-face--${look}`}>
-        {look === 'clean'
-          ? <CleanMark/>
-          : <circle className='stud-body' r={STUD_RADIUS[look]}/>}
-        {look === 'mended' && <path className='stud-mark' d='M-3.6 .2-1 2.8 3.8-2.6'/>}
-        {look === 'cracked' && <path className='stud-mark' d='M1.6-6.6-1.6-2 1.8 1.4-1.2 6.7'/>}
-        {look === 'bad' && <path className='stud-mark' d='M-4.6-2.2H4.6M-4.6 2.2H4.6M2.6-5.6-2.6 5.6'/>}
-      </g>
+      <StudPicture key={look} look={look}/>
     </svg>
   );
 }

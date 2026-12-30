@@ -95,6 +95,7 @@ test('the tutorial can be done by keyboard', async ({page}) => {
   await startTutorial(page);
   const gotIt = async (title: string) => {
     await expect(card(page)).toContainText(title);
+    await expect(page.getByRole('button', {name: 'Got it'})).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(card(page)).toHaveCount(0);
   };

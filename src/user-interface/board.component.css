@@ -96,20 +96,8 @@
 
 .stud { position: absolute; }
 .stud svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.stud-face { animation: stud-in 0.3s ease-out; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
-.stud-face--open .stud-body { fill: #5d3a18; stroke: #e0b57c; stroke-width: 1.5; }
-.stud-face--cracked .stud-body, .stud-face--mended .stud-body { fill: #dcb67c; stroke: #6a4115; stroke-width: 1; }
-.stud-face--bad .stud-body { fill: var(--red); stroke: #fff; stroke-width: 1.4; }
-.stud-mark { fill: none; stroke: #4a2c08; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.stud-face--cracked .stud-mark { stroke-width: 1.7; }
-.stud-face--bad .stud-mark { stroke: #fff; stroke-width: 1.9; }
-
-@keyframes stud-in {
-  from { transform: scale(0.3); }
-  65% { transform: scale(1.3); }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .stud-face, .op--bad { animation: none; }
+  .op--bad { animation: none; }
   .well--open::after { animation: none; }
 }

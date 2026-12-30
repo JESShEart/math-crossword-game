@@ -26,6 +26,8 @@ export const TUTORIAL_FRUITS: Fruits = [null, null, 'cherries', null, 'orange'];
 
 export interface ILessonCard {
   readonly title: string;
+  /** Drawn above the text: the marker of a clean line or a wrong one, or the fruit still to win. */
+  readonly picture?: 'clean' | 'bad' | 'orange';
   /** Has a line to itself, so it never wraps. Keep math out of the text, where it could. */
   readonly math?: string;
   readonly text: string;
@@ -64,6 +66,7 @@ const GUIDED: readonly ILesson[] = [
   {
     card: {
       title: 'Now make a mistake',
+      picture: 'clean',
       text: 'A gold star means a row or column is clean: it was never wrong. To see what a mistake does, '
         + 'put the 5 where it doesn’t belong.',
     },
@@ -73,6 +76,7 @@ const GUIDED: readonly ILesson[] = [
   {
     card: {
       title: 'Red means wrong',
+      picture: 'bad',
       math: '1 × 5 − 1 = 4, not 2',
       text: 'This row and column aren’t clean any more, and the cherries got squashed. A 3 will fix the math.',
     },
@@ -85,7 +89,9 @@ const GUIDED: readonly ILesson[] = [
 const ON_YOUR_OWN: ILesson = {
   card: {
     title: 'Fixed!',
-    text: 'Clean rows and columns are the best way to score, so take your time. The last two tiles are up to you. Keep them clean!',
+    picture: 'orange',
+    text: 'Clean rows and columns are the best way to score, and they save the fruit for extra points. '
+      + 'The last two tiles are up to you, so take your time.',
   },
   note: 'Place the last two tiles on your own.',
 };

@@ -681,7 +681,10 @@ export default function Game({
         </ConfirmPanel>
       )}
       {unread && lesson?.card && openedNote === lesson.note && (
-        <LessonCard key={lesson.note} title={lesson.card.title} math={lesson.card.math} onClose={() => setReadNote(lesson.note)}>
+        <LessonCard
+          key={lesson.note} title={lesson.card.title} picture={lesson.card.picture} math={lesson.card.math}
+          onClose={() => setReadNote(lesson.note)}
+        >
           <p>{lesson.card.text}</p>
         </LessonCard>
       )}

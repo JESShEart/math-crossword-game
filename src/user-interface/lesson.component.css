@@ -23,7 +23,9 @@
 }
 .lesson-card h2 { margin: 0 0 10px; font: 700 25px/1.1 var(--font-display); }
 .lesson-card p { margin: 0 0 18px; font-size: 17px; line-height: 1.4; text-wrap: balance; }
-.lesson-card .lesson-math { margin-bottom: 12px; font-size: 21px; font-weight: 800; white-space: nowrap; }
+.lesson-card .lesson-math { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 12px; font-size: 21px; font-weight: 800; white-space: nowrap; }
+.lesson-math svg { flex: none; width: 32px; height: 32px; overflow: visible; }
+.lesson-math svg:only-child { width: 46px; height: 46px; }
 @keyframes lesson-fade { from { opacity: 0; } }
 
 /* Dark everywhere but the square, by the shadows of a box around it, with a still ring that fits it exactly. Later things at the same height are drawn over it. */
