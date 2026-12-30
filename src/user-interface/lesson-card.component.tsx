@@ -1,6 +1,5 @@
 import {ReactNode, useEffect, useRef} from 'react';
 import {ILessonCard} from '../engine/tutorial';
-import FruitPicture from './fruit-picture.component';
 import GameButton from './game-button.component';
 import './lesson.component.css';
 import {sounds} from './sound';
@@ -33,8 +32,7 @@ export default function LessonCard({title, picture, math, button = 'Got it', onC
         <h2>{title}</h2>
         {(picture || math) && (
           <p className='lesson-math'>
-            {picture === 'orange' && <svg viewBox='0 0 100 100' aria-hidden><FruitPicture fruit={picture}/></svg>}
-            {(picture === 'clean' || picture === 'bad') && <svg viewBox='-12 -12 24 24' aria-hidden><StudPicture look={picture}/></svg>}
+            {picture && <svg viewBox='-12 -12 24 24' aria-hidden><StudPicture look={picture}/></svg>}
             {math}
           </p>
         )}

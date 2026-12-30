@@ -26,8 +26,8 @@ export const TUTORIAL_FRUITS: Fruits = [null, null, 'cherries', null, 'orange'];
 
 export interface ILessonCard {
   readonly title: string;
-  /** Drawn above the text: the marker of a clean line or a wrong one, or the fruit still to win. */
-  readonly picture?: 'clean' | 'bad' | 'orange';
+  /** Drawn above the text: the marker of a line that is clean, wrong, or right but no longer clean. */
+  readonly picture?: 'clean' | 'bad' | 'mended';
   /** Has a line to itself, so it never wraps. Keep math out of the text, where it could. */
   readonly math?: string;
   readonly text: string;
@@ -101,9 +101,9 @@ const ON_YOUR_OWN: ILesson = {
   cards: [
     {
       title: 'Fixed!',
-      picture: 'orange',
-      text: 'Clean rows and columns are the best way to score, and they save the fruit for extra points. '
-        + 'The last two tiles are up to you, so take your time.',
+      picture: 'mended',
+      text: 'A plain check means it’s right, but not clean. Clean rows and columns score best and save the fruit, '
+        + 'so take your time with the last two tiles.',
     },
   ],
   note: 'Place the last two tiles on your own.',
