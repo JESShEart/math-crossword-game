@@ -69,7 +69,6 @@
   cursor: pointer;
   --focus-ring-offset: -4px;
 }
-.book-tab svg { width: 24px; height: 24px; overflow: visible; vertical-align: middle; }
 .book-tab:hover { background: #f2e4c6; }
 .book-tab[aria-current] { height: 41px; background: #fffdf5; font-size: 22px; }
 

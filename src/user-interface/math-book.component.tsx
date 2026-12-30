@@ -2,7 +2,6 @@ import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {IStats} from '../engine/stats';
 import BookPage from './book-pages.component';
 import {BOOK_CHAPTERS, PAGE_COUNT, PAGES_EACH} from './bookChapters';
-import FruitPicture from './fruit-picture.component';
 import GameButton from './game-button.component';
 import './math-book.component.css';
 import {sounds} from './sound';
@@ -63,7 +62,7 @@ export default function MathBook({stats, onClose, onTutorial}: IProps) {
               key={name} type='button' className='book-tab' aria-label={name} aria-current={k === chapter ? 'page' : undefined}
               {...tip(name)} onClick={() => turnTo(k * PAGES_EACH)}
             >
-              {tab ?? <svg viewBox='0 0 100 100' aria-hidden><FruitPicture fruit='cherries'/></svg>}
+              {tab}
             </button>
           ))}
         </nav>

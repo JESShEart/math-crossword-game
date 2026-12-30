@@ -105,12 +105,12 @@ Only on board 5, so new players learn the normal rules first. It is one of the 8
 
 ## The math book
 A school math book to look things up in, opened by the book button in the top right, on home and on every board (`math-book.component.tsx`; the words are in `book-pages.component.tsx`).
-- **Chapters:** how to play, reading the board, the order of operations, powers and roots, the mystery tile, and My stickers. Each is two pages: side by side on a wide window, one at a time on a phone. Paper tabs jump to a chapter, arrows (or the arrow keys) turn the pages, and it opens where it was left.
+- **Chapters:** how to play, reading the board, the order of operations, powers and roots, the mystery tile, and the collection. Each is two pages: side by side on a wide window, one at a time on a phone. Paper tabs jump to a chapter, arrows (or the arrow keys) turn the pages, and it opens where it was left.
 - **Reading down a column** gets the most room, since most people have never read math that way: a finger moves down a column while a ring moves along the same equation written out.
 - **During a board** it stops the clock and hides the board, as pausing does, or it would be free thinking time. The tutorial button is left out there, since it would leave the board. The tutorial itself has no book.
 - Every chapter is open from the start, and the table of squares and cubes is there during a board: looking up 7² is how people learn it.
 - It replaced the tooltips on power and root squares, which looked sloppy. A fruit there still says what it's worth.
-- **My stickers,** the last chapter, shows each fruit won with a count, and a faded one in a dashed ring for any still to win. Facing it is For the record: boards solved, clean lines, hints, time, fruit squashed (and the juice that makes) and medals. It's only for fun, with no goals or rewards, and stays in the book and off home.
+- **Collection,** the last chapter, shows each fruit won with a count, and a faded one in a dashed ring for any still to win. Facing it is For the record: boards solved, clean lines, hints, time, fruit squashed (and the juice that makes) and medals. It's only for fun, with no goals or rewards, and stays in the book and off home.
   - The counts (`src/engine/stats.ts`) are saved as each board is solved, so a run stopped early still counts. They began at zero with version 1.2, since the fruit won before wasn't recorded. Boards opened by the address don't count.
 
 ## Tiers and unlocks

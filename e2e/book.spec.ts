@@ -74,7 +74,7 @@ test('fruit won goes on the sticker page', async ({page}) => {
   await press(page, 'Resume');
   await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
   await press(page, 'Math book');
-  await press(page, 'My stickers');
+  await press(page, 'Collection');
   await expect(page.locator('.sticker-missing')).toHaveCount(4);
   await press(page, 'Close');
   await page.waitForTimeout(320);
@@ -94,7 +94,7 @@ test('fruit won goes on the sticker page', async ({page}) => {
   await press(page, 'Play');
   await press(page, 'Resume');
   await press(page, 'Math book');
-  await press(page, 'My stickers');
+  await press(page, 'Collection');
   await expect(page.locator('.sticker-sheet li').first()).toContainText('×1');
   await expect(page.locator('.sticker-missing')).toHaveCount(3);
   await page.waitForTimeout(400);
@@ -109,7 +109,7 @@ test('fruit won goes on the sticker page', async ({page}) => {
     await press(page, 'Play');
     await press(page, 'Resume');
     await press(page, 'Math book');
-    await press(page, 'My stickers');
+    await press(page, 'Collection');
     await page.waitForTimeout(400);
     await page.screenshot({path: `test-results/stickers-${name}.png`});
     if (width < 640) { await page.keyboard.press('ArrowRight'); }

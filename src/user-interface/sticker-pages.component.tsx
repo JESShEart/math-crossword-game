@@ -16,7 +16,7 @@ export function MyStickers({stats}: {stats: IStats}) {
   const fruits = Object.keys(stats.fruits) as Fruit[];
   return (
     <>
-      <h3>Fruit collection</h3>
+      <h3>Fruit stickers</h3>
       <p>{fruits.some((fruit) => stats.fruits[fruit]) ? 'All the fruit you\'ve won.' : 'Win a fruit, and it goes here.'}</p>
       <ul className='sticker-sheet'>
         {fruits.map((fruit) => {
