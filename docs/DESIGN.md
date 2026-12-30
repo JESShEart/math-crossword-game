@@ -42,7 +42,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   - It doesn't finish a line whose fruit can still be won, unless every open square would: that prize is the player's.
   - A hint's tile is pinned in place, so a later hint never contradicts an earlier one. A hint can't be undone.
   - **Cost:** a hint adds time to the clock, 30 s on the first tier up to 90 s on the last: roughly how long working out a tile takes, so using one is a real gamble. The button asks first and states the cost, which then flies to the clock; the clock turns red and visibly runs forward.
-- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board, and the stopped clock blinks like one after a power cut. Leaving the page pauses, so returning shows the pause screen.
+- **Timer:** runs only while the page is visible and the game isn't paused. Pausing covers the board, and the stopped clock blinks like one after a power cut. Leaving the page pauses, so returning shows the pause screen. The pause key is built into the right end of the clock's casing, and pressing the clock anywhere pauses: it's what pausing stops, and it leaves just the book and sound buttons in the corner, as on home.
 
 ## Scoring
 - Board score = clean equations + fruit + time bonus. An equation that was ever wrong earns nothing, though it must still be fixed to finish the board. There are no points for unused hints.

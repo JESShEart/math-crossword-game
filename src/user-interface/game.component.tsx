@@ -27,6 +27,7 @@ import {News, NewsPanel, TutorialDonePanel} from './lesson-panels.component';
 import MathBook from './math-book.component';
 import {reducedMotion} from './motion';
 import {fullRack, moveToSlot, syncRack} from './rack';
+import PauseClock from './pause-clock.component';
 import PausePanel from './pause-panel.component';
 import RunMark from './run-mark.component';
 import ScorePanel from './score-panel.component';
@@ -529,17 +530,16 @@ export default function Game({
       >
         <header className='top-bar' style={box(layout.bar)}>
           <div className='top-left'><Title/>{!tutorial && <><TierMark tier={puzzle.tier}/><RunMark board={board}/></>}</div>
-          {tutorial ? <span/> : <LcdClock ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={stopped}/>}
+          {tutorial ? <span/> : (
+            <PauseClock
+              ref={clockRef} seconds={elapsed + shownPenalty} rushing={rushing} blinking={stopped}
+              disabled={solved || hinting} onPause={() => setPaused(true)}
+            />
+          )}
           <div className='top-right'>
-            {tutorial ? <GameButton onClick={onEnd} disabled={solved}>Skip</GameButton> : (
-              <GameButton
-                variant='icon' aria-label='Pause' {...tip('Pause. This hides the board.')} disabled={solved || hinting}
-                onClick={() => setPaused(true)}
-              >
-                <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
-              </GameButton>
-            )}
-            {!tutorial && <BookButton disabled={solved || hinting} onClick={() => setAsking('book')}/>}
+            {tutorial
+              ? <GameButton onClick={onEnd} disabled={solved}>Skip</GameButton>
+              : <BookButton disabled={solved || hinting} onClick={() => setAsking('book')}/>}
             <SoundButton/>
           </div>
         </header>

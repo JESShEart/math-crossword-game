@@ -16,7 +16,7 @@ for (const [name, width, height] of [
     await page.screenshot({path: `test-results/book-${name}-bar.png`});
     // the clock has room between the title and the buttons
     const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
-    const [left, clock, right] = [await box('.top-left'), await box('.lcd'), await box('.top-right')];
+    const [left, clock, right] = [await box('.top-left'), await box('.pause-clock'), await box('.top-right')];
     expect(left.x + left.width).toBeLessThanOrEqual(clock.x);
     expect(clock.x + clock.width).toBeLessThanOrEqual(right.x);
     expect(right.x + right.width).toBeLessThanOrEqual(width);

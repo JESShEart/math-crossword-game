@@ -607,7 +607,7 @@ for (const [name, width, height] of SCREENS) {
     await expect(tileAt(page, solution[2]!)).toBeInViewport({ratio: 1});
     await expect(page.getByRole('button', {name: /^Hint/})).toBeInViewport({ratio: 1});
     // the tier and the run's dots stay clear of the clock, and inside the bar
-    const [bar, clock] = [(await page.locator('.top-bar').boundingBox())!, (await page.locator('.top-bar .lcd').boundingBox())!];
+    const [bar, clock] = [(await page.locator('.top-bar').boundingBox())!, (await page.locator('.pause-clock').boundingBox())!];
     for (const mark of ['.tier-mark', '.run-mark']) {
       const box = (await page.locator(mark).boundingBox())!;
       expect(box.x + box.width).toBeLessThan(clock.x - 3);
