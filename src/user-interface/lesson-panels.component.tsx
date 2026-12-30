@@ -47,6 +47,7 @@ const NEWS: Record<News, {title: string; picture: ReactNode; text: ReactNode}> =
       <>
         <p>Some squares have a power or a root. It works on whatever tile you put there.</p>
         <p>3² = 3 × 3 = 9<br/>2³ = 2 × 2 × 2 = 8<br/>√9 = 3, since 3 × 3 = 9</p>
+        <p>It&apos;s in the math book if you forget.</p>
       </>
     ),
   },

@@ -1,0 +1,185 @@
+.book-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(50 36 24 / 0.45);
+  animation: book-fade 0.25s;
+}
+
+/* A cloth cover, showing around the pages. */
+.book {
+  --cell: 38px;
+  /* the width of each number and sign of an equation written out */
+  --letter: 26px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(430px, 100vw - 16px);
+  height: min(690px, 100dvh - 16px);
+  padding: 0 9px 10px;
+  border-radius: 10px;
+  background: linear-gradient(rgb(255 255 255 / 0.1), transparent 30%), #7b2f3a;
+  box-shadow: inset 0 0 0 2px rgb(60 10 20 / 0.35), 0 22px 50px rgb(40 25 10 / 0.5);
+  animation: book-in 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.book-pages { display: flex; flex: 1; min-height: 0; }
+.book-page {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden auto;
+  padding: 14px 18px 10px;
+  border-radius: 3px;
+  background: #fffdf5;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  color: #2b2621;
+  font-size: 15.5px;
+  line-height: 1.4;
+  text-align: center;
+  animation: book-turn 0.25s ease-out;
+}
+.book-page > * { flex: none; }
+.book-page p { margin: 0; text-wrap: balance; }
+.book-page h2 { align-self: stretch; margin: 0; padding-bottom: 6px; border-bottom: 1px solid #a9c4d6; color: #6d5a48; font: 700 13px/1 var(--font-ui); }
+.book-page h3 { margin: 0; font: 700 24px/1.1 var(--font-display); }
+.book-page ul, .book-page ol { margin: 0; padding: 0; list-style: none; }
+.book-page footer { margin-top: auto; color: #6d5a48; font-size: 12px; }
+
+.book-buttons { display: flex; align-items: center; justify-content: center; gap: 22px; padding-top: 11px; }
+.book-buttons .game-button { --focus-ring-color: #fff; }
+
+/* Paper tabs. The open chapter's joins its page. */
+.book-tabs { display: flex; gap: 5px; align-items: flex-end; height: 46px; padding: 0 8px; }
+.book-tab {
+  flex: 1;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: #e3d2ae;
+  color: #4a2b12;
+  font: 800 18px/1 var(--font-ui);
+  cursor: pointer;
+  --focus-ring-offset: -4px;
+}
+.book-tab:hover { background: #f2e4c6; }
+.book-tab[aria-current] { height: 41px; background: #fffdf5; font-size: 22px; }
+
+/* The board's squares, in the flow of the page. */
+.book-square {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--cell);
+  height: var(--cell);
+  border: 1.5px solid var(--wood-dark);
+  font: 600 calc(var(--cell) * 0.47)/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.book-square.given { font-weight: 700; }
+.book-tile {
+  position: absolute;
+  width: calc(var(--side) * 100%);
+  height: calc(var(--side) * 100%);
+  translate: -50% -50%;
+  font-size: calc(var(--scale) * 1em);
+  font-weight: 700;
+}
+.book-line { position: relative; display: inline-flex; }
+.book-line .book-square + .book-square { margin-left: -1.5px; }
+.book-line--down { flex-direction: column; }
+.book-line--down .book-square + .book-square { margin: -1.5px 0 0; }
+
+.book-beside, .book-read { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.book-read { gap: 47px; }
+.book-read p { margin-bottom: 8px; color: #6d5a48; }
+.book-flat { position: relative; display: flex; font-size: 20px; font-weight: 700; }
+.book-flat span { flex: none; width: var(--letter); }
+
+/* The finger and both rings take the same 7 steps together. */
+.book-ring { position: absolute; border-radius: 5px; box-shadow: 0 0 0 3px #ffb300, 0 0 0 4.5px #6e3e00; pointer-events: none; }
+.book-line--down .book-ring { top: 0; left: 0; width: var(--cell); height: var(--cell); animation: book-read-down 7s steps(7) infinite; }
+.book-flat .book-ring { top: -1px; left: 0; width: var(--letter); height: 30px; animation: book-read-across 7s steps(7) infinite; }
+.book-finger { position: absolute; top: calc(var(--cell) / 2 - 12px); left: calc(100% + 6px); width: 36px; animation: book-read-down 7s steps(7) infinite; }
+.book-finger rect { fill: #f3c79c; stroke: #6e3e00; stroke-width: 1.8; }
+.book-finger path { fill: none; stroke: #6e3e00; stroke-width: 1.8; stroke-linecap: round; }
+@keyframes book-read-down { to { transform: translateY(calc((var(--cell) - 1.5px) * 7)); } }
+@keyframes book-read-across { to { transform: translateX(calc(var(--letter) * 7)); } }
+
+.book-markers { display: grid; gap: 5px; text-align: left; }
+.book-markers li { display: flex; align-items: center; gap: 10px; }
+.book-markers svg { flex: none; width: 26px; height: 26px; overflow: visible; }
+.book-fruit { display: flex; gap: 16px; font-weight: 700; }
+.book-fruit li { display: grid; justify-items: center; gap: 3px; }
+.book-fruit svg { width: 44px; height: 44px; overflow: visible; }
+
+/* What each side comes to, under the middle of it. */
+.book-page .book-sides { display: grid; grid-template-columns: 3fr 1fr 3fr; width: calc(var(--cell) * 7); margin-top: -8px; font-weight: 800; }
+.book-sides span:last-child { grid-column: 3; }
+.book-page .book-sides--early { grid-template-columns: 1fr 1fr 5fr; }
+
+.book-order { display: grid; gap: 7px; text-align: left; counter-reset: order; }
+.book-page .book-order li { display: grid; grid-template-columns: 26px 62px auto; align-items: center; counter-increment: order; }
+.book-order li::before { color: var(--magenta); font: 700 22px/1 var(--font-display); content: counter(order); }
+.book-order b { font-size: 18px; }
+.book-steps { display: grid; gap: 7px; font-size: 21px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.book-steps u { padding: 1px 5px; border-radius: 5px; background: #ffe59a; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.book-wrong { color: var(--red); font-size: 16px; }
+.book-wrong s { text-decoration-thickness: 2px; }
+
+.book-power { display: flex; align-items: center; gap: 16px; text-align: left; }
+.book-shape { flex: none; width: 60px; height: 60px; }
+.book-shape circle { fill: var(--blue); }
+.book-shape path { stroke: #4a2b12; stroke-width: 1.8; stroke-linejoin: round; }
+.book-cube-top { fill: #ffe0a3; }
+.book-cube-left { fill: #e9bf7d; }
+.book-cube-right { fill: #c99550; }
+.book-cube-lines { fill: none; }
+.book-page .book-sum { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 700; --cell: 50px; }
+.book-sum .book-square:nth-child(n + 2) { margin-left: 14px; }
+
+.book-table { border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.book-table th, .book-table td { padding: 1px 15px; text-align: right; }
+.book-table thead th { border-bottom: 1.5px solid #6d5a48; font-size: 13px; }
+.book-table tbody tr:nth-child(even) { background: #eef4f7; }
+
+@keyframes book-fade { from { opacity: 0; } }
+@keyframes book-in { from { transform: translateY(60px) rotate(2deg); opacity: 0; } }
+@keyframes book-turn { from { opacity: 0; } }
+
+@media (max-width: 359px) {
+  .book { --cell: 34px; --letter: 21px; }
+  .book-page { padding-inline: 12px; }
+}
+
+/* Two pages side by side, with the tabs down the right edge. */
+@media (min-width: 640px) {
+  .book { width: min(860px, 100vw - 72px); height: min(620px, 100dvh - 16px); margin-right: 40px; padding-top: 10px; }
+  .book-page:first-child { border-radius: 3px 0 0 3px; background: linear-gradient(to left, rgb(70 50 20 / 0.2), transparent 34px), #fffdf5; }
+  .book-page:last-child { border-radius: 0 3px 3px 0; background: linear-gradient(to right, rgb(70 50 20 / 0.2), transparent 34px), #fffdf5; }
+  .book-tabs { position: absolute; top: 22px; left: calc(100% - 9px); flex-direction: column; align-items: flex-start; height: auto; padding: 0; }
+  .book-tab { flex: none; width: 38px; height: 46px; border-radius: 0 8px 8px 0; box-shadow: 2px 2px 4px rgb(40 25 10 / 0.3); }
+  .book-tab[aria-current] { width: 46px; height: 46px; }
+}
+@media (min-width: 640px) and (max-width: 759px) { .book { --cell: 34px; --letter: 21px; } }
+
+/* a phone on its side */
+@media (max-height: 430px) {
+  .book-page { gap: 8px; padding: 9px 16px 6px; font-size: 14px; }
+  .book-page h3 { font-size: 20px; }
+  .book-buttons { padding-top: 7px; }
+  .book-tabs { top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-backdrop, .book, .book-page, .book-ring, .book-finger { animation: none; }
+}

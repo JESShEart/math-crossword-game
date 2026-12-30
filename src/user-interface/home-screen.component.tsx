@@ -2,6 +2,7 @@ import {CSSProperties, useEffect, useState} from 'react';
 import {IProfile, isNewBest, levelAt, levelCost, levelStart, openTiers} from '../engine/profile';
 import {IRun, isCleared, isLastBoard, runTotal} from '../engine/run';
 import {TIERS} from '../engine/tuning';
+import BookButton from './book-button.component';
 import {useRolling} from './clock';
 import {MathNote, Pen, Pencil} from './desk.component';
 import EndRunPanel from './end-run-panel.component';
@@ -9,6 +10,7 @@ import GameButton from './game-button.component';
 import './home-screen.component.css';
 import LevelBadge from './level-badge.component';
 import LevelPanel from './level-panel.component';
+import MathBook from './math-book.component';
 import MedalPicture from './medal.component';
 import {reducedMotion} from './motion';
 import {pointsText} from './points';
@@ -17,7 +19,6 @@ import RunPanel from './run-panel.component';
 import {sounds} from './sound';
 import SoundButton from './sound-button.component';
 import Title from './title.component';
-import {tip} from './tooltip';
 
 /** How long the level bar takes to fill. */
 const FILL_MS = 1400;
@@ -53,6 +54,7 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
   const [ending, setEnding] = useState(ended);
   /** Asking whether to end the run left part way. */
   const [asking, setAsking] = useState(false);
+  const [reading, setReading] = useState(false);
   const [landed, setLanded] = useState(reducedMotion);
 
   useEffect(() => {
@@ -90,9 +92,7 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
       <header className='home-bar'>
         <Title/>
         <div className='home-buttons'>
-          <GameButton variant='icon' aria-label='How to play' {...tip('How to play')} disabled={rising || !!run} onClick={onTutorial}>
-            <span className='home-help'>?</span>
-          </GameButton>
+          <BookButton disabled={rising || !!run} onClick={() => setReading(true)}/>
           <SoundButton/>
         </div>
       </header>
@@ -170,6 +170,15 @@ export default function HomeScreen({profile, run, ended, counts, onPlay, onResum
           }}
         />
       ) : <ResumePanel key='resume' run={run} onResume={onResume} onEnd={() => setAsking(true)}/>))}
+      {reading && (
+        <MathBook
+          onClose={() => setReading(false)}
+          onTutorial={() => {
+            setReading(false);
+            onTutorial();
+          }}
+        />
+      )}
       {levelUp && <LevelPanel key={level} level={level + 1} onClose={nextLevel}/>}
     </main>
   );

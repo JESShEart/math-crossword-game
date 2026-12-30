@@ -11,6 +11,18 @@
 .top-left { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .top-right { display: flex; gap: 10px; justify-self: end; }
 
+/* three buttons and the clock are a squeeze on a phone */
+@media (max-width: 480px), (max-height: 430px) {
+  .top-bar { padding: 0 8px; }
+  .top-right { gap: 6px; }
+  .top-right .game-button--icon { width: 38px; min-height: 38px; }
+}
+/* tighter still on a tiny phone, and a small one on its side */
+@media (max-width: 340px), (max-width: 740px) and (max-height: 430px) {
+  .top-right { gap: 5px; }
+  .top-right .game-button--icon { width: 34px; min-height: 34px; }
+}
+
 .cost-chip {
   position: fixed;
   top: 0;

@@ -10,11 +10,6 @@ import {STUD_TIP, StudLook} from './studs';
 import {tip} from './tooltip';
 
 const MOD_NAME = {sq: 'squared', cube: 'cubed', root: 'square root'};
-const MOD_TIP = {
-  sq: 'The tile here is squared: 3² = 3 × 3 = 9.',
-  cube: 'The tile here is cubed: 2³ = 2 × 2 × 2 = 8.',
-  root: 'This takes the square root of the tile here: √49 = 7.',
-};
 
 /** Half the width of one printed digit, in hundredths of a square. */
 const HALF_DIGIT = 14;
@@ -38,7 +33,7 @@ function Printed({value, mod}: {value: number; mod: Mod}) {
 }
 
 /** The √ or the small ² beside the tile. Drawn in the square, so it reads as √49 or 7² once a tile is there. */
-function ModMark({mod}: {mod: NonNullable<Mod>}) {
+export function ModMark({mod}: {mod: NonNullable<Mod>}) {
   return (
     <svg className='mod-mark' viewBox='0 0 100 100'>
       {mod === 'root'
@@ -105,8 +100,6 @@ function Board({puzzle, fruits, layout, looks, open, target}: IProps) {
     const blank = puzzle.blanks.findIndex(([a, b]) => a === i && b === j);
     const fruit = fruits[blank];
     const name = `Blank${mod ? `, ${MOD_NAME[mod]}` : ''}${fruit ? `, ${FRUIT_NAME[fruit].toLowerCase()} ${fruitWorth(fruit)}` : ''}`;
-    const worth = fruit ? fruitWorth(fruit) : undefined;
-    const about = mod ? tip(MOD_TIP[mod], worth) : worth ? tip(worth) : {};
     const spot = tileSpot(mod);
     const side = cell * TILE * spot.scale;
     return (
@@ -114,7 +107,7 @@ function Board({puzzle, fruits, layout, looks, open, target}: IProps) {
         key={k}
         className={`square well ${
           open?.includes(blank) ? 'well--open' : ''} ${target === blank ? 'well--target' : ''}`}
-        style={style} role='img' aria-label={name} {...about}
+        style={style} role='img' aria-label={name} {...(fruit ? tip(fruitWorth(fruit)) : {})}
       >
         {mod && <ModMark mod={mod}/>}
         <div

@@ -182,7 +182,8 @@ test('the tutorial is offered until it is answered, and stays on the home screen
   await press(page, 'Show me how');
   await press(page, 'Got it');
   await press(page, 'Skip');
-  await press(page, 'How to play');
+  await press(page, 'Math book');
+  await press(page, 'Play the tutorial');
   await press(page, 'Got it');
   await expect(note(page)).toContainText('Drag the 6');
   await press(page, 'Skip');

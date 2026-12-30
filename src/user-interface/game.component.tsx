@@ -10,6 +10,7 @@ import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import {retryLastTiles, tutorialLesson} from '../engine/tutorial';
 import {IProgress} from '../save';
 import Board from './board.component';
+import BookButton from './book-button.component';
 import {clockText, useClock, useRolling} from './clock';
 import ConfirmPanel from './confirm-panel.component';
 import {Arrow, IPlace, isArrow, ISpot, moveCursor, nearestPlace} from './cursor';
@@ -23,6 +24,7 @@ import LessonCard from './lesson-card.component';
 import './lesson.component.css';
 import LessonSpotlight from './lesson-spotlight.component';
 import {News, NewsPanel, TutorialDonePanel} from './lesson-panels.component';
+import MathBook from './math-book.component';
 import {reducedMotion} from './motion';
 import {fullRack, moveToSlot, syncRack} from './rack';
 import PausePanel from './pause-panel.component';
@@ -154,8 +156,8 @@ export default function Game({
   const [dealt, setDealt] = useState(() => (progress || reducedMotion() ? puzzle.tiles.length : 0));
   const [hinting, setHinting] = useState(false);
   const [paused, setPaused] = useState(false);
-  /** Waiting for a yes or no. The clock stops and the board is hidden, as when paused. */
-  const [asking, setAsking] = useState<'hint' | 'end'>();
+  /** Waiting for a yes or no, or reading the math book. The clock stops and the board is hidden, as when paused. */
+  const [asking, setAsking] = useState<'hint' | 'end' | 'book'>();
   const [showScore, setShowScore] = useState(false);
   /** Whether the score has been counted up, so coming back to it doesn't start again. */
   const [counted, setCounted] = useState(false);
@@ -219,13 +221,13 @@ export default function Game({
   }, []);
 
   useEffect(() => {
-    if (allDealt || paused || news) { return undefined; }
+    if (allDealt || paused || asking || news) { return undefined; }
     const timer = window.setTimeout(() => {
       sounds.deal();
       setDealt(dealt + 1);
     }, dealt ? DEAL_MS : 250);
     return () => window.clearTimeout(timer);
-  }, [dealt, allDealt, paused, news]);
+  }, [dealt, allDealt, paused, asking, news]);
 
   const nextNote = unread && allDealt ? lesson?.note : undefined;
   const firstNote = !history.length;
@@ -242,7 +244,8 @@ export default function Game({
       if (!document.hidden) { return; }
       setDrag(undefined);
       setKeys(undefined);
-      setAsking(undefined);
+      // the book stays open, over the pause panel
+      setAsking((before) => (before === 'book' ? before : undefined));
       setPaused(true);
     };
     document.addEventListener('visibilitychange', onChange);
@@ -536,6 +539,7 @@ export default function Game({
                 <svg viewBox='0 0 24 24' fill='currentColor'><path d='M6 5h4v14H6zM14 5h4v14h-4z'/></svg>
               </GameButton>
             )}
+            {!tutorial && <BookButton disabled={solved || hinting} onClick={() => setAsking('book')}/>}
             <SoundButton/>
           </div>
         </header>
@@ -663,6 +667,7 @@ export default function Game({
           onResume={() => setPaused(false)} onEnd={() => setAsking('end')}
         />
       )}
+      {asking === 'book' && <MathBook onClose={() => setAsking(undefined)}/>}
       {asking === 'end' && (
         <EndRunPanel
           board={board} cleared={solved ? board + 1 : board} points={earlier + (final?.score.total ?? 0)}
