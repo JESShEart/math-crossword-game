@@ -75,8 +75,18 @@
 .well--target {
   z-index: 1;
   background: #ffe59a;
-  box-shadow: 0 0 0 0.2em var(--go), 0 0 0 0.24em rgb(110 62 0 / 0.75), 0 0 0.7em 0.38em rgb(255 179 0 / 0.7);
+  box-shadow: none;
   transition: none;
+}
+
+/* Its ring has the same rounded corners as the breathing ones, so it looks like one of them settled. */
+.well--target::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -0.04em;
+  border-radius: 0.16em;
+  box-shadow: 0 0 0 0.16em var(--go), 0 0 0 0.2em rgb(110 62 0 / 0.75), 0 0 0.7em 0.34em rgb(255 179 0 / 0.7);
 }
 
 /* Hidden, not removed: the ring keeps breathing unseen, so it is still in step with the others when the tile moves on. */
