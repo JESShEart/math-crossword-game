@@ -122,8 +122,18 @@
 .book-fruit li { display: grid; justify-items: center; gap: 3px; }
 .book-fruit svg { width: 44px; height: 44px; overflow: visible; }
 
-/* What each side comes to, under the middle of it. */
-.book-page .book-sides { display: grid; grid-template-columns: 3fr 1fr 3fr; width: calc(var(--cell) * 7); margin-top: -8px; font-weight: 800; }
+/* What each side comes to, with a bracket gathering up the squares it comes from. */
+.book-page .book-sides { display: grid; grid-template-columns: 3fr 1fr 3fr; width: calc(var(--cell) * 7 - 9px); margin-top: -8px; font-weight: 800; }
+.book-sides span { display: grid; justify-items: center; }
+.book-sides span::before {
+  width: calc(100% - 8px);
+  height: 7px;
+  margin-bottom: 4px;
+  border: 2px solid #6d5a48;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  content: '';
+}
 .book-sides span:last-child { grid-column: 3; }
 .book-page .book-sides--early { grid-template-columns: 1fr 1fr 5fr; }
 
@@ -144,8 +154,9 @@
 .book-order b { font-size: 18px; }
 .book-steps { display: grid; gap: 7px; font-size: 21px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .book-steps mark { padding: 1px 5px; border-radius: 5px; background: #ffe59a; color: inherit; }
-.book-wrong { color: var(--red); font-size: 16px; }
-.book-wrong s { text-decoration-thickness: 2px; }
+.book-wrong { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--red); font-size: 16px; }
+.book-wrong svg { flex: none; width: 15px; height: 15px; }
+.book-wrong path { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; }
 
 .book-power { display: flex; align-items: center; gap: 16px; text-align: left; }
 .book-shape { flex: none; width: 60px; height: 60px; }
