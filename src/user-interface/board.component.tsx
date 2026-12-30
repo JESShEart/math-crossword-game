@@ -57,8 +57,8 @@ function Stud({look, line}: {look: StudLook; line: 'row' | 'column'}) {
     <svg
       viewBox='-12 -12 24 24'
       role='img'
-      aria-label={`This ${line}: ${STUD_TIP[look]}${look === 'clean' ? ' Clean.' : ''}`}
-      {...tip(STUD_TIP[look], undefined, {clean: look === 'clean'})}
+      aria-label={`This ${line}: ${STUD_TIP[look]}`}
+      {...tip(STUD_TIP[look])}
     >
       <g key={look} className={`stud-face stud-face--${look}`}>
         {look === 'clean'

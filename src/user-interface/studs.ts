@@ -6,11 +6,11 @@ import {LineState} from '../engine/equation';
  */
 export type StudLook = 'open' | 'cracked' | 'clean' | 'mended' | 'bad';
 
-/** What the marker's tooltip says. A 'clean' line gets Clean and its star after it too. */
+/** What the marker's tooltip says. */
 export const STUD_TIP: Record<StudLook, string> = {
   open: 'Clean so far',
   cracked: 'Was wrong once',
-  clean: 'The math works out!',
+  clean: 'The math works out! (Clean)',
   mended: 'The math works out!',
   bad: 'Oops, check your math!',
 };

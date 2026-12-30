@@ -16,10 +16,6 @@
 
 .game-tooltip-title { margin-bottom: 2px; color: #fff; font-weight: 700; font-size: 15px; }
 
-.game-tooltip-text { display: flex; align-items: center; }
-.game-tooltip-clean { display: flex; align-items: center; gap: 5px; margin-left: 10px; }
-.game-tooltip-clean svg { width: 20px; height: 20px; margin: -1px 0; }
-
 @keyframes game-tooltip-in {
   from { opacity: 0; transform: translateY(4px); }
 }

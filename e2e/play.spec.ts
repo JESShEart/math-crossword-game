@@ -380,17 +380,16 @@ test('the squares keep breathing in step after a tile is dragged over them', asy
   await page.mouse.up();
 });
 
-test("a line's marker and tooltip say if the math works out, with a star if it is clean", async ({page}) => {
+test("a line's marker and tooltip say if the math works out, and if it is clean", async ({page}) => {
   const {solution} = board(1);
   await open(page);
   const row = page.locator('[data-line="0"]');
   const tooltip = page.getByRole('tooltip');
-  /** Checks the marker's look, what its tooltip says, and whether it has Clean and its star. */
-  const expectTip = async (line: Locator, look: string, says: string, clean = false) => {
+  /** Checks the marker's look and what its tooltip says. */
+  const expectTip = async (line: Locator, look: string, says: string) => {
     await expect(line).toHaveAttribute('data-look', look);
     await line.hover();
-    await expect(tooltip).toHaveText(clean ? `${says}Clean` : says);
-    await expect(tooltip.locator('.clean-mark')).toHaveCount(clean ? 1 : 0);
+    await expect(tooltip).toHaveText(says);
     await page.waitForTimeout(350);
     await page.screenshot({path: `test-results/marker-${look}.png`});
   };
@@ -404,7 +403,7 @@ test("a line's marker and tooltip say if the math works out, with a star if it i
     if (blank === 0) { await expectTip(row, 'mended', 'The math works out!'); }
     if (await page.locator('[data-look="clean"]').count() > 0) { break; }
   }
-  await expectTip(page.locator('[data-look="clean"]').first(), 'clean', 'The math works out!', true);
+  await expectTip(page.locator('[data-look="clean"]').first(), 'clean', 'The math works out! (Clean)');
 });
 
 test('every panel is the same size, and fits a short window', async ({page}) => {
