@@ -1,7 +1,7 @@
 /** The tutorial: one fixed board, mostly filled in, and what to say at each step. */
 import {lineStates} from './board';
 import {Fruits} from './fruit';
-import {IGame} from './game';
+import {gameReducer, IGame, liveFruits, newGame} from './game';
 import {IPuzzle} from './generator';
 
 /** A tier 1 board, picked because its sums are easy and one of them needs × before +. */
@@ -31,6 +31,8 @@ export interface ILessonCard {
   /** Has a line to itself, so it never wraps. Keep math out of the text, where it could. */
   readonly math?: string;
   readonly text: string;
+  /** Offers to go back to the last two tiles, as well as to keep going. */
+  readonly retry?: boolean;
 }
 
 export interface ILesson {
@@ -109,13 +111,29 @@ const ON_YOUR_OWN: ILesson = {
   note: 'Place the last two tiles on your own.',
 };
 
+/** The player was on their own, and lost the orange. */
+const ORANGE_LOST: readonly ILessonCard[] = [{
+  title: 'There goes the orange!',
+  picture: 'bad',
+  text: 'Its row or column went wrong. In a real run it would be gone for good, but this is just practice. Try those two again?',
+  retry: true,
+}];
+
+/** The board as it was with two tiles left, orange and all. Only the tutorial can go back like this: a real board stays spoiled. */
+export const retryLastTiles = (): IGame => GUIDED.reduce<IGame>(
+  (game, {move}) => (move ? gameReducer(game, {type: 'place', ...move}) : game), newGame(TUTORIAL_PUZZLE, 0, TUTORIAL_FRUITS),
+);
+
 /** What to tell the player now. Each guided move adds one to the history, and there is no undo here, so that counts the steps. */
-export function tutorialLesson({puzzle, placement, history}: IGame): ILesson {
+export function tutorialLesson(game: IGame): ILesson {
+  const {puzzle, placement, history} = game;
   const guided = GUIDED[history.length];
   if (guided) { return guided; }
   const states = lineStates(puzzle, placement);
   if (states.every((state) => state === 'ok')) { return {note: 'Every row and column is correct!'}; }
-  if (states.includes('bad')) { return {note: 'Not quite. Move or swap your tiles until nothing is red.'}; }
+  const cards = liveFruits(game).some(Boolean) ? undefined : ORANGE_LOST;
+  if (states.includes('bad')) { return {cards, note: 'Not quite. Move or swap your tiles until nothing is red.'}; }
   if (history.length === GUIDED.length) { return ON_YOUR_OWN; }
+  if (cards) { return {cards, note: 'Finish the board. Every row and column has to be right.'}; }
   return {note: 'Win the orange by keeping its row and column clean.'};
 }

@@ -2,7 +2,7 @@ import {expect, test} from 'vitest';
 import {emptyPlacement, isSolved, lineStates} from './board';
 import {gameReducer, liveFruits, newGame} from './game';
 import {findSolutions} from './hint';
-import {TUTORIAL_FRUITS, TUTORIAL_PUZZLE, tutorialLesson} from './tutorial';
+import {retryLastTiles, TUTORIAL_FRUITS, TUTORIAL_PUZZLE, tutorialLesson} from './tutorial';
 
 test('the tutorial board can be solved in one way only', () => {
   expect(findSolutions(TUTORIAL_PUZZLE, emptyPlacement(TUTORIAL_PUZZLE))).toEqual([[3, 4, 0, 2, 1]]);
@@ -31,4 +31,20 @@ test('the guided moves do what their notes say, and leave two tiles to place', (
   expect(tutorialLesson(game).note).toContain('orange');
   game = gameReducer(game, {type: 'place', tile: 1, blank: 4});
   expect(isSolved(TUTORIAL_PUZZLE, game.placement)).toBe(true);
+});
+
+test('losing the orange offers another go, from the last two tiles', () => {
+  const start = retryLastTiles();
+  expect(start.placement).toEqual([3, 4, 0, null, null]);
+  expect(liveFruits(start)).toEqual([null, null, null, null, 'orange']);
+  // a mistake that spares the orange isn't enough
+  expect(tutorialLesson(gameReducer(start, {type: 'place', tile: 1, blank: 3})).cards).toBeUndefined();
+  let game = gameReducer(start, {type: 'place', tile: 2, blank: 4});
+  expect(tutorialLesson(game).cards?.[0].retry).toBe(true);
+  // whoever keeps going isn't told to win an orange that has gone
+  game = gameReducer(game, {type: 'return', tile: 2});
+  expect(tutorialLesson(game).note).toContain('Finish the board');
+  game = gameReducer(game, {type: 'place', tile: 2, blank: 3});
+  game = gameReducer(game, {type: 'place', tile: 1, blank: 4});
+  expect(tutorialLesson(game)).toEqual({note: 'Every row and column is correct!'});
 });

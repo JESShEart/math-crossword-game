@@ -7,7 +7,7 @@ import {findHint} from '../engine/hint';
 import {MYSTERY} from '../engine/mystery';
 import {isLastBoard} from '../engine/run';
 import {RUN_BOARDS, TIERS} from '../engine/tuning';
-import {tutorialLesson} from '../engine/tutorial';
+import {retryLastTiles, tutorialLesson} from '../engine/tutorial';
 import {IProgress} from '../save';
 import Board from './board.component';
 import {clockText, useClock, useRolling} from './clock';
@@ -397,6 +397,16 @@ export default function Game({
     if (act({type: 'undo'}) !== game) { sounds.rack(); }
   };
 
+  /** Back to the tutorial's last two tiles, with the orange still to win. */
+  const onRetry = () => {
+    const before = retryLastTiles();
+    setGame(before);
+    setRack(syncRack(rack, before.placement));
+    // so the same card waits its turn if the orange is lost again
+    setOpenedNote(undefined);
+    sounds.rack();
+  };
+
   const hintsLeft = hintsAllowed - game.hintsUsed;
   const canUndo = !hinting && !solved && !!game.history.length;
   const canHint = !hinting && !solved && allDealt && hintsLeft > 0;
@@ -685,7 +695,7 @@ export default function Game({
       {card && openedNote === lesson?.note && (
         <LessonCard
           key={card.title} title={card.title} picture={card.picture} math={card.math}
-          onClose={() => setReadCards([...readCards, card.title])}
+          onClose={() => setReadCards([...readCards, card.title])} onRetry={card.retry ? onRetry : undefined}
         >
           <p>{card.text}</p>
         </LessonCard>

@@ -98,6 +98,51 @@ for (const [name, width, height] of [
   });
 }
 
+for (const [name, width, height] of [['tiny-phone', 320, 568], ['short', 667, 331]] as const) {
+  test(`losing the last fruit offers another go: ${name}`, async ({page}) => {
+    test.setTimeout(40_000);
+    await page.setViewportSize({width, height});
+    await startTutorial(page);
+    const gotIt = async (title: string) => {
+      await expect(card(page)).toContainText(title);
+      await press(page, 'Got it');
+    };
+    for (const [tile, blank, ...titles] of [
+      [3, 0, 'Make the math work'], [4, 1, 'Order of operations'], [2, 2, 'Gold stars', 'make a mistake'], [0, 2, 'Red means wrong'],
+    ] as const) {
+      for (const title of titles) { await gotIt(title); }
+      await drag(page, tile, blank);
+    }
+    await gotIt('Fixed!');
+    const orange = page.locator('.sticker[data-fruit="orange"]');
+    const lose = async () => {
+      await drag(page, 2, 4);
+      await expect(orange).toHaveClass(/sticker--lost/);
+      await expect(card(page)).toHaveCount(0); // not before the squash has been seen
+      await expect(card(page)).toContainText('There goes the orange!');
+    };
+    await lose();
+    await page.waitForTimeout(450);
+    await page.screenshot({path: `test-results/tutorial-${name}-orange-lost.png`});
+    await expect(page.getByRole('button', {name: 'Keep going'})).toBeInViewport({ratio: 1});
+    await expect(page.getByRole('button', {name: 'Try again'})).toBeFocused();
+    await press(page, 'Try again');
+    await expect(page.locator('.tile--placed')).toHaveCount(3);
+    await expect(orange).not.toHaveClass(/sticker--lost/);
+    await expect(note(page)).toContainText('last two tiles');
+    await page.waitForTimeout(650);
+    await page.screenshot({path: `test-results/tutorial-${name}-orange-back.png`});
+    await lose();
+    await press(page, 'Keep going');
+    await expect(note(page)).toContainText('Not quite');
+    await drag(page, 1, 4); // swaps the 5 back to the rack
+    await expect(note(page)).toContainText('Finish the board');
+    await expect(card(page)).toHaveCount(0);
+    await drag(page, 2, 3);
+    await expect(page.getByRole('dialog', {name: 'You\'ve got it!'})).toBeVisible();
+  });
+}
+
 test('the tutorial can be done by keyboard', async ({page}) => {
   await startTutorial(page);
   const gotIt = async (title: string, next?: string) => {

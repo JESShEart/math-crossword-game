@@ -16,15 +16,17 @@ interface IProps {
   readonly button?: string;
   readonly children: ReactNode;
   readonly onClose: () => void;
+  /** Adds a button to try again, as the main one. The other, and Escape, then keep going. */
+  readonly onRetry?: () => void;
 }
 
 /**
  * A step of the tutorial, or its last page, in the middle of the screen until it's read. A step then becomes the
  * note at the bottom, so it's on the same yellow paper rather than a clipboard.
  */
-export default function LessonCard({title, picture, math, button = 'Got it', onClose, children}: IProps) {
+export default function LessonCard({title, picture, math, button = 'Got it', onClose, onRetry, children}: IProps) {
   const ref = useRef<HTMLDivElement>(null);
-  useModal(ref, {onClose});
+  useModal(ref, {onClose, initialFocus: '.game-button--primary'});
   useEffect(() => { sounds.paper(); }, []);
   return (
     <div ref={ref} className='lesson-backdrop' onKeyDown={ignoreHeldEnter}>
@@ -37,7 +39,10 @@ export default function LessonCard({title, picture, math, button = 'Got it', onC
           </p>
         )}
         {children}
-        <GameButton variant='primary' onClick={onClose}>{button}</GameButton>
+        <div className='lesson-buttons'>
+          {onRetry && <GameButton variant='plain' onClick={onClose}>Keep going</GameButton>}
+          <GameButton variant='primary' onClick={onRetry ?? onClose}>{onRetry ? 'Try again' : button}</GameButton>
+        </div>
       </section>
     </div>
   );
