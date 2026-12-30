@@ -70,12 +70,8 @@ export function Steps({steps, wrong}: {steps: readonly string[]; wrong?: string}
       {steps.map((step) => (
         <div key={step}>{step.split('*').map((part, k) => (k % 2 ? <mark key={k}>{part}</mark> : part))}</div>
       ))}
-      {wrong && (
-        <div className='book-wrong'>
-          <svg viewBox='0 0 20 20' aria-hidden><path d='M4 4 16 16M16 4 4 16'/></svg>
-          not {wrong}
-        </div>
-      )}
+      {/* a word, since a cross would look like a times sign */}
+      {wrong && <div className='book-wrong'><b>Wrong</b> {wrong}</div>}
     </div>
   );
 }
