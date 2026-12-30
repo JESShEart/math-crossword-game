@@ -3,6 +3,7 @@ import {ILessonCard} from '../engine/tutorial';
 import GameButton from './game-button.component';
 import './lesson.component.css';
 import {sounds} from './sound';
+import StickerPicture from './sticker-picture.component';
 import StudPicture from './stud-picture.component';
 import {ignoreHeldEnter, useModal} from './useModal';
 
@@ -34,7 +35,9 @@ export default function LessonCard({title, picture, math, button = 'Got it', onC
         <h2>{title}</h2>
         {(picture || math) && (
           <p className='lesson-math'>
-            {picture && <svg viewBox='-12 -12 24 24' aria-hidden><StudPicture look={picture}/></svg>}
+            {picture === 'squashed'
+              ? <svg className='lesson-squashed' viewBox='0 0 100 100' aria-hidden><StickerPicture fruit='orange' lost/></svg>
+              : picture && <svg viewBox='-12 -12 24 24' aria-hidden><StudPicture look={picture}/></svg>}
             {math}
           </p>
         )}

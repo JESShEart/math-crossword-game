@@ -26,8 +26,8 @@ export const TUTORIAL_FRUITS: Fruits = [null, null, 'cherries', null, 'orange'];
 
 export interface ILessonCard {
   readonly title: string;
-  /** Drawn above the text: the marker of a line that is clean, wrong, or right but no longer clean. */
-  readonly picture?: 'clean' | 'bad' | 'mended';
+  /** Drawn above the text: the marker of a line that is clean, wrong, or right but no longer clean, or the lost orange. */
+  readonly picture?: 'clean' | 'bad' | 'mended' | 'squashed';
   /** Has a line to itself, so it never wraps. Keep math out of the text, where it could. */
   readonly math?: string;
   readonly text: string;
@@ -114,7 +114,7 @@ const ON_YOUR_OWN: ILesson = {
 /** The player was on their own, and lost the orange. */
 const ORANGE_LOST: readonly ILessonCard[] = [{
   title: 'There goes the orange!',
-  picture: 'bad',
+  picture: 'squashed',
   text: 'Its row or column went wrong. In a real run it would be gone for good, but this is just practice. Try those two again?',
   retry: true,
 }];

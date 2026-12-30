@@ -27,6 +27,10 @@
 .lesson-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .lesson-math svg { flex: none; width: 32px; height: 32px; overflow: visible; }
 .lesson-math svg:only-child { width: 46px; height: 46px; }
+/* The board's squashed fruit, held still while it's flat on its splat. */
+.lesson-math .lesson-squashed:only-child { width: 58px; height: 52px; }
+.lesson-squashed .sticker-splat { transform: scale(1.25, 1.05); }
+.lesson-squashed .sticker-fruit { transform: translateY(-14px) scale(1.05, 0.42); }
 @keyframes lesson-fade { from { opacity: 0; } }
 
 /* Dark everywhere but the square, by the shadows of a box around it, with a still ring that fits it exactly. Later things at the same height are drawn over it. */
