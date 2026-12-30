@@ -1,7 +1,7 @@
 /** The drawings in the math book, made from the board's own squares, tiles and marks. */
 import {CSSProperties, ReactNode} from 'react';
 import {Mod} from '../engine/equation';
-import {ModMark} from './board.component';
+import {ModMark, Sign} from './board.component';
 import {TILE, tileSpot} from './layout';
 
 /** A square to fill, with a tile on it. */
@@ -21,16 +21,20 @@ export function TileSquare({mod = null, mystery, children}: {mod?: Mod; mystery?
 /** Splits "3 + [5] = 8" into its numbers and signs. */
 const parts = (line: string) => line.split(' ');
 /** How a screen reader should read it. */
-const spoken = (line: string) => line.replace(/[[\]]/g, '').replace('−', 'minus').replace('×', 'times').replace('÷', 'divided by');
+const spoken = (line: string) => line.replace(/[[\]]/g, '').replace('−', 'minus').replace('×', 'times').replace('÷', 'divided by')
+  .replace('(', 'open parenthesis, ').replace(')', ', close parenthesis');
 
-/** A line of the board, such as "3 + [5] = 8". A number in brackets is on a tile. */
+/** A line of the board, such as "3 + [5] = 8" or "20 = (2 + 3) × 4". A number in square brackets is on a tile. */
 export function BoardLine({line, down, children}: {line: string; down?: boolean; children?: ReactNode}) {
   return (
     <span className={`book-line ${down ? 'book-line--down' : ''}`} role='img' aria-label={spoken(line)}>
-      {parts(line).map((part, k) => (part.startsWith('[')
-        ? <TileSquare key={k} mystery={part === '[?]'}>{part.slice(1, -1)}</TileSquare>
-        : <span key={k} className={`book-square ${k % 2 ? 'op' : 'given'}`}>{part}</span>
-      ))}
+      {parts(line).map((part, k, all) => {
+        if (part.startsWith('[')) { return <TileSquare key={k} mystery={part === '[?]'}>{part.slice(1, -1)}</TileSquare>; }
+        if (k % 2 === 0) { return <span key={k} className='book-square given'>{part.replace(/[()]/, '')}</span>; }
+        // a parenthesis is drawn beside the sign, as on the board
+        const paren = all[k + 1].startsWith('(') ? '(' : all[k - 1].endsWith(')') ? ')' : undefined;
+        return <span key={k} className='book-square op'><Sign paren={paren}>{part}</Sign></span>;
+      })}
       {children}
     </span>
   );
@@ -64,7 +68,7 @@ export function Steps({steps, wrong}: {steps: readonly string[]; wrong?: string}
   return (
     <div className='book-steps'>
       {steps.map((step) => (
-        <div key={step}>{step.split('*').map((part, k) => (k % 2 ? <u key={k}>{part}</u> : part))}</div>
+        <div key={step}>{step.split('*').map((part, k) => (k % 2 ? <mark key={k}>{part}</mark> : part))}</div>
       ))}
       {wrong && <div className='book-wrong'>not <s>{wrong}</s></div>}
     </div>

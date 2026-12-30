@@ -2,7 +2,7 @@
 
 The agreed design. `plan.md` is Jesse's original brief and is kept as written; where the two differ, this file wins. Update this file when a decision changes.
 
-**Status (2026-12-30):** build steps 1 to 7 are done: Jesse has played the game on desktop and on a real phone (Brave) and likes it, and every push to `main` updates it online. **Version 1.1** brought the new scoring: fruit instead of the ×2 and ×3 squares, points for clean equations only, worth more on each board, a time bonus that counts for more, and gold for a perfect run. **Version 1.2** added play by keyboard and tidied the scorecard and the end of a run. **Version 1.3** added the math book, with its collection of fruit stickers and counts, and built the pause button into the clock. **Next: step 8,** the last checks and tuning.
+**Status (2026-12-30):** build steps 1 to 7 are done: Jesse has played the game on desktop and on a real phone (Brave) and likes it, and every push to `main` updates it online. **Version 1.1** brought the new scoring: fruit instead of the ×2 and ×3 squares, points for clean equations only, worth more on each board, a time bonus that counts for more, and gold for a perfect run. **Version 1.2** added play by keyboard and tidied the scorecard and the end of a run. **Version 1.3** added the math book, with its collection of fruit stickers and counts, and built the pause button into the clock. Since then, some boards have **parentheses**, from the third tier on. **Next: step 8,** the last checks and tuning.
 
 ## The game
 A single-player number puzzle: part Scrabble / Words With Friends, part solitaire, part sudoku. Drag number tiles from a rack onto a wooden crossword board so that every row and column is a true equation.
@@ -21,6 +21,12 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
 - 8 lines: 4 rows and 4 columns, each with four numbers and three signs, one of them `=`. × and ÷ come before + and −.
 - 8 blanks and 8 rack tiles.
 - Powers and roots (², ³, √) belong to the **square**, not the tile. They apply to whatever tile is placed there, in both its row and its column, and must stay visible around the tile.
+
+- **Parentheses** (², ³ and √ are the square's, but these are the **row's**): from the third tier on, about 1 board in 3 has them on one row, sometimes two, to keep players thinking about the order of operations. How often is in `tuning.ts`.
+  - They always hold the middle two numbers, `a × (b + c) = d` or `a = (b + c) × d`, so both fit in sign squares, which no column uses. The mirror images would hang off the board.
+  - Never in a column: they'd look odd sideways, and an upright one would seem to be the row's. Never where they change nothing, as in `(2 + 3) × 1`. The sign is always there: `(2 + 3) 4` would leave a square that looks unfinished.
+  - They're the font's own characters, in the sign's color and weight, and the sign moves over to make room. Drawn by hand they looked out of place. Centered signs were too tight on a phone, and a tint or a loop around the group looked like a hint or a selection.
+  - They have their own random source, so boards without them didn't change when they were added.
 
 ## Rules
 - **Validation is live and judges equations, never tiles.** A line is judged only when all its numbers are filled, using plain math (fractions and negatives on the way are fine). A tile that isn't where the generator put it is not an error.
@@ -101,7 +107,7 @@ Only on board 5, so new players learn the normal rules first. It is one of the 8
 - The clock and buttons are left out, since it needs neither.
 - It has no score, earns no XP and isn't saved, so it never touches a run.
 - **Offered once,** when a player with no XP and no run first presses Play: Show me how, or Skip. It can be skipped at any point, and the first page of the math book on the home screen replays it.
-- **Powers and roots, and the mystery tile, aren't in it.** Each has a panel of its own, shown once, before the first board that has one, with the clock stopped. In the tutorial they'd be forgotten long before they were needed. Boards opened by the address don't show these.
+- **Powers and roots, parentheses and the mystery tile aren't in it.** Each has a panel of its own, shown once, before the first board that has one, with the clock stopped. In the tutorial they'd be forgotten long before they were needed. Boards opened by the address don't show these.
 
 ## The math book
 A school math book to look things up in, opened by the book button in the top right, on home and on every board (`math-book.component.tsx`; the words are in `book-pages.component.tsx`).

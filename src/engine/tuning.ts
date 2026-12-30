@@ -7,6 +7,8 @@ export interface ITier {
   readonly big: number;
   /** Whether some squares have a power or a square root. */
   readonly powers: boolean;
+  /** Whether some boards have parentheses. */
+  readonly parens: boolean;
   readonly name: string;
   /** Seconds a hint adds to the clock: about how long working out a tile takes. */
   readonly hintSeconds: number;
@@ -16,15 +18,20 @@ export interface ITier {
 
 /** In unlock order. */
 export const TIERS: readonly ITier[] = [
-  {max: 10, big: 0, powers: false, name: 'Numbers to 10', hintSeconds: 30, xpWeight: 1},
-  {max: 10, big: 0, powers: true, name: 'Numbers to 10, powers and roots', hintSeconds: 35, xpWeight: 1.3},
-  {max: 25, big: 10, powers: false, name: 'Numbers to 25', hintSeconds: 40, xpWeight: 1.6},
-  {max: 25, big: 10, powers: true, name: 'Numbers to 25, powers and roots', hintSeconds: 45, xpWeight: 2},
-  {max: 50, big: 25, powers: false, name: 'Numbers to 50', hintSeconds: 50, xpWeight: 2.5},
-  {max: 50, big: 25, powers: true, name: 'Numbers to 50, powers and roots', hintSeconds: 60, xpWeight: 3},
-  {max: 99, big: 50, powers: false, name: 'Numbers to 99', hintSeconds: 75, xpWeight: 3.5},
-  {max: 99, big: 50, powers: true, name: 'Numbers to 99, powers and roots', hintSeconds: 90, xpWeight: 4},
+  {max: 10, big: 0, powers: false, parens: false, name: 'Numbers to 10', hintSeconds: 30, xpWeight: 1},
+  {max: 10, big: 0, powers: true, parens: false, name: 'Numbers to 10, powers and roots', hintSeconds: 35, xpWeight: 1.3},
+  {max: 25, big: 10, powers: false, parens: true, name: 'Numbers to 25', hintSeconds: 40, xpWeight: 1.6},
+  {max: 25, big: 10, powers: true, parens: true, name: 'Numbers to 25, powers and roots', hintSeconds: 45, xpWeight: 2},
+  {max: 50, big: 25, powers: false, parens: true, name: 'Numbers to 50', hintSeconds: 50, xpWeight: 2.5},
+  {max: 50, big: 25, powers: true, parens: true, name: 'Numbers to 50, powers and roots', hintSeconds: 60, xpWeight: 3},
+  {max: 99, big: 50, powers: false, parens: true, name: 'Numbers to 99', hintSeconds: 75, xpWeight: 3.5},
+  {max: 99, big: 50, powers: true, parens: true, name: 'Numbers to 99, powers and roots', hintSeconds: 90, xpWeight: 4},
 ];
+
+/** How many of a tier's boards have parentheses, on the tiers that have them: about 1 in 3. */
+export const PARENS_CHANCE = 0.35;
+/** How many of those have them on two rows, not one. */
+export const PARENS_TWICE = 0.3;
 
 export type Fruit = 'cherries' | 'orange' | 'grapes' | 'watermelon';
 /** What each is worth. The bigger the fruit, the more. */

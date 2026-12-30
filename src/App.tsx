@@ -170,7 +170,8 @@ export default function App() {
   /** What this board has that the player hasn't met. Boards opened by the address are only for a look. */
   const news = !run || !counts ? undefined
     : TIERS[run.puzzle.tier].powers && !learned.includes('powers') ? 'powers'
-      : RUN_BOARDS[run.board].mystery && !learned.includes('mystery') ? 'mystery' : undefined;
+      : run.puzzle.parens.length && !learned.includes('parens') ? 'parens'
+        : RUN_BOARDS[run.board].mystery && !learned.includes('mystery') ? 'mystery' : undefined;
   const changeProfile = (next: IProfile) => {
     setProfile(next);
     saveProfile(next);

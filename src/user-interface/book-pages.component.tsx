@@ -92,12 +92,16 @@ function OrderOfOperations() {
     <>
       <h3>What comes first</h3>
       <ol className='book-order'>
+        <li><b>( )</b> whatever is inside</li>
         <li><b>3² √9</b> powers and roots</li>
         <li><b>× ÷</b> from left to right</li>
         <li><b>+ −</b> from left to right</li>
       </ol>
       <p>So here, the × goes before the +:</p>
       <Steps steps={['2 + *3 × 4*', '*2 + 12*', '14']} wrong='5 × 4 = 20'/>
+      <p>Parentheses change that. Now the + goes first:</p>
+      <BoardLine line='20 = (2 + 3) × 4'/>
+      <p>They&apos;re only for the row. Going down a column, pay them no attention.</p>
     </>
   );
 }

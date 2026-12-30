@@ -8,6 +8,7 @@ Read `docs/DESIGN.md` before changing rules, scoring, layout or progression: it 
 - Judge equations, never tiles. Never compare the board with the generator's answer: any arrangement that makes all 8 lines true wins.
 - Judge a line only when all its numbers are filled.
 - Powers and roots belong to the square, not the tile.
+- Parentheses belong to the row, never a column, and always hold its middle two numbers (`IPuzzle.parens`).
 - "Clean" is permanent per board: undo must not restore it.
 - Tiles are placed by dragging, or by carrying them with the arrow keys and Space, never by typing a number into a square.
 - Hints must work from the tiles already placed, since there may be several solutions.

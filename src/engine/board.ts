@@ -41,7 +41,7 @@ export function judgeBoard(puzzle: IPuzzle, placement: Placement): IJudged {
     values[i][j] = applyMod(puzzle.mods[i][j], puzzle.tiles[tile]);
   });
   const check = (line: number) => (line < 4
-    ? checkLine(values[line], puzzle.rowOps[line])
+    ? checkLine(values[line], puzzle.rowOps[line], puzzle.parens.includes(line))
     : checkLine(values.map((row) => row[line - 4]), puzzle.colOps[line - 4]));
   const checkAll = () => Array.from({length: LINE_COUNT}, (_, line) => check(line));
   if (hidden === undefined) { return {states: checkAll(), mystery: null}; }

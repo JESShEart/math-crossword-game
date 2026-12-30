@@ -194,6 +194,24 @@ test('the tutorial is offered until it is answered, and stays on the home screen
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('parentheses are explained before the first board that has them', async ({page}) => {
+  await page.goto('/');
+  // tier 3 with seed 12 has them on its last row
+  await page.evaluate((run) => localStorage.setItem('cross-my-math/v2/run', run), packRun({run: startRun(2, 12), table: 5}));
+  await page.reload();
+  await press(page, 'Play');
+  await press(page, 'Resume');
+  await expect(page.getByRole('dialog', {name: 'Parentheses'})).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({path: 'test-results/news-parens.png'});
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'false');
+  await press(page, 'Got it');
+  await expect(page.locator('main')).toHaveAttribute('data-dealt', 'true');
+  await expect(page.locator('.paren')).toHaveText(['(', ')']);
+  await page.screenshot({path: 'test-results/parens.png'});
+  expect(await learned(page)).toBe('["parens"]');
+});
+
 test('powers and the mystery tile are explained once, with the clock stopped', async ({page}) => {
   await page.goto('/');
   await page.evaluate((run) => localStorage.setItem('cross-my-math/v2/run', run), packRun({run: startRun(1, 7, 4), table: 5}));

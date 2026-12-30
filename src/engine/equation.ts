@@ -22,18 +22,22 @@ export const applyMod = (mod: Mod, v: number): number => (mod ? MODS[mod].apply(
 /** 'open': some number is missing. 'ok': true. 'bad': full, and not true. */
 export type LineState = 'open' | 'ok' | 'bad';
 
-/** One side of a line as a fraction, [top, bottom], exactly as plain math gives it. */
-function evalSide(nums: readonly number[], ops: readonly Op[]): [number, number] {
+/** A number as [top, bottom], so nothing is lost to rounding. */
+type Fraction = readonly [number, number];
+
+/** What one side of a line comes to, exactly as plain math gives it. */
+function evalSide(nums: readonly Fraction[], ops: readonly Op[]): Fraction {
   let sumTop = 0;
   let sumBottom = 1;
   let sign = 1;
   let i = 0;
   for (;;) {
-    let top = nums[i];
-    let bottom = 1;
+    let [top, bottom] = nums[i];
     let j = i;
     while (j < ops.length && (ops[j] === '*' || ops[j] === '/')) {
-      if (ops[j] === '*') { top *= nums[j + 1]; } else { bottom *= nums[j + 1]; }
+      const [nextTop, nextBottom] = nums[j + 1];
+      top *= ops[j] === '*' ? nextTop : nextBottom;
+      bottom *= ops[j] === '*' ? nextBottom : nextTop;
       j++;
     }
     sumTop = sumTop * bottom + sign * top * sumBottom;
@@ -46,14 +50,23 @@ function evalSide(nums: readonly number[], ops: readonly Op[]): [number, number]
 
 /**
  * Judges a line as plain math. Steps below 0 and fractions on the way are fine, since a player
- * could find such an answer and it would be right.
+ * could find such an answer and it would be right. With `parens`, the middle two numbers are in
+ * parentheses, as in 20 = (2 + 3) × 4.
  */
-export function checkLine(nums: readonly (number | null)[], ops: readonly Op[]): LineState {
+export function checkLine(nums: readonly (number | null)[], ops: readonly Op[], parens = false): LineState {
   if (nums.some((n) => n === null)) { return 'open'; }
-  const full = nums as readonly number[];
-  const e = ops.indexOf('=');
-  const [leftTop, leftBottom] = evalSide(full.slice(0, e + 1), ops.slice(0, e));
-  const [rightTop, rightBottom] = evalSide(full.slice(e + 1), ops.slice(e + 1));
+  let full = (nums as readonly number[]).map((n): Fraction => [n, 1]);
+  let signs = ops;
+  if (parens) {
+    // work out what's inside first, which leaves a line of three numbers
+    full = [full[0], evalSide([full[1], full[2]], [ops[1]]), full[3]];
+    signs = [ops[0], ops[2]];
+  }
+  const e = signs.indexOf('=');
+  const [leftTop, leftBottom] = evalSide(full.slice(0, e + 1), signs.slice(0, e));
+  const [rightTop, rightBottom] = evalSide(full.slice(e + 1), signs.slice(e + 1));
+  // dividing by 0, as in 8 ÷ (3 − 3)
+  if (leftBottom === 0 || rightBottom === 0) { return 'bad'; }
   const a = leftTop * rightBottom;
   const b = rightTop * leftBottom;
   // the square root of a number that isn't a square isn't whole, so compare with a little room

@@ -37,7 +37,7 @@ export function TutorialDonePanel({isFirst, onClose}: {isFirst: boolean; onClose
 }
 
 /** Something on this board the player hasn't met before. */
-export type News = 'powers' | 'mystery';
+export type News = 'powers' | 'parens' | 'mystery';
 
 const NEWS: Record<News, {title: string; picture: ReactNode; text: ReactNode}> = {
   powers: {
@@ -48,6 +48,17 @@ const NEWS: Record<News, {title: string; picture: ReactNode; text: ReactNode}> =
         <p>Some squares have a power or a root. It works on whatever tile you put there.</p>
         <p>3² = 3 × 3 = 9<br/>2³ = 2 × 2 × 2 = 8<br/>√9 = 3, since 3 × 3 = 9</p>
         <p>It&apos;s in the math book if you forget.</p>
+      </>
+    ),
+  },
+  parens: {
+    title: 'Parentheses',
+    picture: <div className='lesson-sum'>(<Tile>2</Tile>+<Tile>3</Tile>)<span>× 4</span></div>,
+    text: (
+      <>
+        <p>Work out what&apos;s inside the parentheses first.</p>
+        <p>(2 + 3) × 4 = 5 × 4 = 20</p>
+        <p>They&apos;re only for the row. Going down a column, pay them no attention.</p>
       </>
     ),
   },

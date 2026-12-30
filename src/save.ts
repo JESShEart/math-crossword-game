@@ -14,7 +14,7 @@ const STATS_KEY = 'cross-my-math/v2/stats';
 const DEV_OPEN_KEY = 'cross-my-math/dev-open';
 
 /** What the game explains once. */
-export type Lesson = 'tutorial' | 'powers' | 'mystery';
+export type Lesson = 'tutorial' | 'powers' | 'parens' | 'mystery';
 
 /** How far a board has got. The rest of it is rebuilt from the run's tier, seed and place. */
 export interface IProgress extends Pick<IGame, 'placement' | 'history' | 'pinned' | 'spoiled' | 'hintsUsed'> {

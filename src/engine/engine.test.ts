@@ -21,7 +21,7 @@ const twoWays: IPuzzle = (() => {
     tier: 0, seed: 0,
     givens: [[null, null, 1, 4], [null, null, 4, 1], [1, 4, 2, 3], [4, 1, 3, 2]],
     mods: [0, 1, 2, 3].map(() => [null, null, null, null]),
-    rowOps: all, colOps: all,
+    rowOps: all, colOps: all, parens: [],
     blanks: [[0, 0], [0, 1], [1, 0], [1, 1]],
     tiles: [2, 2, 3, 3],
   };
@@ -37,6 +37,17 @@ describe('equations', () => {
     expect(checkLine([3, 2, 6, 4], ['/', '=', '/'])).toBe('ok'); // fractions on both sides
     expect(checkLine([3, 2, 6, 1], ['/', '=', '/'])).toBe('bad');
     expect(checkLine([3, null, 6, 1], ['/', '=', '/'])).toBe('open');
+  });
+
+  test('what is in parentheses comes first', () => {
+    expect(checkLine([20, 2, 3, 4], ['=', '+', '*'], true)).toBe('ok');
+    expect(checkLine([20, 2, 3, 4], ['=', '+', '*'])).toBe('bad');
+    expect(checkLine([9, 5, 2, 6], ['-', '-', '='], true)).toBe('ok');
+    expect(checkLine([6, 1, 2, 12], ['/', '/', '='], true)).toBe('ok'); // a fraction inside
+    expect(checkLine([4, 2, 5, 12], ['-', '-', '='], true)).toBe('bad');
+    expect(checkLine([4, 2, 5, 7], ['-', '-', '='], true)).toBe('ok'); // below 0 inside
+    expect(checkLine([8, 3, 3, 8], ['/', '-', '='], true)).toBe('bad'); // divides by 0
+    expect(checkLine([20, null, 3, 4], ['=', '+', '*'], true)).toBe('open');
   });
 
   test('powers and roots', () => {
@@ -57,6 +68,27 @@ describe('boards', () => {
       expect(puzzle.blanks.some(([i, j]) => puzzle.mods[i][j])).toBe(powers);
       expect(findSolutions(puzzle, emptyPlacement(puzzle)).length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  test('some boards have parentheses, from the third tier on, and they always matter', () => {
+    TIERS.forEach((tier, index) => {
+      const counts = [0, 0, 0];
+      for (let seed = 0; seed < 60; seed++) {
+        const puzzle = makePuzzle(index, seed);
+        counts[puzzle.parens.length]++;
+        if (!puzzle.parens.length) { continue; }
+        // some solution would be wrong without them on each of their rows
+        const matter = findSolutions(puzzle, emptyPlacement(puzzle)).some((solution) => puzzle.parens.every((row) => (
+          lineStates({...puzzle, parens: puzzle.parens.filter((other) => other !== row)}, solution)[row] === 'bad'
+        )));
+        expect(matter).toBe(true);
+      }
+      if (index < 2) { expect(counts).toEqual([60, 0, 0]); return; }
+      expect(counts[1] + counts[2]).toBeGreaterThan(10);
+      expect(counts[1] + counts[2]).toBeLessThan(35);
+      expect(counts[1]).toBeGreaterThan(counts[2]);
+      expect(counts[2]).toBeGreaterThan(0);
+    });
   });
 
   test('the same seed gives the same board', () => {

@@ -128,11 +128,22 @@
 .book-page .book-sides--early { grid-template-columns: 1fr 1fr 5fr; }
 
 .book-order { display: grid; gap: 7px; text-align: left; counter-reset: order; }
-.book-page .book-order li { display: grid; grid-template-columns: 26px 62px auto; align-items: center; counter-increment: order; }
-.book-order li::before { color: var(--magenta); font: 700 22px/1 var(--font-display); content: counter(order); }
+.book-page .book-order li { display: grid; grid-template-columns: 36px 62px auto; align-items: center; counter-increment: order; }
+/* In a badge, so the number isn't read as part of the math beside it. */
+.book-order li::before {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--magenta);
+  color: #fff;
+  font: 800 14px/1 var(--font-ui);
+  content: counter(order);
+}
 .book-order b { font-size: 18px; }
 .book-steps { display: grid; gap: 7px; font-size: 21px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-.book-steps u { padding: 1px 5px; border-radius: 5px; background: #ffe59a; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.book-steps mark { padding: 1px 5px; border-radius: 5px; background: #ffe59a; color: inherit; }
 .book-wrong { color: var(--red); font-size: 16px; }
 .book-wrong s { text-decoration-thickness: 2px; }
 

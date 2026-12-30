@@ -5,9 +5,9 @@
  * Boards are made with stricter rules than play is judged by, so they are pleasant to work out by
  * hand: every step is a whole number from 0 up, and × and ÷ stay within the times tables.
  */
-import {applyMod, Mod, Op} from './equation';
+import {applyMod, checkLine, Mod, Op} from './equation';
 import {Random, seededRandom, shuffle} from './random';
-import {TIERS} from './tuning';
+import {PARENS_CHANCE, PARENS_TWICE, TIERS} from './tuning';
 
 export const SIZE = 4;
 export const BLANK_COUNT = 8;
@@ -24,6 +24,8 @@ export interface IPuzzle {
   readonly mods: readonly (readonly Mod[])[];
   readonly rowOps: readonly (readonly Op[])[];
   readonly colOps: readonly (readonly Op[])[];
+  /** The rows whose middle two numbers are in parentheses, as in 20 = (2 + 3) × 4. Never a column. */
+  readonly parens: readonly number[];
   /** [row, column] of each blank, in reading order. */
   readonly blanks: readonly (readonly [number, number])[];
   /** The numbers on the tiles, smallest first, then the mystery tile if there is one. A tile's id is its index here. */
@@ -60,7 +62,14 @@ function strictSide(nums: Nums, ops: Op[], cap: number): number | 'open' | 'bad'
   }
 }
 
-function strictLine(nums: Nums, ops: Op[], cap: number): 'open' | 'ok' | 'bad' {
+function strictLine(nums: Nums, ops: Op[], cap: number, parens = false): 'open' | 'ok' | 'bad' {
+  if (parens) {
+    const inside = strictSide([nums[1], nums[2]], [ops[1]], cap);
+    if (inside === 'bad') { return 'bad'; }
+    const line = strictLine([nums[0], inside === 'open' ? null : inside, nums[3]], [ops[0], ops[2]], cap);
+    // skip parentheses that change nothing, as in (2 + 3) × 1
+    return line === 'ok' && checkLine(nums, ops) === 'ok' ? 'bad' : line;
+  }
   const e = ops.indexOf('=');
   const left = strictSide(nums.slice(0, e + 1), ops.slice(0, e), cap);
   if (left === 'bad') { return 'bad'; }
@@ -79,6 +88,25 @@ const SIGN_SETS: Op[][] = (['+', '-', '*', '/'] as const).flatMap((a) => (['+', 
   })
 )));
 
+/**
+ * Every set of signs where parentheses around the middle two numbers can matter. Those in
+ * a + (b + c) or a × (b × c) never do. The mirror images, such as (a + b) × c = d, are left out,
+ * since one of their parentheses would fall outside the squares.
+ */
+const PAREN_SIGN_SETS: Op[][] = [
+  ['*', '+', '='], ['*', '-', '='], ['/', '+', '='], ['/', '-', '='], ['-', '+', '='], ['-', '-', '='], ['/', '*', '='], ['/', '/', '='],
+  ['=', '+', '*'], ['=', '-', '*'], ['=', '+', '/'], ['=', '-', '/'],
+];
+
+/** The rows that get parentheses: none on most boards, and sometimes two. */
+function pickParens(tier: number, seed: number): number[] {
+  // its own random source, so the boards without any are the same as before there were parentheses
+  const random = seededRandom(seed ^ 0x2a29);
+  if (!TIERS[tier].parens || random() >= PARENS_CHANCE) { return []; }
+  const count = random() < PARENS_TWICE ? 2 : 1;
+  return shuffle([0, 1, 2, 3], random).slice(0, count).sort();
+}
+
 /** Three random signs, with + and − a little more often than × and ÷. */
 function makeSigns(random: Random): Op[] {
   const pool: Op[] = ['+', '+', '+', '-', '-', '-', '*', '*', '/', '/'];
@@ -91,18 +119,18 @@ function makeSigns(random: Random): Op[] {
 const range = (max: number) => Array.from({length: max}, (_, k) => k + 1);
 
 /** Four numbers from 1 to max that make a line with these signs true, or null. */
-function makeLine(ops: Op[], max: number, cap: number, random: Random): number[] | null {
+function makeLine(ops: Op[], parens: boolean, max: number, cap: number, random: Random): number[] | null {
   for (let t = 0; t < 400; t++) {
     const nums: Nums = [null, null, null, null];
     let ok = true;
     for (let k = 0; k < 3 && ok; k++) {
       nums[k] = 1 + Math.floor(random() * max);
-      ok = strictLine(nums, ops, cap) !== 'bad';
+      ok = strictLine(nums, ops, cap, parens) !== 'bad';
     }
     if (!ok) { continue; }
     for (const last of shuffle(range(max), random)) {
       nums[3] = last;
-      if (strictLine(nums, ops, cap) === 'ok') { return nums as number[]; }
+      if (strictLine(nums, ops, cap, parens) === 'ok') { return nums as number[]; }
     }
   }
   return null;
@@ -120,12 +148,16 @@ function isLively(numbers: number[][], max: number, big: number): boolean {
  * A full 4×4 set of numbers with all eight equations true. The first three rows are made on their
  * own; then every way to finish each column is listed, and the last row is picked from those.
  */
-function fillGrid(max: number, big: number, random: Random): {numbers: number[][]; rowOps: Op[][]; colOps: Op[][]} | null {
+function fillGrid(
+  max: number, big: number, parens: readonly number[], random: Random,
+): {numbers: number[][]; rowOps: Op[][]; colOps: Op[][]} | null {
   const cap = max * TABLES;
-  const rowOps = [0, 1, 2].map(() => makeSigns(random));
+  const rowOps = [0, 1, 2].map((row) => (
+    parens.includes(row) ? PAREN_SIGN_SETS[Math.floor(random() * PAREN_SIGN_SETS.length)] : makeSigns(random)
+  ));
   const top: number[][] = [];
-  for (const ops of rowOps) {
-    const line = makeLine(ops, max, cap, random);
+  for (const [row, ops] of rowOps.entries()) {
+    const line = makeLine(ops, parens.includes(row), max, cap, random);
     if (!line) { return null; }
     top.push(line);
   }
@@ -143,13 +175,14 @@ function fillGrid(max: number, big: number, random: Random): {numbers: number[][
     return byValue;
   });
   const choices = endings.map((m) => shuffle([...m.keys()], random));
-  for (const ops of shuffle(SIGN_SETS, random)) {
+  const lastParens = parens.includes(3);
+  for (const ops of shuffle(lastParens ? PAREN_SIGN_SETS : SIGN_SETS, random)) {
     const last: Nums = [null, null, null, null];
     const pick = (j: number): boolean => {
       if (j === SIZE) { return true; }
       for (const v of choices[j]) {
         last[j] = v;
-        if (strictLine(last, ops, cap) !== 'bad' && pick(j + 1)) { return true; }
+        if (strictLine(last, ops, cap, lastParens) !== 'bad' && pick(j + 1)) { return true; }
       }
       last[j] = null;
       return false;
@@ -213,8 +246,9 @@ function pickBlanks(shown: number[][], mods: Mod[][], big: number, powers: boole
 export function makePuzzle(tier: number, seed: number): IPuzzle {
   const {max, big, powers} = TIERS[tier];
   const random = seededRandom(seed);
+  const parens = pickParens(tier, seed);
   for (let attempt = 0; attempt < 20000; attempt++) {
-    const grid = fillGrid(max, big, random);
+    const grid = fillGrid(max, big, parens, random);
     if (!grid) { continue; }
     const {numbers, rowOps, colOps} = grid;
     const mods = powers ? addMods(numbers, max, random) : numbers.map((row) => row.map((): Mod => null));
@@ -226,7 +260,7 @@ export function makePuzzle(tier: number, seed: number): IPuzzle {
       const givens: Nums[] = shown.map((row) => [...row]);
       for (const [i, j] of blanks) { givens[i][j] = null; }
       const tiles = blanks.map(([i, j]) => shown[i][j]).sort((a, b) => a - b);
-      return {tier, seed, givens, mods, rowOps, colOps, blanks, tiles};
+      return {tier, seed, givens, mods, rowOps, colOps, parens, blanks, tiles};
     }
   }
   throw new Error('Could not make a board');

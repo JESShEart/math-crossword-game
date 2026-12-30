@@ -17,6 +17,7 @@ export const TUTORIAL_PUZZLE: IPuzzle = {
   mods: Array.from({length: 4}, () => [null, null, null, null]),
   rowOps: [['+', '-', '='], ['+', '*', '='], ['*', '-', '='], ['=', '-', '+']],
   colOps: [['=', '-', '+'], ['=', '+', '+'], ['=', '+', '+'], ['=', '/', '+']],
+  parens: [],
   blanks: [[0, 0], [1, 3], [2, 1], [3, 0], [3, 2]],
   tiles: [3, 4, 5, 6, 8],
 };

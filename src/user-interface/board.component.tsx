@@ -1,4 +1,4 @@
-import {memo} from 'react';
+import {memo, ReactNode} from 'react';
 import {Mod, MODS, SYMBOLS} from '../engine/equation';
 import {Fruits} from '../engine/fruit';
 import {IPuzzle} from '../engine/generator';
@@ -40,6 +40,21 @@ export function ModMark({mod}: {mod: NonNullable<Mod>}) {
         ? <path d='M3 62 10 57 17 90 23 15H96'/>
         : <text x='86' y='37' textAnchor='middle'>{mod === 'sq' ? 2 : 3}</text>}
     </svg>
+  );
+}
+
+/**
+ * A sign, with the parenthesis beside it if there is one. It goes in the sign's square because no
+ * column uses that one, and parentheses are only for the row.
+ */
+export function Sign({paren, children}: {paren?: '(' | ')'; children: ReactNode}) {
+  if (!paren) { return children; }
+  const isOpen = paren === '(';
+  return (
+    <>
+      <span className={isOpen ? 'sign--left' : 'sign--right'}>{children}</span>
+      <span className={`paren ${isOpen ? 'paren--open' : 'paren--close'}`}>{paren}</span>
+    </>
   );
 }
 
@@ -86,9 +101,11 @@ function Board({puzzle, fruits, layout, looks, open, target}: IProps) {
     if (row % 2 || column % 2) {
       const line = row % 2 ? 4 + j : i;
       const op = row % 2 ? puzzle.colOps[j][i] : puzzle.rowOps[i][j];
+      const hasParens = !(row % 2) && puzzle.parens.includes(i);
+      const paren = !hasParens || j === 1 ? undefined : j === 0 ? '(' : ')';
       return (
         <div key={k} className={`square op ${looks[line] === 'bad' ? 'op--bad' : ''}`} style={style}>
-          {SYMBOLS[op]}
+          <Sign paren={paren}>{SYMBOLS[op]}</Sign>
         </div>
       );
     }
