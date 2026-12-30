@@ -5,7 +5,7 @@
  */
 export const TIP_ATTRIBUTE = 'data-tip';
 export const TIP_TITLE_ATTRIBUTE = 'data-tip-title';
-/** Present when the tooltip has the clean badge. */
+/** Present when the tooltip says Clean, with its star. */
 export const TIP_CLEAN_ATTRIBUTE = 'data-tip-clean';
 /** Set to 'side' to put the tooltip beside an element instead of above it. */
 export const TIP_PLACE_ATTRIBUTE = 'data-tip-place';
@@ -17,7 +17,7 @@ export interface ITipOptions {
   readonly place?: 'above' | 'side';
   /** A selector for an ancestor to keep clear of, such as '.card'. */
   readonly anchor?: string;
-  /** Show the clean badge beside the text. */
+  /** Add Clean and its star after the text. */
   readonly clean?: boolean;
 }
 

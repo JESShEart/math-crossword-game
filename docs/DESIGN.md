@@ -33,7 +33,7 @@ A polished version of Nick Hart's [Math Crossword](https://nickhart31.github.io/
   - bright gold: solved clean
   - plain wood: solved after a mistake
   - red with ≠: invalid now
-  - Tooltips: "Clean so far", "Was wrong once", "The math works out!" or "Oops, check your math!". Only a line solved clean adds a "Clean" badge, with the same ticked gold star as its stud. The scorecard's line for clean equations has that star too.
+  - Tooltips: "Clean so far", "Was wrong once", "The math works out!" or "Oops, check your math!". Only a line solved clean adds "Clean", in plain text after the same ticked gold star as its stud (a white pill round it was too much). The scorecard's line for clean equations has that star too.
 - **Hints** (`src/engine/hint.ts`):
   1. Find every solution. Boards nearly always have one, and sometimes two (at most two in 800 random boards), so there is no single "right place" to assume.
   2. Head for the solution that keeps the most tiles already placed.

@@ -380,17 +380,17 @@ test('the squares keep breathing in step after a tile is dragged over them', asy
   await page.mouse.up();
 });
 
-test("a line's marker and tooltip say if the math works out, with a badge if it is clean", async ({page}) => {
+test("a line's marker and tooltip say if the math works out, with a star if it is clean", async ({page}) => {
   const {solution} = board(1);
   await open(page);
   const row = page.locator('[data-line="0"]');
   const tooltip = page.getByRole('tooltip');
-  /** Checks the marker's look, what its tooltip says, and whether it has the clean badge. */
-  const expectTip = async (line: Locator, look: string, says: string, badge = false) => {
+  /** Checks the marker's look, what its tooltip says, and whether it has Clean and its star. */
+  const expectTip = async (line: Locator, look: string, says: string, clean = false) => {
     await expect(line).toHaveAttribute('data-look', look);
     await line.hover();
-    await expect(tooltip).toHaveText(badge ? `${says}Clean` : says);
-    await expect(tooltip.locator('.clean-mark')).toHaveCount(badge ? 1 : 0);
+    await expect(tooltip).toHaveText(clean ? `${says}Clean` : says);
+    await expect(tooltip.locator('.clean-mark')).toHaveCount(clean ? 1 : 0);
     await page.waitForTimeout(350);
     await page.screenshot({path: `test-results/marker-${look}.png`});
   };
