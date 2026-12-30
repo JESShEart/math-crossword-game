@@ -3,6 +3,7 @@ import {ReactNode} from 'react';
 import {RUN_BOARDS} from '../engine/tuning';
 import Clipboard from './clipboard.component';
 import GameButton from './game-button.component';
+import LessonCard from './lesson-card.component';
 import './lesson.component.css';
 
 const Tile = ({children}: {children: ReactNode}) => <div className='tile-face'>{children}</div>;
@@ -25,16 +26,13 @@ export function FirstTimePanel({onShow, onSkip, onClose}: {onShow: () => void; o
   );
 }
 
-export function TutorialDonePanel({onClose}: {onClose: () => void}) {
+/** The tutorial's last page. A new player goes on to their first run. */
+export function TutorialDonePanel({isFirst, onClose}: {isFirst: boolean; onClose: () => void}) {
   return (
-    <Clipboard
-      title='You&apos;ve got it!' label='Tutorial finished' onClose={onClose}
-      picture={<div className='lesson-sum'><Tile>1</Tile><Tile>2</Tile><Tile>3</Tile><Tile>4</Tile><Tile>5</Tile></div>}
-      buttons={<GameButton variant='primary' onClick={onClose}>Start playing</GameButton>}
-    >
+    <LessonCard title='You&apos;ve got it!' button={isFirst ? 'Start playing' : 'Done'} onClose={onClose}>
       <p>A run is up to {RUN_BOARDS.length} boards, each worth more than the last. Stop after any of them.</p>
       <p>Stuck? A hint places a tile for you, but adds time to the clock.</p>
-    </Clipboard>
+    </LessonCard>
   );
 }
 

@@ -36,8 +36,8 @@ for (const [name, width, height] of [
     await page.setViewportSize({width, height});
     await startTutorial(page);
     const moves = [
-      [3, 0, 'Drag the 6', 'Make the math work'], [4, 1, 'Drag the 8', '× and ÷'], [2, 2, 'Drag the 5', 'make a mistake'],
-      [0, 2, 'Drag the 3', 'Red means wrong'], [2, 3, 'last two tiles', 'never wrong'], [1, 4, 'orange', ''],
+      [3, 0, 'Drag the 6', 'Make the math work'], [4, 1, 'Drag the 8', 'Order of operations'], [2, 2, 'Drag the 5', 'make a mistake'],
+      [0, 2, 'Drag the 3', 'Red means wrong'], [2, 3, 'last two tiles', 'Fixed!'], [1, 4, 'orange', ''],
     ] as const;
     for (const [k, [tile, blank, says, first]] of moves.entries()) {
       if (first) {
@@ -46,11 +46,14 @@ for (const [name, width, height] of [
         await expect(note(page)).toHaveCount(0);
         await page.waitForTimeout(450);
         await page.screenshot({path: `test-results/tutorial-${name}-${k + 1}-card.png`});
+        const math = page.locator('.lesson-math');
+        if (await math.count()) { expect(await math.evaluate((p) => p.scrollWidth <= p.clientWidth)).toBe(true); }
         await expect(page.getByRole('button', {name: 'Got it'})).toBeInViewport({ratio: 1});
         await press(page, 'Got it');
         await expect(card(page)).toHaveCount(0);
       }
       await expect(page.locator('.lesson-dark')).toHaveCount(k < 4 ? 1 : 0);
+      await expect(page.locator('.well--open')).toHaveCount(0); // the dark has a still ring of its own
       await expect(note(page)).toContainText(says);
       await page.waitForTimeout(650);
       await page.screenshot({path: `test-results/tutorial-${name}-${k + 1}.png`});
@@ -75,14 +78,15 @@ for (const [name, width, height] of [
         await page.screenshot({path: `test-results/tutorial-${name}-squash.png`});
       }
     }
-    await expect(page.getByRole('dialog', {name: 'Tutorial finished'})).toBeVisible();
+    await expect(page.getByRole('dialog', {name: 'You\'ve got it!'})).toBeVisible();
     await page.waitForTimeout(450);
     await page.screenshot({path: `test-results/tutorial-${name}-done.png`});
+    await expect(page.getByRole('button', {name: 'Start playing'})).toBeInViewport({ratio: 1});
     await press(page, 'Start playing');
-    await expect(page.getByRole('heading', {name: 'Level 1'})).toBeVisible();
+    // straight on to a first run, not home
+    await expect(page.locator('.screen--game main')).toHaveAttribute('data-dealt', 'true');
     expect(await learned(page)).toBe('["tutorial"]');
-    expect(await page.evaluate(() => [localStorage.getItem('cross-my-math/v2/profile'), localStorage.getItem('cross-my-math/v2/run')]))
-      .toEqual([null, null]);
+    expect(await page.evaluate(() => localStorage.getItem('cross-my-math/v2/profile'))).toBeNull();
     expect(errors).toEqual([]);
   });
 }
@@ -102,15 +106,15 @@ test('the tutorial can be done by keyboard', async ({page}) => {
   await expect(page.locator('.tile--held')).toHaveCount(0);
   await keys('ArrowRight', 'Space', 'Space');
   await expect(placed).toHaveCount(1);
-  await gotIt('× and ÷');
+  await gotIt('Order of operations');
   await keys('Space', 'Space');
   await gotIt('make a mistake');
   await keys('Space', 'Space');
   await gotIt('Red means wrong');
   await keys('ArrowLeft', 'Space', 'Space');
-  await gotIt('never wrong');
+  await gotIt('Fixed!');
   await keys('ArrowRight', 'Space', 'Space', 'Space', 'Space');
-  await expect(page.getByRole('dialog', {name: 'Tutorial finished'})).toBeVisible();
+  await expect(page.getByRole('dialog', {name: 'You\'ve got it!'})).toBeVisible();
 });
 
 test('the tutorial is offered until it is answered, and stays on the home screen', async ({page}) => {

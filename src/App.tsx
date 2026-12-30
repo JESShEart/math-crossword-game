@@ -123,7 +123,7 @@ export default function App() {
       play(next);
     });
   };
-  const startFromHome = (tier: number) => sweep(() => {
+  const startSwept = (tier: number) => sweep(() => {
     sounds.boardDown();
     start(tier);
   });
@@ -153,6 +153,15 @@ export default function App() {
     goHome();
   };
   const isNewPlayer = !learned.includes('tutorial') && !session && profile.xp === 0;
+  /** A new player goes straight on to their first run. */
+  const finishTutorial = () => {
+    if (!isNewPlayer) {
+      leaveTutorial();
+      return;
+    }
+    learn('tutorial');
+    startSwept(0);
+  };
   /** What this board has that the player hasn't met. Boards opened by the address are only for a look. */
   const news = !run || !counts ? undefined
     : TIERS[run.puzzle.tier].powers && !learned.includes('powers') ? 'powers'
@@ -195,14 +204,15 @@ export default function App() {
         )}
         {screen === 'tutorial' && (
           <Game
-            key={`tutorial ${visit}`} tutorial puzzle={TUTORIAL_PUZZLE} board={0} fruits={TUTORIAL_FRUITS} earlier={0}
-            onSave={ignore} onSolved={ignore} onNext={ignore} onEnd={leaveTutorial}
+            key={`tutorial ${visit}`} tutorial={isNewPlayer ? 'first' : 'again'}
+            puzzle={TUTORIAL_PUZZLE} board={0} fruits={TUTORIAL_FRUITS} earlier={0}
+            onSave={ignore} onSolved={ignore} onNext={finishTutorial} onEnd={leaveTutorial}
           />
         )}
         {screen === 'home' && (
           <HomeScreen
             key={`home ${visit}`} profile={profile} run={run} ended={ended} counts={counts}
-            onPlay={startFromHome} onResume={resume} onCollect={collect} onTutorial={startTutorial}
+            onPlay={startSwept} onResume={resume} onCollect={collect} onTutorial={startTutorial}
           />
         )}
         {screen === 'game' && session && run && (

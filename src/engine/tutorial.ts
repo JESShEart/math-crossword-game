@@ -24,11 +24,18 @@ export const TUTORIAL_PUZZLE: IPuzzle = {
 /** The wrong guess squashes the cherries, and the orange on the last blank is still there to win. */
 export const TUTORIAL_FRUITS: Fruits = [null, null, 'cherries', null, 'orange'];
 
+export interface ILessonCard {
+  readonly title: string;
+  /** Has a line to itself, so it never wraps. Keep math out of the text, where it could. */
+  readonly math?: string;
+  readonly text: string;
+}
+
 export interface ILesson {
   /** Kept at the bottom while the player does it. Keep it short: it has to fit two lines on a small phone. */
   readonly note: string;
   /** Shown first in the middle of the screen, until the player presses Got it. Left out when the note is enough. */
-  readonly card?: {readonly title: string; readonly text: string};
+  readonly card?: ILessonCard;
   /** The only tile that can be moved, and the only blank it can go on. Left out when the player is on their own. */
   readonly move?: {readonly tile: number; readonly blank: number};
 }
@@ -38,15 +45,18 @@ const GUIDED: readonly ILesson[] = [
   {
     card: {
       title: 'Make the math work',
-      text: 'Every row and column has to be true. The top row needs a 6, since 6 + 10 − 7 = 9.',
+      math: '6 + 10 − 7 = 9',
+      text: 'Every row and column has to be true. A 6 finishes the top row.',
     },
     note: 'Drag the 6 to the glowing square.',
     move: {tile: 3, blank: 0},
   },
   {
     card: {
-      title: '× and ÷ go first',
-      text: 'They go before + and −. So 2 + 3 × 2 is 2 + 6, which makes 8.',
+      title: 'Order of operations',
+      math: '2 + 3 × 2 = 2 + 6 = 8',
+      // the spaces inside each pair don't break
+      text: 'Do ×\u00a0and\u00a0÷ before +\u00a0and\u00a0−. When they rank the same, go left to right, or top to bottom in a column.',
     },
     note: 'Drag the 8 to the glowing square.',
     move: {tile: 4, blank: 1},
@@ -54,7 +64,8 @@ const GUIDED: readonly ILesson[] = [
   {
     card: {
       title: 'Now make a mistake',
-      text: 'The 5 is the wrong tile for the next square. Put it there anyway, to see what a mistake looks like.',
+      text: 'A gold star means a row or column is clean: it was never wrong. To see what a mistake does, '
+        + 'put the 5 where it doesn’t belong.',
     },
     note: 'Drag the 5 to the glowing square. It’s wrong on purpose.',
     move: {tile: 2, blank: 2},
@@ -62,8 +73,8 @@ const GUIDED: readonly ILesson[] = [
   {
     card: {
       title: 'Red means wrong',
-      text: '1 × 5 − 1 isn’t 2, so the row turned red. Its column is wrong too, and the mistake squashed the '
-        + 'cherries. The 3 will fix it.',
+      math: '1 × 5 − 1 = 4, not 2',
+      text: 'This row and column aren’t clean any more, and the cherries got squashed. A 3 will fix the math.',
     },
     note: 'Drag the 3 onto the 5 to swap them.',
     move: {tile: 0, blank: 2},
@@ -74,7 +85,7 @@ const GUIDED: readonly ILesson[] = [
 const ON_YOUR_OWN: ILesson = {
   card: {
     title: 'Fixed!',
-    text: 'You can always fix a mistake, but only rows and columns that were never wrong score points. The last two tiles are up to you.',
+    text: 'Clean rows and columns are the best way to score, so take your time. The last two tiles are up to you. Keep them clean!',
   },
   note: 'Place the last two tiles on your own.',
 };
@@ -87,5 +98,5 @@ export function tutorialLesson({puzzle, placement, history}: IGame): ILesson {
   if (states.every((state) => state === 'ok')) { return {note: 'Every row and column is correct!'}; }
   if (states.includes('bad')) { return {note: 'Not quite. Move or swap your tiles until nothing is red.'}; }
   if (history.length === GUIDED.length) { return ON_YOUR_OWN; }
-  return {note: 'Win the orange by getting its row and column right first time.'};
+  return {note: 'Win the orange by keeping its row and column clean.'};
 }

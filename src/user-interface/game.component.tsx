@@ -119,15 +119,15 @@ interface IProps {
   readonly onSave: (progress: IProgress) => void;
   /** Called once, as soon as the board is solved. */
   readonly onSolved: (score: IScore) => void;
-  /** On to the run's next board. */
+  /** On to the run's next board, or on from the finished tutorial. */
   readonly onNext: () => void;
-  /** Ends the run, or the tutorial. The player has already been asked. */
+  /** Ends the run, or skips the tutorial. The player has already been asked. */
   readonly onEnd: () => void;
   /** Something to explain before this board starts. */
   readonly news?: News;
   readonly onNewsRead?: () => void;
-  /** Walks the player through the board, with no clock, buttons or score. */
-  readonly tutorial?: boolean;
+  /** Walks the player through the board, with no clock, buttons or score, for the first time or once more. */
+  readonly tutorial?: 'first' | 'again';
 }
 
 /** A solved board's score, and the time it was solved in, without what hints added. */
@@ -138,7 +138,7 @@ interface IFinal {
 
 /** One board, from first tile to score. Give it a new key for each board. */
 export default function Game({
-  puzzle, board, fruits, earlier, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial = false,
+  puzzle, board, fruits, earlier, progress, onSave, onSolved, onNext, onEnd, news, onNewsRead, tutorial,
 }: IProps) {
   const hintsAllowed = RUN_BOARDS[board].hints;
   const [game, setGame] = useState<IGame>(() => {
@@ -531,7 +531,7 @@ export default function Game({
           <div ref={onTableRef} className='on-table' role='group' aria-label='Board and tiles' tabIndex={-1}>
             <Board
               puzzle={puzzle} fruits={live} layout={layout} looks={looks} target={target}
-              open={heldTile !== undefined || shownMove ? openBlanks : undefined}
+              open={heldTile !== undefined && !shownMove ? openBlanks : undefined}
             />
             <div className='rack' style={box(layout.rack)}>
               {layout.slots.map((slot, k) => (
@@ -681,9 +681,11 @@ export default function Game({
         </ConfirmPanel>
       )}
       {unread && lesson?.card && openedNote === lesson.note && (
-        <LessonCard key={lesson.note} {...lesson.card} onClose={() => setReadNote(lesson.note)}/>
+        <LessonCard key={lesson.note} title={lesson.card.title} math={lesson.card.math} onClose={() => setReadNote(lesson.note)}>
+          <p>{lesson.card.text}</p>
+        </LessonCard>
       )}
-      {tutorial && showScore && <TutorialDonePanel onClose={onEnd}/>}
+      {tutorial && showScore && <TutorialDonePanel isFirst={tutorial === 'first'} onClose={onNext}/>}
       {!tutorial && showScore && final && !asking && (
         <ScorePanel
           score={final.score} tier={puzzle.tier} board={board} earlier={earlier} seconds={elapsed + penalty} penalty={penalty}

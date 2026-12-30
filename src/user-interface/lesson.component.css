@@ -23,14 +23,17 @@
 }
 .lesson-card h2 { margin: 0 0 10px; font: 700 25px/1.1 var(--font-display); }
 .lesson-card p { margin: 0 0 18px; font-size: 17px; line-height: 1.4; text-wrap: balance; }
+.lesson-card .lesson-math { margin-bottom: 12px; font-size: 21px; font-weight: 800; white-space: nowrap; }
 @keyframes lesson-fade { from { opacity: 0; } }
 
-/* Dark everywhere but the square, by the shadow of a box around it. Later things at the same height are drawn over it. */
+/* Dark everywhere but the square, by the shadows of a box around it, with a still ring that fits it exactly. Later things at the same height are drawn over it. */
 .lesson-dark {
   position: absolute;
   z-index: 4;
   border-radius: 14%;
-  box-shadow: 0 0 0 300vmax rgb(30 20 12 / 0.58);
+  box-shadow:
+    0 0 0 0.07em #ffb300, 0 0 0 0.09em #6e3e00, 0 0 0.24em 0.15em rgb(255 179 0 / 0.55),
+    0 0 0 300vmax rgb(30 20 12 / 0.58);
   pointer-events: none;
   animation: lesson-fade 0.35s;
 }
