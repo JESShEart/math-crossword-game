@@ -232,7 +232,7 @@ for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as cons
     await press(page, 'Play');
     await expect(page.locator('.run-total dd')).toHaveText(pointsText(total));
     await expect(page.locator('.best-sticker')).toHaveCount(0);
-    await expect(page.locator('.run-line dt')).toHaveText(['Board 1Clean', 'Board 2', 'Board 3Clean', 'Board 4', 'Board 5Clean']);
+    await expect(page.locator('.run-line dt')).toHaveText(['Board 1CLEAN!', 'Board 2', 'Board 3CLEAN!', 'Board 4', 'Board 5CLEAN!']);
     const contents = () => page.locator('.clipboard-paper').evaluate((el) => el.scrollHeight);
     const plain = await contents();
     const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
@@ -244,6 +244,18 @@ for (const [name, width, height] of [...SIZES, ['tiny-phone', 320, 568]] as cons
     await page.waitForTimeout(1400); // it has landed
     await page.screenshot({path: `test-results/new-best-${name}.png`});
     expect(await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight)).toBe(tall);
+    // the stamps are scattered, but never over a board's number or its score
+    for (const line of await page.locator('.run-line:has(.run-stamp)').all()) {
+      const stamp = (await line.locator('.run-stamp').boundingBox())!;
+      const number = await line.locator('dt').evaluate((dt) => {
+        const range = document.createRange();
+        range.setStart(dt, 0);
+        range.setEndBefore(dt.querySelector('.run-stamp')!);
+        return range.getBoundingClientRect().right;
+      });
+      expect(stamp.x).toBeGreaterThan(number);
+      expect(stamp.x + stamp.width).toBeLessThan((await line.locator('dd').boundingBox())!.x);
+    }
     // on the paper, and clear of the medal and the button. It's round, so its tilted box is bigger than it is
     const [x, y] = await middle(page, '.best-sticker');
     const radius = 0.475 * await page.locator('.best-sticker').evaluate((el) => el.clientWidth);

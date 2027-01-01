@@ -8,6 +8,7 @@ import MedalPicture from './medal.component';
 import {pointsText} from './points';
 import './run-panel.component.css';
 import {sounds} from './sound';
+import Stamp from './stamp.component';
 import {tip} from './tooltip';
 
 const NAMES = {gold: 'Gold medal', silver: 'Silver medal', bronze: 'Bronze medal'};
@@ -38,7 +39,7 @@ export default function RunPanel({results, tier, counts, newBest, onClose}: IPro
           <div key={board} className='run-line'>
             <dt>
               Board {board + 1}
-              {cleanCount === 8 && <span className='run-clean'>Clean</span>}
+              {cleanCount === 8 && <Stamp className='run-stamp' silent>CLEAN!</Stamp>}
             </dt>
             <dd>{pointsText(points)}</dd>
           </div>

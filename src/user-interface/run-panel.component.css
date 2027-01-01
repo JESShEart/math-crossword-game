@@ -3,8 +3,14 @@
 .run-line { display: flex; justify-content: space-between; align-items: baseline; padding: 2px; border-bottom: 1px solid #a9c4d6; }
 .run-total { display: flex; justify-content: space-between; padding: 6px 2px 4px; border-bottom: 4px double #2b2621; font-size: 22px; font-weight: 800; }
 .run-total dd { font-weight: 800; }
-/* A board with nothing ever wrong. */
-.run-clean { margin-left: 12px; font-size: 14px; font-style: italic; }
+/* For each board with nothing ever wrong: a little stamp on its line, but scattered, as if stamped in a hurry. */
+.run-line { position: relative; }
+.stamp.run-stamp { position: absolute; top: 50%; left: 50%; padding: 3px 6px 2px; border-width: 2px; border-radius: 5px; font-size: 12px; translate: calc(var(--across) * var(--spread, 1) - 50%) -50%; }
+.run-line:nth-child(1) .run-stamp { --across: -28px; rotate: -11deg; animation-delay: 0.3s; }
+.run-line:nth-child(2) .run-stamp { --across: 26px; rotate: 7deg; animation-delay: 0.42s; }
+.run-line:nth-child(3) .run-stamp { --across: -12px; rotate: -5deg; animation-delay: 0.54s; }
+.run-line:nth-child(4) .run-stamp { --across: 38px; rotate: -14deg; animation-delay: 0.66s; }
+.run-line:nth-child(5) .run-stamp { --across: -34px; rotate: 9deg; animation-delay: 0.78s; }
 
 .run-medal { display: flex; justify-content: center; margin-bottom: 10px; }
 .run-medal .medal { display: block; width: 56px; }
@@ -20,6 +26,9 @@
 .medal--bronze .medal-face { fill: #b56d3a; }
 
 @keyframes medal-in { from { scale: 2.6; opacity: 0; } }
+
+/* less room between the board's number and its score */
+@media (max-width: 340px) { .run-lines { --spread: 0.5; } }
 
 @media (max-height: 430px) {
   .run-line { padding: 1px 2px; }
