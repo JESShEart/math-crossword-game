@@ -158,7 +158,8 @@ export default function HomeScreen({profile, stats, run, ended, counts, onPlay, 
       </section>
       {landed && (over ? (
         <RunPanel
-          key='over' results={run.results} counts={counts} newBest={counts && isNewBest(profile, run.puzzle.tier, run.results)}
+          key='over' results={run.results} tier={run.puzzle.tier} counts={counts}
+          newBest={counts && isNewBest(profile, run.puzzle.tier, run.results)}
           onClose={collect}
         />
       ) : run && (asking ? (

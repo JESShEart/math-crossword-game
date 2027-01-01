@@ -181,6 +181,7 @@ test('finishing a run collects its XP, goes up two levels, and opens two tiers',
   await expect(page.locator('.score-total')).toHaveAttribute('data-done', 'true', {timeout: 8000});
   await press(page, 'See your run');
   await expect(page.getByRole('dialog', {name: 'Run finished'}).getByRole('img', {name: 'Gold medal'})).toBeVisible();
+  await expect(page.locator('.clipboard-subtitle')).toHaveText('Numbers to 10');
   await page.waitForTimeout(700);
   await page.screenshot({path: 'test-results/home-run-panel.png'});
   await press(page, 'Collect XP');

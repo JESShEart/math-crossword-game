@@ -128,6 +128,8 @@ test('a run of 5 boards: hints run out, a new table top for each, and a medal', 
     await page.screenshot({path: `test-results/run-panel-${screen}.png`});
     const tall = await page.locator('.clipboard').evaluate((el: HTMLElement) => el.offsetHeight);
     if (screen === 'sideways') { expect(tall).toBeLessThanOrEqual(height); } else { expect(tall).toBe(448); }
+    // it all shows without scrolling
+    expect(await page.locator('.clipboard-paper').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
   }
   // a board opened from the address earns nothing, and can't be a best
   await expect(page.locator('.best-sticker')).toHaveCount(0);

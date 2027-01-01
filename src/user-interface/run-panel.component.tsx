@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {IResult, runMedal, runTotal} from '../engine/run';
-import {RUN_BOARDS} from '../engine/tuning';
+import {RUN_BOARDS, TIERS} from '../engine/tuning';
 import BestSticker from './best-sticker.component';
 import Clipboard from './clipboard.component';
 import GameButton from './game-button.component';
@@ -14,6 +14,7 @@ const NAMES = {gold: 'Gold medal', silver: 'Silver medal', bronze: 'Bronze medal
 
 interface IProps {
   readonly results: readonly IResult[];
+  readonly tier: number;
   /** Whether it earns XP. A board opened from the address doesn't. */
   readonly counts: boolean;
   /** Whether its total beats the player's best on this tier. */
@@ -21,13 +22,14 @@ interface IProps {
   readonly onClose: () => void;
 }
 
-/** The end of a run: what each board scored and whether it was clean, the total, and a medal if all the boards were cleared. */
-export default function RunPanel({results, counts, newBest, onClose}: IProps) {
+/** The end of a run: its tier, what each board scored and whether it was clean, the total, and a medal if all were cleared. */
+export default function RunPanel({results, tier, counts, newBest, onClose}: IProps) {
   const medal = runMedal(results);
   useEffect(() => { if (medal) { sounds.medal(); } }, [medal]);
   return (
     <Clipboard
       title={medal ? 'Run complete!' : 'Run finished'} label='Run finished'
+      subtitle={TIERS[tier].name}
       sticker={newBest && <BestSticker/>}
       buttons={<GameButton variant='primary' onClick={onClose}>{counts ? 'Collect XP' : 'Home'}</GameButton>}
     >

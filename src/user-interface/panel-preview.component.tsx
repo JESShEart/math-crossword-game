@@ -22,7 +22,7 @@ export default function PanelPreview({preview, onClose}: {preview: IPreview; onC
   const scores = clean.map(sampleScore);
   if (RUN_PREVIEWS.includes(preview)) {
     const results = scores.map(({cleanCount, total}, board): IResult => ({board, cleanCount, points: total}));
-    return <RunPanel results={results} counts newBest={newBest} onClose={onClose}/>;
+    return <RunPanel results={results} tier={0} counts newBest={newBest} onClose={onClose}/>;
   }
   const board = clean.length - 1;
   return (
